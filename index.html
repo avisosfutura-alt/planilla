@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="es-CR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#171d33">
+<title>Planilla — Futura Latinoamérica</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Planilla">
+<style>
+/* Misma paleta oscura de Garantías: los tonos de marca aclarados para que se
+   lean sobre fondo oscuro. Rojo solo para errores. */
+:root{
+  --azul:#5a6ee0; --azul-claro:#7d8dee; --azul-suave:#232a4a;
+  --morado:#8b5aa0; --cian:#22c7e0; --cian-suave:#0d3742;
+  --oro:#e0b93f; --oro-suave:#3a3016; --coral:#f08a5d;
+  --fondo:#0f1424; --panel:#171d33; --panel-alto:#1e2542; --campo:#121829;
+  --texto:#e8ecf7; --gris:#98a2c0; --linea:#2a3354;
+  --verde:#35c98a; --verde-suave:#0e3327; --rojo:#f0555c; --rojo-suave:#3a1a1d;
+  --radio:10px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  background:var(--fondo);color:var(--texto);font-size:15px;line-height:1.5}
+button,input,select,textarea{font-family:inherit;font-size:15px}
+h1,h2,h3{margin:0 0 .4em;line-height:1.25}
+h2{font-size:1.2rem} h3{font-size:1rem}
+.oculto{display:none!important}
+
+/* Encabezado */
+header{background:linear-gradient(90deg,#1b2350,#2b1f3d);border-bottom:1px solid var(--linea);
+  padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+.marca{display:flex;align-items:center;gap:10px;font-weight:700}
+.marca img{width:30px;height:30px;border-radius:8px}
+.marca small{display:block;font-weight:400;color:var(--gris);font-size:.75rem}
+.quien{margin-left:auto;font-size:.85rem;color:var(--gris);text-align:right}
+.quien b{color:var(--texto)}
+nav#menu{display:flex;gap:6px;padding:10px 16px;overflow-x:auto;border-bottom:1px solid var(--linea);background:var(--panel)}
+nav#menu button{background:transparent;color:var(--gris);border:1px solid transparent;border-radius:20px;
+  padding:6px 14px;cursor:pointer;white-space:nowrap}
+nav#menu button.activo{background:var(--oro-suave);color:var(--oro);border-color:var(--oro)}
+main{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.pantalla{display:none}.pantalla.visible{display:block}
+
+/* Piezas */
+.tarjeta{background:var(--panel);border:1px solid var(--linea);border-radius:var(--radio);padding:16px;margin-bottom:14px}
+.fichas{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.ficha{background:var(--panel-alto);border:1px solid var(--linea);border-radius:var(--radio);padding:12px}
+.ficha .n{font-size:1.7rem;font-weight:700}
+.ficha .r{color:var(--gris);font-size:.8rem}
+.ficha.cero .n{color:var(--oro)}
+.btn{background:var(--azul);color:#fff;border:0;border-radius:8px;padding:8px 16px;cursor:pointer;font-weight:600}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.sec{background:transparent;color:var(--texto);border:1px solid var(--linea)}
+.btn.oro{background:var(--oro);color:#1a1405}
+label{display:block;font-size:.82rem;color:var(--gris);margin-bottom:3px}
+input[type=text],input[type=email],input[type=date],select{width:100%;background:var(--campo);color:var(--texto);
+  border:1px solid var(--linea);border-radius:8px;padding:8px 10px}
+input:focus,select:focus{outline:2px solid var(--azul);outline-offset:0}
+.campo{margin-bottom:12px}
+.rejilla{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.casilla{display:flex;align-items:center;gap:8px;color:var(--texto);font-size:.9rem;margin:4px 0}
+.casilla input{width:18px;height:18px;margin:0;flex:none}
+.fila-botones{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th{text-align:left;color:var(--gris);font-weight:600;font-size:.78rem;text-transform:uppercase;letter-spacing:.03em;
+  border-bottom:1px solid var(--linea);padding:8px 6px}
+td{border-bottom:1px solid var(--linea);padding:8px 6px;vertical-align:top}
+tr.clic{cursor:pointer} tr.clic:hover td{background:var(--panel-alto)}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.marbete{display:inline-block;font-size:.72rem;padding:1px 8px;border-radius:10px;border:1px solid var(--linea);color:var(--gris)}
+.marbete.si{color:var(--verde);border-color:var(--verde);background:var(--verde-suave)}
+.marbete.no{color:var(--rojo);border-color:var(--rojo);background:var(--rojo-suave)}
+.marbete.rol{color:var(--cian);border-color:var(--cian);background:var(--cian-suave)}
+.tenue{color:var(--gris);font-size:.82rem}
+.cargando{opacity:.5;pointer-events:none}
+
+.aviso{border-radius:var(--radio);padding:10px 14px;margin-bottom:12px;border:1px solid}
+.aviso.info{background:var(--azul-suave);border-color:var(--azul)}
+.aviso.ok{background:var(--verde-suave);border-color:var(--verde)}
+.aviso.alerta{background:var(--oro-suave);border-color:var(--oro)}
+.aviso.error{background:var(--rojo-suave);border-color:var(--rojo)}
+.aviso ul{margin:4px 0 0;padding-left:18px}
+
+/* Ingreso */
+#pantallaIngreso{max-width:420px;margin:12vh auto;padding:0 16px;text-align:center}
+#pantallaIngreso img{width:72px;height:72px;border-radius:16px}
+#contenedorBotonGoogle{display:flex;justify-content:center;margin:18px 0}
+
+/* Celular: las tablas se vuelven tarjetas */
+@media (max-width:700px){
+  table.adaptable thead{display:none}
+  table.adaptable tr{display:block;border:1px solid var(--linea);border-radius:var(--radio);margin-bottom:8px;padding:6px}
+  table.adaptable td{display:flex;justify-content:space-between;gap:10px;border:0;padding:4px 6px}
+  table.adaptable td::before{content:attr(data-r);color:var(--gris);font-size:.78rem}
+  .quien{width:100%;text-align:left;margin:0}
+}
+</style>
+</head>
+<body>
+
+<!-- ======================================================================= -->
+<section id="pantallaIngreso">
+  <img src="icon-192.png" alt="">
+  <h1>Planilla</h1>
+  <p class="tenue">Control interno de pagos · 3 empresas</p>
+  <div id="contenedorBotonGoogle"></div>
+  <div id="avisoIngreso"></div>
+</section>
+
+<!-- ======================================================================= -->
+<div id="app" class="oculto">
+  <header>
+    <div class="marca"><img src="icon-192.png" alt=""><div>Planilla<small>Futura · Multitiendas · Tres &amp; Tres</small></div></div>
+    <div class="quien"><b id="nombreUsuario"></b> <span id="rolUsuario"></span><br>
+      <a href="#" onclick="cerrarSesion('',true);return false" style="color:var(--gris)">Salir</a></div>
+  </header>
+  <nav id="menu"></nav>
+  <main>
+    <div id="avisoVersion"></div>
+
+    <!-- INICIO -->
+    <section class="pantalla" id="pantallaInicio">
+      <h2>Inicio</h2>
+      <div id="inicioContenido"></div>
+    </section>
+
+    <!-- USUARIOS -->
+    <section class="pantalla" id="pantallaUsuarios">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+        <h2 style="margin:0">Usuarios</h2>
+        <button class="btn oro" style="margin-left:auto" onclick="abrirUsuario(null)">+ Nuevo usuario</button>
+      </div>
+      <div id="formUsuario" class="tarjeta oculto"></div>
+      <div id="listaUsuarios" class="tarjeta"></div>
+    </section>
+
+    <!-- PARAMETROS -->
+    <section class="pantalla" id="pantallaParametros">
+      <h2>Parámetros vigentes</h2>
+      <p class="tenue">Solo lectura en este tramo. La edición con fecha de vigencia llega en el tramo de Configuración.</p>
+      <div class="tarjeta" style="max-width:280px">
+        <label for="paramFecha">Vigentes al</label>
+        <input type="date" id="paramFecha" onchange="cargarParametros()">
+      </div>
+      <div id="listaParametros"></div>
+    </section>
+
+    <!-- BITACORA -->
+    <section class="pantalla" id="pantallaBitacora">
+      <h2>Bitácora</h2>
+      <div class="tarjeta">
+        <div class="rejilla">
+          <div><label for="bitUsuario">Usuario</label><input type="text" id="bitUsuario" placeholder="Nombre o correo"></div>
+          <div><label for="bitAccion">Acción</label><select id="bitAccion"><option value="">Todas</option></select></div>
+          <div><label for="bitTexto">Registro o valor</label><input type="text" id="bitTexto" placeholder="Correo, cédula, valor…"></div>
+          <div><label for="bitDesde">Desde</label><input type="date" id="bitDesde"></div>
+          <div><label for="bitHasta">Hasta</label><input type="date" id="bitHasta"></div>
+        </div>
+        <div class="fila-botones"><button class="btn" onclick="cargarBitacora()">Filtrar</button>
+          <button class="btn sec" onclick="limpiarFiltrosBitacora()">Limpiar</button></div>
+      </div>
+      <div id="listaBitacora"></div>
+    </section>
+  </main>
+</div>
+
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script>
+/* ==========================================================================
+   CONFIGURACIÓN
+   ========================================================================== */
+var CONFIG = {
+  // URL del Web App de Apps Script. Termina en /exec. Se pega en el paso 6.
+  API_URL: 'https://script.google.com/macros/s/AKfycbxxn8h0uQywFNNDYZmL1TFmSbZxQO5cFOezEO24DWREXm5IDnCW6bZOzdBVX48_pFdXHg/exec',
+  // El mismo Client ID de Codigo.gs. Tienen que ser IDÉNTICOS.
+  CLIENT_ID: '1079004713206-ru9fjg66cuplqbkfa5co3o8l2ah19tfv.apps.googleusercontent.com'
+};
+
+/* Tiene que coincidir con BUILD del Codigo.gs publicado. Si no coinciden, la
+   página avisa con un banner rojo: página vieja + script nuevo = datos raros. */
+var BUILD_ESPERADO = 'f1t1-build-2';
+
+var ROTULO_ROL = {
+  'Administrador': 'Administrador',
+  'Encargada de planilla': 'Encargada de planilla',
+  'Jefe de area': 'Jefe de área',
+  'Consulta': 'Consulta'
+};
+
+var estado = { token:null, usuario:null, permisos:{}, roles:[], resumen:{}, empresas:[],
+               usuarios:[], areas:[], nombres:{} };
+
+/* ==========================================================================
+   LLAMADAS AL SERVIDOR
+   REGLA DE CORS — NO CAMBIAR el Content-Type text/plain.
+   ========================================================================== */
+async function api(accion, datos) {
+  if (CONFIG.API_URL.indexOf('PEGAR_AQUI') === 0) {
+    return { ok:false, error:'SIN_CONFIGURAR', errores:['Falta pegar la URL del Web App en CONFIG.API_URL.'] };
+  }
+  /* Solo se reintenta lo que no escribe. Repetir un guardado que sí entró lo
+     duplicaría. La lista es de permitidos, nunca de prohibidos. */
+  var LECTURAS = ['ping', 'login', 'usuarios', 'bitacora', 'parametros'];
+  var reintentos = LECTURAS.indexOf(accion) !== -1 ? 2 : 0;
+
+  for (var intento = 0; ; intento++) {
+    var r = await unaPeticion(accion, datos, intento + 1);
+    var recuperable = ['SIN_CONEXION','RESPUESTA_NO_JSON','RESPUESTA_CORTADA'].indexOf(r.error) !== -1;
+    if (recuperable && reintentos === 0) {
+      r.errores = (r.errores || []).concat(['No se sabe si el guardado alcanzó a entrar. ' +
+        'Recargue la lista antes de repetirlo: si ya quedó, repetirlo lo duplicaría.']);
+      return r;
+    }
+    if (!recuperable || intento >= reintentos) return r;
+    await new Promise(function (ok) { setTimeout(ok, 500 + intento * 500); });
+  }
+}
+
+async function unaPeticion(accion, datos, numeroIntento) {
+  var res, texto, salida;
+  try {
+    res = await fetch(CONFIG.API_URL, { method:'POST',
+      headers:{ 'Content-Type':'text/plain;charset=utf-8' },
+      body: JSON.stringify({ accion:accion, token:estado.token, datos:datos || {} }) });
+  } catch (err) {
+    return { ok:false, error:'SIN_CONEXION', errores:['No se pudo llegar al servidor. Revise la conexión.'] };
+  }
+  try { texto = await res.text(); }
+  catch (err) { return { ok:false, error:'RESPUESTA_CORTADA', errores:['La respuesta se cortó. Intente de nuevo.'] }; }
+  try { salida = JSON.parse(texto); }
+  catch (err) {
+    var muestra = String(texto || '').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
+    var pista;
+    if (/no se puede abrir el archivo|unable to open file/i.test(muestra)) {
+      pista = 'Google no entregó la respuesta esta vez. No es su internet ni el sistema: intente de nuevo.';
+    } else if (res.status === 401 || res.status === 403 || /iniciar sesi|sign in/i.test(texto)) {
+      pista = 'Google pide iniciar sesión (código ' + res.status + '). La implementación del Web App ' +
+              'debe tener acceso "Cualquier usuario".';
+    } else {
+      pista = 'El servidor contestó (código ' + res.status + ') pero no con datos. Revise que la URL ' +
+              'sea la vigente y que se haya implementado una versión nueva.';
+    }
+    if (numeroIntento > 1) pista += ' (se intentó ' + numeroIntento + ' veces)';
+    return { ok:false, error:'RESPUESTA_NO_JSON', errores:[pista] };
+  }
+  if (salida.error === 'TOKEN_INVALIDO' && accion !== 'login') {
+    cerrarSesion('Su sesión venció. Entrando de nuevo…', false);
+    return { ok:false, error:'TOKEN_INVALIDO', errores:['Sesión vencida.'] };
+  }
+  if (!salida.ok && !salida.errores) {
+    salida.errores = [salida.detalle || salida.error || 'Error desconocido'];
+  }
+  return salida;
+}
+
+/* ==========================================================================
+   INGRESO
+   ========================================================================== */
+window.onload = function () {
+  var espera = setInterval(function () {
+    if (!(window.google && google.accounts && google.accounts.id)) return;
+    clearInterval(espera);
+    google.accounts.id.initialize({ client_id:CONFIG.CLIENT_ID, callback:alRecibirCredencial, auto_select:true });
+    google.accounts.id.renderButton(document.getElementById('contenedorBotonGoogle'),
+      { theme:'filled_blue', size:'large', text:'signin_with', shape:'pill', locale:'es', width:280 });
+    google.accounts.id.prompt();
+  }, 200);
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+};
+
+async function alRecibirCredencial(respuesta) {
+  estado.token = respuesta.credential;
+  aviso('avisoIngreso', 'info', 'Verificando…');
+  var r = await api('login', {});
+  if (!r.ok) {
+    var texto = r.error === 'USUARIO_NO_AUTORIZADO'
+      ? 'Su correo (' + (r.correo || '') + ') no está dado de alta, o está inactivo. Pídale al administrador que lo agregue.'
+      : (r.error === 'TOKEN_INVALIDO' && r.detalle) ? r.detalle : (r.errores || []).join(' ');
+    document.getElementById('avisoIngreso').innerHTML = '<div class="aviso error" style="text-align:left">' +
+      '<b>No se pudo entrar</b><div style="white-space:pre-wrap;font-size:.8rem;margin-top:6px">' +
+      escapar(texto) + '</div>' + (r.motivo ? '<div class="tenue">Código: ' + escapar(r.motivo) + '</div>' : '') + '</div>';
+    estado.token = null;
+    return;
+  }
+  estado.usuario = r.usuario;
+  estado.permisos = r.permisos || {};
+  estado.roles = r.roles || [];
+  estado.resumen = r.resumen || {};
+  estado.empresas = r.empresas || [];
+  estado.build = r.build || '';
+  estado.columnasFaltantes = r.columnas_faltantes || [];
+
+  document.getElementById('pantallaIngreso').style.display = 'none';
+  document.getElementById('app').classList.remove('oculto');
+  document.getElementById('nombreUsuario').textContent = estado.usuario.nombre;
+  document.getElementById('rolUsuario').textContent = '· ' + (ROTULO_ROL[estado.usuario.rol] || estado.usuario.rol);
+  revisarVersiones();
+  armarMenu();
+}
+
+function cerrarSesion(motivo, explicito) {
+  estado.token = null; estado.usuario = null;
+  document.getElementById('app').classList.add('oculto');
+  document.getElementById('pantallaIngreso').style.display = 'block';
+  document.getElementById('avisoIngreso').innerHTML = motivo ? '<div class="aviso alerta">' + escapar(motivo) + '</div>' : '';
+  try {
+    if (explicito) google.accounts.id.disableAutoSelect(); else google.accounts.id.prompt();
+  } catch (e) {}
+}
+
+function revisarVersiones() {
+  var caja = document.getElementById('avisoVersion');
+  var html = '';
+  if (estado.build !== BUILD_ESPERADO) {
+    html += '<div class="aviso error"><b>Versiones distintas.</b> Esta página es la <b>' + escapar(BUILD_ESPERADO) +
+      '</b> y el script publicado es la <b>' + escapar(estado.build || 'desconocida') + '</b>. ' +
+      'Falta implementar una versión nueva del Web App o subir el index.html nuevo.</div>';
+  }
+  if (estado.columnasFaltantes.length) {
+    html += '<div class="aviso alerta"><b>A la hoja le faltan columnas:</b> ' +
+      escapar(estado.columnasFaltantes.join(', ')) + '. Corra <code>configurarHojas()</code> en el editor.</div>';
+  }
+  caja.innerHTML = html;
+}
+
+/* ==========================================================================
+   MENÚ — se arma con los permisos que manda el servidor
+   ========================================================================== */
+function armarMenu() {
+  var opciones = [{ id:'Inicio', rotulo:'Inicio' }];
+  if (estado.permisos.gestionarUsuarios) opciones.push({ id:'Usuarios', rotulo:'Usuarios' });
+  if (estado.permisos.verMontos)         opciones.push({ id:'Parametros', rotulo:'Parámetros' });
+  if (estado.permisos.verBitacora)       opciones.push({ id:'Bitacora', rotulo:'Bitácora' });
+
+  var menu = document.getElementById('menu');
+  menu.innerHTML = '';
+  opciones.forEach(function (o) {
+    var b = document.createElement('button');
+    b.textContent = o.rotulo; b.dataset.pantalla = o.id;
+    b.onclick = function () { irA(o.id); };
+    menu.appendChild(b);
+  });
+  irA('Inicio');
+}
+
+function irA(id) {
+  Array.prototype.forEach.call(document.querySelectorAll('.pantalla'), function (p) {
+    p.classList.toggle('visible', p.id === 'pantalla' + id);
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('#menu button'), function (b) {
+    b.classList.toggle('activo', b.dataset.pantalla === id);
+  });
+  window.scrollTo(0, 0);
+  if (id === 'Inicio') pintarInicio();
+  if (id === 'Usuarios') cargarUsuarios();
+  if (id === 'Parametros') {
+    var f = document.getElementById('paramFecha');
+    if (!f.value) f.value = hoyISO();
+    cargarParametros();
+  }
+  if (id === 'Bitacora') cargarBitacora();
+}
+
+/* ==========================================================================
+   INICIO
+   ========================================================================== */
+function pintarInicio() {
+  var r = estado.resumen || {};
+  var fichas = [
+    ['empresas','Empresas'], ['areas','Áreas'], ['puestos','Puestos'],
+    ['empleados','Empleados activos'], ['usuarios','Usuarios activos'], ['feriados','Feriados cargados']
+  ].map(function (f) {
+    var n = r[f[0]];
+    return '<div class="ficha' + (n === 0 ? ' cero' : '') + '"><div class="n">' +
+      (n === null || n === undefined ? '—' : n) + '</div><div class="r">' + f[1] + '</div></div>';
+  }).join('');
+
+  var empresas = estado.empresas.map(function (e) {
+    return '<tr><td data-r="Empresa"><b>' + escapar(e.nombre) + '</b></td>' +
+      '<td data-r="Razón social">' + escapar(e.razon_social) + '</td>' +
+      '<td data-r="Identificación">' + escapar(e.rotulo_cedula) + ' ' +
+      (e.cedula ? escapar(e.cedula) : '<span class="marbete no">falta</span>') + '</td></tr>';
+  }).join('');
+
+  var mensajeRol = '';
+  if (estado.usuario.rol === 'Jefe de area') {
+    mensajeRol = '<div class="aviso info">Su pantalla de <b>horas extra</b> llega en la Fase 3. Por ahora no hay nada que hacer aquí.</div>';
+  } else if (estado.usuario.rol !== 'Administrador') {
+    mensajeRol = '<div class="aviso info">Las pantallas de su rol (empleados, quincenas, reportes) llegan en los siguientes tramos.</div>';
+  }
+
+  document.getElementById('inicioContenido').innerHTML = mensajeRol +
+    '<div class="tarjeta"><h3>Estado de la carga</h3><div class="fichas">' + fichas + '</div>' +
+    '<p class="tenue" style="margin:10px 0 0">Los números en dorado son lo que falta cargar.</p></div>' +
+    '<div class="tarjeta"><h3>Empresas</h3><table class="adaptable"><thead><tr><th>Empresa</th><th>Razón social</th>' +
+    '<th>Identificación</th></tr></thead><tbody>' + empresas + '</tbody></table></div>' +
+    '<div class="tarjeta"><h3>Fase 1 — en qué va</h3><table class="adaptable"><tbody>' +
+    '<tr><td data-r="Tramo"><b>1. Base</b></td><td data-r="">Ingreso, roles, usuarios, parámetros y bitácora</td><td><span class="marbete si">este</span></td></tr>' +
+    '<tr><td data-r="Tramo"><b>2. Configuración</b></td><td data-r="">Empresas, áreas, puestos, parámetros con vigencia, feriados y catálogos</td><td><span class="marbete">sigue</span></td></tr>' +
+    '<tr><td data-r="Tramo"><b>3. Empleados</b></td><td data-r="">Ficha, casillas, historial laboral y carga del personal</td><td><span class="marbete">después</span></td></tr>' +
+    '</tbody></table></div>';
+}
+
+/* ==========================================================================
+   USUARIOS
+   ========================================================================== */
+async function cargarUsuarios() {
+  var caja = document.getElementById('listaUsuarios');
+  caja.classList.add('cargando');
+  if (!caja.innerHTML) caja.innerHTML = '<p class="tenue">Cargando…</p>';
+  var r = await api('usuarios', {});
+  caja.classList.remove('cargando');
+  if (!r.ok) { caja.innerHTML = errorHtml(r); return; }
+  estado.usuarios = r.usuarios || [];
+  estado.areas = r.areas || [];
+  estado.roles = r.roles || estado.roles;
+
+  var orden = estado.usuarios.slice().sort(function (a, b) {
+    return (b.activo - a.activo) || String(a.nombre).localeCompare(String(b.nombre), 'es');
+  });
+  caja.innerHTML = '<table class="adaptable"><thead><tr><th>Nombre</th><th>Correo</th><th>Rol</th>' +
+    '<th>Áreas</th><th>Estado</th></tr></thead><tbody>' +
+    orden.map(function (u) {
+      return '<tr class="clic" data-correo="' + escapar(u.correo) + '">' +
+        '<td data-r="Nombre"><b>' + escapar(u.nombre) + '</b></td>' +
+        '<td data-r="Correo">' + escapar(u.correo) + '</td>' +
+        '<td data-r="Rol"><span class="marbete rol">' + escapar(ROTULO_ROL[u.rol] || u.rol) + '</span></td>' +
+        '<td data-r="Áreas">' + (u.areas.length ? escapar(u.areas.map(nombreArea).join(', ')) : '<span class="tenue">—</span>') + '</td>' +
+        '<td data-r="Estado"><span class="marbete ' + (u.activo ? 'si">Activo' : 'no">Inactivo') + '</span></td></tr>';
+    }).join('') + '</tbody></table>' +
+    '<p class="tenue" style="margin:8px 0 0">Toque una fila para editarla. Los usuarios no se borran: se desactivan, y su historial queda en la bitácora.</p>';
+  Array.prototype.forEach.call(caja.querySelectorAll('tr.clic'), function (tr) {
+    tr.onclick = function () { abrirUsuario(tr.dataset.correo); };
+  });
+}
+
+function nombreArea(id) {
+  var a = estado.areas.filter(function (x) { return x.id_area === id; })[0];
+  return a ? a.nombre : id;
+}
+
+function abrirUsuario(correo) {
+  var u = correo ? estado.usuarios.filter(function (x) { return x.correo === correo; })[0] : null;
+  var nuevo = !u;
+  u = u || { correo:'', nombre:'', rol:'', areas:[], activo:true };
+  var soyYo = !nuevo && u.correo === estado.usuario.correo;
+
+  var areasHtml = estado.areas.filter(function (a) { return String(a.activa).toLowerCase() !== 'no'; })
+    .map(function (a) {
+      return '<label class="casilla"><input type="checkbox" name="uArea" value="' + escapar(a.id_area) + '"' +
+        (u.areas.indexOf(a.id_area) !== -1 ? ' checked' : '') + '> ' + escapar(a.nombre) + '</label>';
+    }).join('') || '<p class="tenue">Todavía no hay áreas. Se crean en el tramo de Configuración; ' +
+    'puede guardar al jefe ahora y asignarle sus áreas después.</p>';
+
+  var f = document.getElementById('formUsuario');
+  f.innerHTML = '<h3>' + (nuevo ? 'Nuevo usuario' : 'Editar usuario') + '</h3>' +
+    '<div class="rejilla">' +
+    '<div class="campo"><label for="uCorreo">Correo de Google</label><input type="email" id="uCorreo" value="' +
+      escapar(u.correo) + '"' + (nuevo ? '' : ' disabled') + ' placeholder="nombre@gmail.com"></div>' +
+    '<div class="campo"><label for="uNombre">Nombre</label><input type="text" id="uNombre" value="' + escapar(u.nombre) + '"></div>' +
+    '<div class="campo"><label for="uRol">Rol</label><select id="uRol"' + (soyYo ? ' disabled' : '') + '>' +
+      '<option value="">Escoja…</option>' + estado.roles.map(function (r) {
+        return '<option value="' + escapar(r) + '"' + (r === u.rol ? ' selected' : '') + '>' + escapar(ROTULO_ROL[r] || r) + '</option>';
+      }).join('') + '</select></div>' +
+    '</div>' +
+    '<div id="uAreasCaja" class="campo"><label>Áreas a su cargo</label>' + areasHtml + '</div>' +
+    '<label class="casilla"><input type="checkbox" id="uActivo"' + (u.activo ? ' checked' : '') +
+      (soyYo ? ' disabled' : '') + '> Activo (puede entrar)</label>' +
+    (soyYo ? '<p class="tenue">Es su propio usuario: no puede quitarse el rol ni darse de baja.</p>' : '') +
+    '<div id="uAviso" style="margin-top:10px"></div>' +
+    '<div class="fila-botones"><button class="btn" id="uGuardar">Guardar</button>' +
+    '<button class="btn sec" onclick="cerrarFormUsuario()">Cancelar</button></div>';
+  f.classList.remove('oculto');
+  document.getElementById('uRol').onchange = refrescarAreasUsuario;
+  document.getElementById('uGuardar').onclick = function () { guardarUsuario(nuevo); };
+  refrescarAreasUsuario();
+  f.scrollIntoView({ behavior:'smooth', block:'start' });
+  document.getElementById(nuevo ? 'uCorreo' : 'uNombre').focus();
+}
+
+function refrescarAreasUsuario() {
+  document.getElementById('uAreasCaja').classList.toggle('oculto',
+    document.getElementById('uRol').value !== 'Jefe de area');
+}
+
+function cerrarFormUsuario() {
+  var f = document.getElementById('formUsuario');
+  f.classList.add('oculto'); f.innerHTML = '';
+}
+
+async function guardarUsuario(nuevo) {
+  var boton = document.getElementById('uGuardar');
+  var datos = {
+    nuevo: nuevo,
+    correo: document.getElementById('uCorreo').value.trim(),
+    nombre: document.getElementById('uNombre').value.trim(),
+    rol: document.getElementById('uRol').value,
+    activo: document.getElementById('uActivo').checked,
+    areas: Array.prototype.map.call(document.querySelectorAll('input[name=uArea]:checked'), function (c) { return c.value; })
+  };
+  boton.disabled = true; boton.textContent = 'Guardando…';
+  var r = await api('guardarUsuario', datos);
+  boton.disabled = false; boton.textContent = 'Guardar';
+  if (!r.ok) { document.getElementById('uAviso').innerHTML = errorHtml(r); return; }
+  cerrarFormUsuario();
+  await cargarUsuarios();
+  estado.resumen.usuarios = estado.usuarios.filter(function (u) { return u.activo; }).length;
+  var lista = document.getElementById('listaUsuarios');
+  lista.insertAdjacentHTML('afterbegin', '<div class="aviso ok">' +
+    (r.sin_cambios ? 'No había nada que cambiar.' : 'Guardado.') + '</div>');
+}
+
+/* ==========================================================================
+   PARÁMETROS (solo lectura en este tramo)
+   ========================================================================== */
+var GRUPOS_PARAMETROS = [
+  ['Cargas sociales', ['cargas_trabajador_sem','cargas_trabajador_ivm','cargas_trabajador_bp','cargas_patrono']],
+  ['Jornada y horas extra', ['horas_por_mes','dias_por_mes','recargo_extra','recargo_feriado','alerta_horas_dia','vacaciones_dias_mes']],
+  ['Renta al salario', ['renta_limite_1','renta_limite_2','renta_limite_3','renta_limite_4',
+                        'renta_tasa_2','renta_tasa_3','renta_tasa_4','renta_tasa_5',
+                        'renta_credito_hijo','renta_credito_conyuge']]
+];
+
+async function cargarParametros() {
+  var caja = document.getElementById('listaParametros');
+  caja.classList.add('cargando');
+  var fecha = document.getElementById('paramFecha').value || hoyISO();
+  var r = await api('parametros', { fecha: fecha });
+  caja.classList.remove('cargando');
+  if (!r.ok) { caja.innerHTML = errorHtml(r); return; }
+  var v = r.vigentes || {};
+  var usados = {};
+  var html = GRUPOS_PARAMETROS.map(function (g) {
+    return '<div class="tarjeta"><h3>' + g[0] + '</h3><table class="adaptable"><thead><tr><th>Concepto</th>' +
+      '<th class="num">Valor</th><th>Vigente desde</th></tr></thead><tbody>' +
+      g[1].map(function (c) { usados[c] = true; return filaParametro(c, v[c]); }).join('') + '</tbody></table></div>';
+  }).join('');
+  var otros = Object.keys(v).filter(function (c) { return !usados[c]; });
+  if (otros.length) {
+    html += '<div class="tarjeta"><h3>Otros</h3><table class="adaptable"><tbody>' +
+      otros.map(function (c) { return filaParametro(c, v[c]); }).join('') + '</tbody></table></div>';
+  }
+  caja.innerHTML = html;
+}
+
+function filaParametro(concepto, p) {
+  var valor = p && p.valor !== '' ? p.valor : null;
+  var esPct = /^cargas_|renta_tasa/.test(concepto);
+  var esMonto = /renta_limite|renta_credito/.test(concepto);
+  var texto = valor === null ? '<span class="marbete no">por cargar</span>'
+    : esMonto ? '₡' + formatoNumero(valor, 0)
+    : esPct ? formatoNumero(valor, 2) + ' %'
+    : formatoNumero(valor, 2);
+  return '<tr><td data-r="Concepto">' + escapar(p && p.nota ? p.nota : concepto) +
+    '<div class="tenue">' + escapar(concepto) + '</div></td>' +
+    '<td data-r="Valor" class="num">' + texto + '</td>' +
+    '<td data-r="Desde">' + (p ? soloFecha(p.vigente_desde) : '—') + '</td></tr>';
+}
+
+/* ==========================================================================
+   BITÁCORA
+   ========================================================================== */
+async function cargarBitacora() {
+  var caja = document.getElementById('listaBitacora');
+  caja.classList.add('cargando');
+  var datos = {
+    usuario: document.getElementById('bitUsuario').value.trim(),
+    accion: document.getElementById('bitAccion').value,
+    texto: document.getElementById('bitTexto').value.trim(),
+    desde: document.getElementById('bitDesde').value,
+    hasta: document.getElementById('bitHasta').value
+  };
+  var r = await api('bitacora', datos);
+  caja.classList.remove('cargando');
+  if (!r.ok) { caja.innerHTML = errorHtml(r); return; }
+  estado.nombres = r.nombres || {};
+
+  var sel = document.getElementById('bitAccion');
+  var previo = sel.value;
+  sel.innerHTML = '<option value="">Todas</option>' + (r.acciones || []).map(function (a) {
+    return '<option' + (a === previo ? ' selected' : '') + '>' + escapar(a) + '</option>';
+  }).join('');
+
+  if (!r.filas.length) {
+    caja.innerHTML = '<div class="tarjeta tenue">Sin movimientos con esos filtros.</div>';
+    return;
+  }
+  caja.innerHTML = (r.recortado ? '<div class="aviso alerta">Se muestran los 300 más recientes de <b>' +
+      r.total + '</b>. Afine los filtros para ver el resto.</div>' : '') +
+    '<div class="tarjeta"><table class="adaptable"><thead><tr><th>Fecha</th><th>Usuario</th><th>Acción</th>' +
+    '<th>Registro</th><th>Campo</th><th>Antes</th><th>Después</th></tr></thead><tbody>' +
+    r.filas.map(function (f) {
+      return '<tr><td data-r="Fecha">' + soloFecha(f.fecha_hora) + ' <span class="tenue">' +
+        String(f.fecha_hora).slice(11, 16) + '</span></td>' +
+        '<td data-r="Usuario">' + escapar(estado.nombres[String(f.usuario).toLowerCase()] || f.usuario) + '</td>' +
+        '<td data-r="Acción">' + escapar(f.accion) + '</td>' +
+        '<td data-r="Registro">' + escapar(f.registro) + '<div class="tenue">' + escapar(f.hoja) + '</div></td>' +
+        '<td data-r="Campo">' + escapar(f.campo) + '</td>' +
+        '<td data-r="Antes">' + escapar(f.valor_anterior) + '</td>' +
+        '<td data-r="Después">' + escapar(f.valor_nuevo) + '</td></tr>';
+    }).join('') + '</tbody></table></div>';
+}
+
+function limpiarFiltrosBitacora() {
+  ['bitUsuario','bitAccion','bitTexto','bitDesde','bitHasta'].forEach(function (id) {
+    document.getElementById(id).value = '';
+  });
+  cargarBitacora();
+}
+
+/* ==========================================================================
+   UTILIDADES
+   ========================================================================== */
+function escapar(v) {
+  return String(v === null || v === undefined ? '' : v).replace(/[&<>"']/g, function (c) {
+    return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c];
+  });
+}
+function aviso(id, tipo, texto) {
+  document.getElementById(id).innerHTML = '<div class="aviso ' + tipo + '">' + escapar(texto) + '</div>';
+}
+function errorHtml(r) {
+  return '<div class="aviso error"><b>No se pudo.</b><ul>' +
+    (r.errores || [r.error]).filter(Boolean).map(function (e) { return '<li>' + escapar(e) + '</li>'; }).join('') +
+    '</ul></div>';
+}
+/** "2026-12-05 ..." -> "05/12/2026", que es como se lee una fecha en Costa Rica. */
+function soloFecha(v) {
+  var m = String(v || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return m ? m[3] + '/' + m[2] + '/' + m[1] : escapar(v || '');
+}
+function formatoNumero(v, dec) {
+  var n = Number(v);
+  if (isNaN(n)) return escapar(v);
+  return n.toLocaleString('es-CR', { minimumFractionDigits: dec === 2 && n % 1 ? 2 : 0, maximumFractionDigits: dec });
+}
+function hoyISO() {
+  var d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+</script>
+</body>
+</html>
