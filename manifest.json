@@ -1,6 +1,6 @@
 {
-  "name": "Planilla · Recursos Humanos",
-  "short_name": "Planilla",
+  "name": "Nómina · Recursos Humanos",
+  "short_name": "Nómina",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

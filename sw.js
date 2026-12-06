@@ -1,12 +1,12 @@
 /*******************************************************************************
- * Service worker — Planilla
+ * Service worker — Nómina
  *
  * Guarda solo el "cascarón" (HTML, manifest, iconos). NUNCA cachea la API:
  * una planilla vieja mostrada como si fuera la actual es peor que no abrir.
  *
  * Al publicar un index.html nuevo, subir VERSION.
  ******************************************************************************/
-var VERSION = 'planilla-v4';
+var VERSION = 'planilla-v6';
 var CASCARON = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png',
                 './logo-futura.png', './logo-multitiendas.png', './logo-tresytres.png'];
 
