@@ -274,6 +274,27 @@ input:disabled,select:disabled{background:var(--superficie-2);color:var(--tinta-
 .historial .h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--borde)}
 .historial .h.anulado b{text-decoration:line-through;color:var(--tinta-3)}
 
+.panel.ancho{width:min(760px,100%)}
+.barra-filtros{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.barra-filtros input[type=search]{flex:1 1 260px;width:auto}
+.barra-filtros select{width:auto;flex:0 1 200px}
+.barra-filtros .btn{margin-left:auto}
+.ficha-cab{display:flex;align-items:center;gap:14px;padding:4px 0 18px;border-bottom:1px solid var(--borde);margin-bottom:6px}
+.ficha-cab b{display:block;font-size:1.1rem}.ficha-cab span{font-size:.82rem;color:var(--tinta-3)}
+.seccion-ficha{padding:16px 0;border-bottom:1px solid var(--borde)}
+.seccion-ficha:last-of-type{border-bottom:0}
+.seccion-ficha h3{display:flex;align-items:center;gap:8px;font-size:.95rem;margin:0 0 12px;color:var(--indigo)}
+.seccion-ficha h3 svg.ic{width:18px;height:18px}
+.seccion-ficha .rejilla{gap:0 14px}
+.caja-suave{background:var(--superficie-2);border:1px solid var(--borde);border-radius:12px;padding:12px 12px 0;margin-top:8px}
+.caja-cambio{background:var(--oro-50);border:1px solid #efdcae;border-radius:12px;padding:14px 14px 0;margin-top:14px}
+.caja-cambio h3{color:#7a5a17}
+.linea-tiempo{border-left:2px solid var(--indigo-100);margin-left:6px;padding-left:16px}
+.lt{position:relative;padding-bottom:16px;font-size:.86rem;color:var(--tinta)}
+.lt::before{content:"";position:absolute;left:-23px;top:4px;width:12px;height:12px;border-radius:50%;background:var(--oro);border:2px solid #fff;box-shadow:0 0 0 1px var(--oro)}
+.lt-fecha{font-size:.75rem;font-weight:700;color:var(--tinta-3);letter-spacing:.03em}
+.lt-cuerpo s{color:var(--tinta-3)}
+
 /* ---------------- Celular ---------------- */
 @media (max-width:1180px){ .kpis{grid-template-columns:repeat(3,1fr)} }
 @media (max-width:900px){
@@ -302,6 +323,8 @@ input:disabled,select:disabled{background:var(--superficie-2);color:var(--tinta-
   .tabla.adaptable td.principal{justify-content:flex-start;text-align:left}
   .tarjeta{padding:16px}
   .rejilla-tarjetas,.rejilla-tarjetas.anchas{grid-template-columns:1fr}
+  .barra-filtros select{flex:1 1 45%}
+  .barra-filtros .btn{width:100%;justify-content:center}
 }
 </style>
 </head>
@@ -389,6 +412,21 @@ input:disabled,select:disabled{background:var(--superficie-2);color:var(--tinta-
       <!-- INICIO -->
       <section class="pantalla" id="pantallaInicio"><div id="inicioContenido"></div></section>
 
+      <!-- PERSONAL -->
+      <section class="pantalla" id="pantallaPersonal">
+        <div class="tarjeta">
+          <div class="barra-filtros">
+            <input type="search" id="perBuscar" placeholder="Buscar por nombre, cédula o puesto" oninput="filtrarPersonal()">
+            <select id="perEstado" onchange="filtrarPersonal()"><option value="activos">Activos</option><option value="inactivos">Inactivos</option><option value="todos">Todos</option></select>
+            <select id="perArea" onchange="filtrarPersonal()"></select>
+            <button class="btn" id="btnNuevoColab" onclick="abrirColaborador(null)"><svg class="ic"><use href="#i-mas"/></svg>Nuevo colaborador</button>
+          </div>
+          <div class="chico" id="conteoPersonal" style="margin-top:10px"></div>
+        </div>
+        <div id="avisoPersonal"></div>
+        <div id="listaPersonal"></div>
+      </section>
+
       <!-- USUARIOS -->
       <section class="pantalla" id="pantallaUsuarios">
         <div class="tarjeta">
@@ -459,7 +497,7 @@ var CONFIG = {
 };
 
 /* Tiene que coincidir con BUILD del Codigo.gs publicado. */
-var BUILD_ESPERADO = 'f1t2-build-1';
+var BUILD_ESPERADO = 'f1t3-build-2';
 
 var ROTULO_ROL = { 'Administrador':'Administrador', 'Encargada de planilla':'Encargada de planilla',
                    'Jefe de area':'Jefe de área', 'Consulta':'Consulta' };
@@ -482,7 +520,7 @@ var estado = { token:null, usuario:null, permisos:{}, roles:[], resumen:{}, empr
 async function api(accion, datos) {
   /* Solo se reintenta lo que no escribe. Repetir un guardado que sí entró lo
      duplicaría. La lista es de permitidos, nunca de prohibidos. */
-  var LECTURAS = ['ping', 'login', 'usuarios', 'bitacora', 'parametros', 'configuracion'];
+  var LECTURAS = ['ping', 'login', 'usuarios', 'bitacora', 'parametros', 'configuracion', 'empleados', 'empleado'];
   var reintentos = LECTURAS.indexOf(accion) !== -1 ? 2 : 0;
   for (var intento = 0; ; intento++) {
     var r = await unaPeticion(accion, datos, intento + 1);
@@ -613,7 +651,7 @@ function revisarVersiones() {
 var MENU = [
   { grupo:'Gestión' },
   { id:'Inicio',      rotulo:'Inicio',        icono:'inicio',    ver:function(){ return true; } },
-  { id:'Personal',    rotulo:'Personal',      icono:'personas',  fase:'Tramo 3', ver:function(p){ return p.verEmpleados; } },
+  { id:'Personal',    rotulo:'Personal',      icono:'personas',  ver:function(p){ return p.verEmpleados; } },
   { id:'Quincenas',   rotulo:'Quincenas',     icono:'quincena',  fase:'Fase 2',  ver:function(p){ return p.verMontos; } },
   { id:'Extras',      rotulo:'Horas extra',   icono:'reloj',     fase:'Fase 3',  ver:function(){ return true; } },
   { id:'Vacaciones',  rotulo:'Vacaciones', icono:'sol', fase:'Fase 4', ver:function(p){ return p.verMontos; } },
@@ -648,7 +686,7 @@ function abrirMenu(si) {
   document.getElementById('veloMenu').classList.toggle('visible', si);
 }
 
-var TITULOS = { Inicio:['Nómina','Inicio'], Usuarios:['Administración','Usuarios'],
+var TITULOS = { Inicio:['Nómina','Inicio'], Personal:['Gestión','Personal'], Usuarios:['Administración','Usuarios'],
                 Configuracion:['Administración','Configuración'], Bitacora:['Administración','Bitácora'] };
 
 function irA(id) {
@@ -666,6 +704,7 @@ function irA(id) {
   if (id === 'Inicio') pintarInicio();
   if (id === 'Usuarios') cargarUsuarios();
   if (id === 'Configuracion') cargarConfig();
+  if (id === 'Personal') cargarPersonal();
   if (id === 'Bitacora') cargarBitacora();
 }
 
@@ -689,6 +728,7 @@ function pintarFiltroEmpresas() {
       pintarFiltroEmpresas();
       if (estado.pantalla === 'Inicio') pintarInicio();
       if (estado.pantalla === 'Configuracion') pintarConfig();
+      if (estado.pantalla === 'Personal' && estado.personal) { pintarFiltroAreas(); pintarPersonal(); }
     };
   });
 }
@@ -743,15 +783,304 @@ function pintarInicio() {
 
   document.getElementById('inicioContenido').innerHTML =
     '<div class="saludo"><div><h2>' + saludo + ', ' + escapar(nombre) + '</h2><p>' + escapar(capital(fecha)) + '</p></div></div>' +
-    mensajeRol + '<div class="kpis">' + kpis + '</div>' +
-    '<div class="cols">' +
+    mensajeRol + (estado.usuario.rol === 'Jefe de area' ? '' : '<div class="kpis">' + kpis + '</div>') +
+    '<div class="' + (estado.usuario.rol === 'Administrador' ? 'cols' : '') + '">' +
       '<div class="tarjeta"><div class="tarjeta-cab"><div><h2>Empresas</h2><div class="tenue">Cada una firma sus propias boletas de pago.</div></div></div>' + empresas + '</div>' +
-      '<div class="tarjeta"><div class="tarjeta-cab"><div><h2>Puesta en marcha</h2><div class="tenue">' + hechos + ' de ' + pasos.length + ' listos</div></div></div>' +
+      (estado.usuario.rol !== 'Administrador' ? '' : '<div class="tarjeta"><div class="tarjeta-cab"><div><h2>Puesta en marcha</h2><div class="tenue">' + hechos + ' de ' + pasos.length + ' listos</div></div></div>' +
       '<ol class="pasos">' + pasos.map(function (p, i) {
         return '<li class="' + (p.hecho ? 'hecho' : 'falta') + '"><span class="marca">' + (p.hecho ? '✓' : (i + 1)) + '</span>' +
           '<div><b>' + p.t + '</b><span class="tenue">' + p.d + '</span></div></li>';
-      }).join('') + '</ol></div>' +
+      }).join('') + '</ol></div>') +
     '</div>';
+}
+
+/* ==========================================================================
+   PERSONAL (tramo 3)
+   ========================================================================== */
+estado.personal = null;
+estado.filtroPersonal = { texto:'', estado:'activos', area:'' };
+
+var ROTULO_CAMPO_HIST = { salario_mensual:'Salario', id_empresa:'Empresa', id_area:'Área', id_puesto:'Puesto',
+  rebaja_cargas:'Rebaja cargas', externo:'Externo', retiene_renta:'Retiene renta', estado:'Estado' };
+
+async function cargarPersonal() {
+  var caja = document.getElementById('listaPersonal');
+  caja.classList.add('cargando');
+  if (!estado.personal) caja.innerHTML = '<div class="tarjeta vacio">Cargando…</div>';
+  var r = await api('empleados', {});
+  caja.classList.remove('cargando');
+  if (!r.ok) { caja.innerHTML = errorHtml(r); return; }
+  estado.personal = r;
+  estado.resumen.empleados = r.empleados.filter(function (e) { return e.activo; }).length;
+  document.getElementById('btnNuevoColab').classList.toggle('oculto', !estado.permisos.editarEmpleados);
+  pintarFiltroAreas();
+  pintarPersonal();
+}
+
+function pintarFiltroAreas() {
+  var sel = document.getElementById('perArea'), previo = estado.filtroPersonal.area;
+  var areas = estado.personal.areas.filter(function (a) { return !estado.empresaFiltro || a.id_empresa === estado.empresaFiltro; })
+    .sort(function (a, b) { return a.nombre.localeCompare(b.nombre, 'es'); });
+  if (previo && !areas.some(function (a) { return a.id_area === previo; })) estado.filtroPersonal.area = previo = '';
+  sel.innerHTML = '<option value="">Todas las áreas</option>' + areas.map(function (a) {
+    return '<option value="' + escapar(a.id_area) + '"' + (a.id_area === previo ? ' selected' : '') + '>' + escapar(a.nombre) +
+      (estado.empresaFiltro ? '' : ' · ' + escapar((MARCA_EMPRESA[a.id_empresa] || {}).corto || a.id_empresa)) + '</option>';
+  }).join('');
+}
+
+function areaDe(id) { return (estado.personal.areas.filter(function (a) { return a.id_area === id; })[0] || {}); }
+function puestoDe(id) { return (estado.personal.puestos.filter(function (p) { return p.id_puesto === id; })[0] || {}); }
+
+function antiguedad(desde, hasta) {
+  var m = String(desde || '').match(/^(\d{4})-(\d{2})-(\d{2})/); if (!m) return '';
+  var h = hasta ? String(hasta).match(/^(\d{4})-(\d{2})-(\d{2})/) : null;
+  var fin = h ? new Date(+h[1], h[2] - 1, +h[3]) : new Date();
+  var meses = (fin.getFullYear() - m[1]) * 12 + (fin.getMonth() - (m[2] - 1)) - (fin.getDate() < +m[3] ? 1 : 0);
+  if (meses < 0) return 'aún no ingresa';
+  var a = Math.floor(meses / 12), r = meses % 12;
+  if (!a) return r ? r + (r === 1 ? ' mes' : ' meses') : 'menos de un mes';
+  return a + (a === 1 ? ' año' : ' años') + (r ? ' y ' + r + (r === 1 ? ' mes' : ' meses') : '');
+}
+
+function pintarPersonal() {
+  if (!estado.personal) return;
+  var f = estado.filtroPersonal, verMontos = !!estado.permisos.verMontos;
+  var texto = normalizar(f.texto);
+  var todos = estado.personal.empleados.filter(function (e) { return !estado.empresaFiltro || e.id_empresa === estado.empresaFiltro; });
+  var activos = todos.filter(function (e) { return e.activo; }).length;
+  var lista = todos.filter(function (e) {
+    if (f.estado === 'activos' && !e.activo) return false;
+    if (f.estado === 'inactivos' && e.activo) return false;
+    if (f.area && e.id_area !== f.area) return false;
+    if (texto && normalizar(e.nombre + ' ' + e.cedula + ' ' + e.id_empleado + ' ' + (puestoDe(e.id_puesto).nombre || '')).indexOf(texto) === -1) return false;
+    return true;
+  }).sort(function (a, b) { return (b.activo - a.activo) || a.nombre.localeCompare(b.nombre, 'es'); });
+
+  document.getElementById('conteoPersonal').innerHTML = '<b>' + activos + '</b> activos · ' + (todos.length - activos) + ' inactivos' +
+    (lista.length !== todos.length ? ' · mostrando ' + lista.length : '');
+
+  if (!lista.length) {
+    document.getElementById('listaPersonal').innerHTML = '<div class="tarjeta vacio">' +
+      (todos.length ? 'Nadie coincide con esos filtros.' : 'Todavía no hay personal cargado' + (estado.empresaFiltro ? ' en esta empresa.' : '.') +
+       (estado.permisos.editarEmpleados ? '<div style="margin-top:12px"><button class="btn" onclick="abrirColaborador(null)">' + icono('mas') + 'Agregar el primero</button></div>' : '')) + '</div>';
+    return;
+  }
+  document.getElementById('listaPersonal').innerHTML = '<div class="tarjeta"><table class="tabla adaptable"><thead><tr>' +
+    '<th>Colaborador</th><th>Empresa y área</th><th>Puesto</th><th>Ingreso</th>' + (verMontos ? '<th class="num">Salario mensual</th>' : '') +
+    '<th>Marcas</th><th>Estado</th></tr></thead><tbody>' + lista.map(function (e) {
+      var m = MARCA_EMPRESA[e.id_empresa] || {};
+      var marcas = (e.externo ? '<span class="marbete rol-Jefe">Externo</span> ' : '') +
+        (e.rebaja_cargas ? '<span class="marbete rol-Administrador">Cargas</span> ' : '') +
+        (e.retiene_renta ? '<span class="marbete rol-Encargada">Renta</span>' : '');
+      return '<tr class="clic" data-id="' + escapar(e.id_empleado) + '"' + (e.activo ? '' : ' style="opacity:.55"') + '>' +
+        '<td class="principal" data-r="">' + personaHtml(e.nombre, e.cedula) + '</td>' +
+        '<td data-r="Empresa"><span style="display:inline-flex;align-items:center;gap:7px"><span class="punto" style="background:' + (m.color || 'var(--tinta-3)') + '"></span>' +
+          escapar(m.corto || e.id_empresa) + '</span><div class="chico">' + escapar(areaDe(e.id_area).nombre || '—') + '</div></td>' +
+        '<td data-r="Puesto">' + escapar(puestoDe(e.id_puesto).nombre || '—') + '</td>' +
+        '<td data-r="Ingreso">' + soloFecha(e.fecha_ingreso) + '<div class="chico">' + antiguedad(e.fecha_ingreso, e.activo ? '' : e.fecha_salida) + '</div></td>' +
+        (verMontos ? '<td data-r="Salario" class="num">₡' + formatoNumero(e.salario_mensual, 2) + '</td>' : '') +
+        '<td data-r="Marcas">' + (marcas || '<span class="chico">—</span>') + '</td>' +
+        '<td data-r="Estado">' + (e.activo ? '<span class="marbete si">Activo</span>' : '<span class="marbete no">Salió ' + soloFecha(e.fecha_salida) + '</span>') + '</td></tr>';
+    }).join('') + '</tbody></table></div>';
+  Array.prototype.forEach.call(document.querySelectorAll('#listaPersonal tr.clic'), function (tr) {
+    tr.onclick = function () { abrirColaborador(tr.dataset.id); };
+  });
+}
+
+function filtrarPersonal() {
+  estado.filtroPersonal.texto = document.getElementById('perBuscar').value;
+  estado.filtroPersonal.estado = document.getElementById('perEstado').value;
+  estado.filtroPersonal.area = document.getElementById('perArea').value;
+  pintarPersonal();
+}
+
+/* ---------------- Ficha ---------------- */
+function abrirColaborador(id) {
+  var P = estado.personal, ed = !!estado.permisos.editarEmpleados, verMontos = !!estado.permisos.verMontos;
+  var e = id ? P.empleados.filter(function (x) { return x.id_empleado === id; })[0] : null;
+  var nuevo = !e;
+  e = e || { activo:true, rebaja_cargas:true, externo:false, retiene_renta:false, id_empresa: estado.empresaFiltro || '' };
+  estado.fichaOriginal = e;
+  var dis = ed ? '' : ' disabled';
+
+  var empresas = estado.empresas.filter(function (x) { return String(x.activa).toLowerCase() !== 'no' || x.id_empresa === e.id_empresa; });
+  var puestos = P.puestos.filter(function (x) { return x.activo || x.id_puesto === e.id_puesto; })
+    .sort(function (a, b) { return a.nombre.localeCompare(b.nombre, 'es'); });
+  var motivos = P.motivos_salida.filter(function (x) { return x.activo || x.valor === e.motivo_salida; });
+
+  var cab = nuevo ? '' : '<div class="ficha-cab">' + avatarHtml(e.nombre, true) + '<div><b>' + escapar(e.nombre) + '</b><span>' +
+    escapar(e.id_empleado) + ' · ' + (e.activo ? antiguedad(e.fecha_ingreso) + ' en la empresa' : 'salió el ' + soloFecha(e.fecha_salida)) + '</span></div>' +
+    (e.activo ? '<span class="marbete si" style="margin-left:auto">Activo</span>' : '<span class="marbete no" style="margin-left:auto">Inactivo</span>') + '</div>';
+
+  var cuerpo = cab +
+    '<div class="seccion-ficha"><h3>' + icono('personas') + 'Datos personales</h3><div class="rejilla">' +
+      campoTexto('pNombre', 'Nombre completo', e.nombre, 'Nombre y apellidos', dis) +
+      campoTexto('pCedula', 'Cédula', e.cedula, '1-0000-0000', dis) +
+      campoFecha('pNacimiento', 'Fecha de nacimiento', e.fecha_nacimiento, dis) +
+      campoTexto('pTelefono', 'Teléfono', e.telefono, '', dis) +
+      campoTexto('pCorreo', 'Correo', e.correo, '', dis) +
+      campoTexto('pContacto', 'Contacto de emergencia', e.contacto_emergencia, 'Nombre y teléfono', dis) +
+    '</div>' + campoTexto('pDireccion', 'Dirección', e.direccion, '', dis) + '</div>' +
+
+    '<div class="seccion-ficha"><h3>' + icono('gafete') + 'Datos laborales</h3><div class="rejilla">' +
+      '<div class="campo"><label class="rot" for="pEmpresa">Empresa</label><select id="pEmpresa"' + dis + '><option value="">Escoja…</option>' +
+        empresas.map(function (x) { return '<option value="' + escapar(x.id_empresa) + '"' + (x.id_empresa === e.id_empresa ? ' selected' : '') + '>' + escapar(x.nombre) + '</option>'; }).join('') + '</select></div>' +
+      '<div class="campo"><label class="rot" for="pArea">Área</label><select id="pArea"' + dis + '></select></div>' +
+      '<div class="campo"><label class="rot" for="pPuesto">Puesto</label><select id="pPuesto"' + dis + '><option value="">Escoja…</option>' +
+        puestos.map(function (x) { return '<option value="' + escapar(x.id_puesto) + '"' + (x.id_puesto === e.id_puesto ? ' selected' : '') + '>' + escapar(x.nombre) + '</option>'; }).join('') + '</select></div>' +
+      campoFecha('pIngreso', 'Fecha de ingreso', e.fecha_ingreso, dis) +
+    '</div>' +
+    (nuevo ? '' : casilla('pActivo', 'Activo (trabaja actualmente)', e.activo, dis) +
+      '<div id="cajaSalida" class="rejilla caja-suave">' + campoFecha('pSalida', 'Fecha de salida', e.fecha_salida, dis) +
+        '<div class="campo"><label class="rot" for="pMotivo">Motivo de salida</label><select id="pMotivo"' + dis + '><option value="">Escoja…</option>' +
+        motivos.map(function (x) { return '<option' + (x.valor === e.motivo_salida ? ' selected' : '') + '>' + escapar(x.valor) + '</option>'; }).join('') + '</select></div></div>') +
+    '</div>' +
+
+    (verMontos ? '<div class="seccion-ficha"><h3>' + icono('quincena') + 'Pago</h3><div class="rejilla">' +
+      campoTexto('pSalario', 'Salario mensual (₡)', e.salario_mensual ? formatoNumero(e.salario_mensual, 2) : '', 'Ej. 450.000', dis,
+                 '<span id="pQuincena"></span>') +
+      campoTexto('pCuenta', 'Cuenta para depósito', e.cuenta_deposito, 'IBAN o número de cuenta', dis) + '</div><div id="pAvisoMinimo"></div></div>' : '') +
+
+    '<div class="seccion-ficha"><h3>' + icono('ajustes') + 'Marcas de planilla</h3>' +
+      casilla('pExterno', '<b>Externo</b> — solo se le registran pagos y vales: sin cargas, vacaciones, aguinaldo ni liquidación', e.externo, dis) +
+      casilla('pCargas', '<b>Rebaja cargas sociales</b> — en "no", la boleta no muestra la sección de cargas', e.rebaja_cargas, dis) +
+      casilla('pRenta', '<b>Retiene renta</b> — hoy no se le rebaja a nadie', e.retiene_renta, dis) +
+    '</div>' +
+
+    (nuevo || !ed ? '' : '<div id="cajaCambio" class="seccion-ficha caja-cambio oculto"><h3>' + icono('calendario') + '¿Desde cuándo rige el cambio?</h3>' +
+      '<p class="chico" style="margin-top:-4px">Cambió el salario, el puesto, el área, la empresa o una marca. Queda en el historial con esta fecha; el aguinaldo y la liquidación la usan.</p>' +
+      '<div class="rejilla">' + campoFecha('pRige', 'Rige desde', estado.personal.hoy, '') + campoTexto('pNota', 'Motivo (opcional)', '', 'Ej. Aumento anual', '') + '</div></div>') +
+
+    (nuevo ? '' : '<div class="seccion-ficha"><h3>' + icono('bitacora') + 'Historial laboral</h3><div id="histLaboral" class="chico">Cargando…</div></div>') +
+    '<div id="pAviso" style="margin-top:12px"></div>';
+
+  abrirPanel(nuevo ? 'Nuevo colaborador' : 'Ficha del colaborador', cuerpo,
+    ed ? '<button class="btn" id="pGuardar">' + (nuevo ? 'Agregar colaborador' : 'Guardar cambios') + '</button><button class="btn sec" onclick="cerrarPanel()">Cancelar</button>'
+       : '<button class="btn sec" onclick="cerrarPanel()">Cerrar</button>', true);
+
+  llenarAreasFicha(e.id_area);
+  document.getElementById('pEmpresa').onchange = function () { llenarAreasFicha(''); revisarCambio(); };
+  ['pArea','pPuesto','pSalario','pCargas','pRenta','pExterno','pActivo'].forEach(function (i) {
+    var el = document.getElementById(i); if (el) el.addEventListener(el.type === 'checkbox' || el.tagName === 'SELECT' ? 'change' : 'input', revisarCambio);
+  });
+  document.getElementById('pExterno').addEventListener('change', aplicarExterno);
+  var pA = document.getElementById('pActivo'); if (pA) pA.addEventListener('change', mostrarSalida);
+  var pS = document.getElementById('pSalario'); if (pS) pS.addEventListener('input', mostrarQuincena);
+  document.getElementById('pPuesto').addEventListener('change', mostrarQuincena);
+  aplicarExterno(true); mostrarSalida(); mostrarQuincena();
+  var g = document.getElementById('pGuardar'); if (g) g.onclick = function () { guardarColaborador(nuevo ? '' : e.id_empleado); };
+  if (!nuevo) cargarHistorialLaboral(e.id_empleado);
+  setTimeout(function () { if (nuevo) document.getElementById('pNombre').focus(); }, 230);
+}
+
+function campoFecha(idc, rot, valor, extra) {
+  return '<div class="campo"><label class="rot" for="' + idc + '">' + rot + '</label><input type="date" id="' + idc + '" value="' + escapar(valor || '') + '"' + (extra || '') + '></div>';
+}
+
+function llenarAreasFicha(escogida) {
+  var emp = val('pEmpresa'), sel = document.getElementById('pArea');
+  var areas = estado.personal.areas.filter(function (a) { return a.id_empresa === emp && (a.activa || a.id_area === escogida); })
+    .sort(function (a, b) { return a.nombre.localeCompare(b.nombre, 'es'); });
+  sel.innerHTML = '<option value="">' + (emp ? (areas.length ? 'Escoja…' : 'Esta empresa no tiene áreas') : 'Primero la empresa') + '</option>' +
+    areas.map(function (a) { return '<option value="' + escapar(a.id_area) + '"' + (a.id_area === escogida ? ' selected' : '') + '>' + escapar(a.nombre) + '</option>'; }).join('');
+}
+
+function aplicarExterno(inicial) {
+  var ext = marcado('pExterno');
+  ['pCargas','pRenta'].forEach(function (i) {
+    var el = document.getElementById(i);
+    if (ext) el.checked = false;
+    if (estado.permisos.editarEmpleados) el.disabled = ext;
+  });
+  if (inicial !== true) revisarCambio();
+}
+
+function mostrarSalida() {
+  var caja = document.getElementById('cajaSalida'); if (!caja) return;
+  caja.classList.toggle('oculto', marcado('pActivo'));
+}
+
+function mostrarQuincena() {
+  var el = document.getElementById('pSalario'); if (!el) return;
+  var n = numeroCR(el.value), q = document.getElementById('pQuincena');
+  q.textContent = isNaN(n) || !n ? '' : 'Quincena: ₡' + formatoNumero(n / 2, 2);
+  var p = puestoDe(val('pPuesto')), aviso = document.getElementById('pAvisoMinimo');
+  aviso.innerHTML = (!isNaN(n) && n && p.salario_minimo !== '' && p.salario_minimo !== undefined && n < Number(p.salario_minimo))
+    ? '<div class="aviso alerta">' + icono('alerta') + '<div>Queda por debajo del mínimo de referencia de ' + escapar(p.nombre) +
+      ' (₡' + formatoNumero(p.salario_minimo, 2) + '). Se puede guardar, pero revíselo.</div></div>' : '';
+}
+
+/* Muestra "¿desde cuándo rige?" solo si cambió algo que afecta el pago. */
+function revisarCambio() {
+  var caja = document.getElementById('cajaCambio'), o = estado.fichaOriginal;
+  if (!caja || !o) return;
+  var cambio = val('pEmpresa') !== o.id_empresa || val('pArea') !== o.id_area || val('pPuesto') !== o.id_puesto ||
+    marcado('pCargas') !== !!o.rebaja_cargas || marcado('pExterno') !== !!o.externo || marcado('pRenta') !== !!o.retiene_renta ||
+    (document.getElementById('pSalario') && numeroCR(val('pSalario')) !== Number(o.salario_mensual));
+  caja.classList.toggle('oculto', !cambio);
+}
+
+async function cargarHistorialLaboral(id) {
+  var r = await api('empleado', { id_empleado: id });
+  var caja = document.getElementById('histLaboral'); if (!caja) return;
+  if (!r.ok) { caja.innerHTML = errorHtml(r); return; }
+  var empresaN = function (x) { var e = estado.empresas.filter(function (y) { return y.id_empresa === x; })[0]; return e ? e.nombre : x; };
+  var valorH = function (campo, v) {
+    if (v === '' || v === null || v === undefined) return '—';
+    if (campo === 'salario_mensual') return '₡' + formatoNumero(v, 2);
+    if (campo === 'id_empresa') return empresaN(v);
+    if (campo === 'id_area') return areaDe(v).nombre || v;
+    if (campo === 'id_puesto') return puestoDe(v).nombre || v;
+    if (v === 'Si') return 'Sí';
+    return v;
+  };
+  // Se agrupa por fecha y nota: el ingreso se ve como un solo evento.
+  var grupos = [];
+  r.historial.forEach(function (h) {
+    var g = grupos[grupos.length - 1];
+    if (!g || g.fecha !== h.vigente_desde || g.nota !== h.nota || g.quien !== h.quien) grupos.push(g = { fecha: h.vigente_desde, nota: h.nota, quien: h.quien, filas: [] });
+    g.filas.unshift(h);   // dentro de un mismo evento, en el orden en que se registró
+  });
+  caja.innerHTML = grupos.length ? '<div class="linea-tiempo">' + grupos.map(function (g) {
+    return '<div class="lt"><div class="lt-fecha">' + soloFecha(g.fecha) + '</div><div class="lt-cuerpo"><b>' + escapar(g.nota || 'Cambio') + '</b>' +
+      g.filas.map(function (h) {
+        return '<div>' + escapar(ROTULO_CAMPO_HIST[h.campo] || h.campo) + ': ' + (h.valor_anterior !== '' ? '<s>' + escapar(valorH(h.campo, h.valor_anterior)) + '</s> → ' : '') +
+          '<b>' + escapar(valorH(h.campo, h.valor_nuevo)) + '</b></div>';
+      }).join('') + '<div class="chico">Registró ' + escapar(g.quien) + '</div></div></div>';
+  }).join('') + '</div>' : 'Sin movimientos.';
+}
+
+async function guardarColaborador(id) {
+  var datos = {
+    id_empleado: id, nombre: val('pNombre'), cedula: val('pCedula'), fecha_nacimiento: val('pNacimiento'),
+    telefono: val('pTelefono'), correo: val('pCorreo'), direccion: val('pDireccion'), contacto_emergencia: val('pContacto'),
+    id_empresa: val('pEmpresa'), id_area: val('pArea'), id_puesto: val('pPuesto'), fecha_ingreso: val('pIngreso'),
+    activo: document.getElementById('pActivo') ? marcado('pActivo') : true,
+    fecha_salida: val('pSalida'), motivo_salida: val('pMotivo'),
+    salario_mensual: val('pSalario'), cuenta_deposito: val('pCuenta'),
+    externo: marcado('pExterno'), rebaja_cargas: marcado('pCargas'), retiene_renta: marcado('pRenta'),
+    vigente_desde: val('pRige'), nota_cambio: val('pNota')
+  };
+  var b = document.getElementById('pGuardar'), t = b.textContent;
+  b.disabled = true; b.textContent = 'Guardando…';
+  var r = await api('guardarEmpleado', datos);
+  b.disabled = false; b.textContent = t;
+  if (!r.ok) { document.getElementById('pAviso').innerHTML = errorHtml(r); document.getElementById('pAviso').scrollIntoView({ block:'nearest' }); return; }
+  cerrarPanel();
+  var msj = r.sin_cambios ? 'No había nada que cambiar.' : (id ? 'Ficha actualizada: ' : 'Colaborador agregado: ') + datos.nombre;
+  document.getElementById('avisoPersonal').innerHTML = '<div class="aviso ok">' + icono('ok') + '<div>' + escapar(msj) +
+    (r.avisos && r.avisos.length ? '<ul>' + r.avisos.map(function (a) { return '<li>' + escapar(a) + '</li>'; }).join('') + '</ul>' : '') + '</div></div>';
+  await cargarPersonal();
+}
+
+function normalizar(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
+function numeroCR(v) {
+  // Misma regla que el servidor (aNumero): punto de miles, coma decimal.
+  var s = String(v || '').trim().replace(/[₡\s]/g, '');
+  if (/,\d{1,2}$/.test(s)) s = s.replace(/\./g, '').replace(',', '.');
+  else if (/^-?\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
+  else s = s.replace(/,/g, '');
+  return s === '' || !/^-?\d*\.?\d+$/.test(s) ? NaN : Number(s);
 }
 
 /* ==========================================================================
@@ -1340,7 +1669,8 @@ function limpiarFiltrosBitacora() {
 /* ==========================================================================
    PANEL LATERAL
    ========================================================================== */
-function abrirPanel(titulo, cuerpo, pie) {
+function abrirPanel(titulo, cuerpo, pie, ancho) {
+  document.getElementById('panel').classList.toggle('ancho', !!ancho);
   document.getElementById('panelTitulo').textContent = titulo;
   document.getElementById('panelCuerpo').innerHTML = cuerpo;
   document.getElementById('panelPie').innerHTML = pie;
