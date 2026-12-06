@@ -295,6 +295,26 @@ input:disabled,select:disabled{background:var(--superficie-2);color:var(--tinta-
 .lt-fecha{font-size:.75rem;font-weight:700;color:var(--tinta-3);letter-spacing:.03em}
 .lt-cuerpo s{color:var(--tinta-3)}
 
+.q-estado{display:inline-block;font-size:.7rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--tinta-3);margin-bottom:4px}
+.q-estado.borrador{color:var(--oro-texto)}.q-estado.cerrada{color:var(--verde)}
+.q-cab{display:flex;align-items:center;gap:16px;flex-wrap:wrap;border-top:4px solid var(--c)}
+.q-kpis{grid-template-columns:repeat(5,1fr)}
+.kpi.destacado{background:var(--indigo);border-color:var(--indigo);color:#fff}
+.kpi.destacado .ico{background:rgba(255,255,255,.15);color:var(--oro)}.kpi.destacado .r{color:rgba(255,255,255,.75)}
+.tabla tfoot td{font-weight:700;border-top:2px solid var(--borde-2);background:var(--superficie-2);padding:12px}
+.alerta-ico{color:var(--oro-texto);cursor:help}
+.botonera-reg{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+.desglose{margin-top:10px}
+.desglose h3{font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--tinta-3);margin:16px 0 6px}
+.dl{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px dashed var(--borde);font-size:.9rem}
+.dl span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+.dl.total{font-weight:700;border-bottom:1px solid var(--borde-2)}
+.dl.neto{font-weight:800;font-size:1.05rem;background:var(--indigo-50);color:var(--indigo);border-radius:10px;padding:12px 14px;border:0;margin-top:10px}
+.lote{display:flex;flex-direction:column;gap:6px;max-height:none}
+.lote-fila{display:flex;align-items:center;gap:12px;padding:6px 0;border-bottom:1px solid var(--borde)}
+.lote-fila .persona{flex:1}.lote-fila input{width:160px;text-align:right}
+#zonaImpresion{display:none}
+
 /* ---------------- Celular ---------------- */
 @media (max-width:1180px){ .kpis{grid-template-columns:repeat(3,1fr)} }
 @media (max-width:900px){
@@ -325,7 +345,53 @@ input:disabled,select:disabled{background:var(--superficie-2);color:var(--tinta-
   .rejilla-tarjetas,.rejilla-tarjetas.anchas{grid-template-columns:1fr}
   .barra-filtros select{flex:1 1 45%}
   .barra-filtros .btn{width:100%;justify-content:center}
+  .q-kpis{grid-template-columns:repeat(2,1fr)}
+  .botonera-reg{margin-left:0;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .botonera-reg .btn:first-child{grid-column:1 / -1}
+  .lote-fila input{width:120px}
 }
+
+/* ==========================================================================
+   IMPRESIÓN — blanco y negro, letra legible, sin nada de la app
+   ========================================================================== */
+@media print{
+  @page{size:letter;margin:12mm}
+  body{background:#fff}
+  body>*:not(#zonaImpresion){display:none!important}
+  #zonaImpresion{display:block!important;color:#000;font-size:10.5pt}
+}
+.impresion{font-family:"Plus Jakarta Sans",Arial,sans-serif;color:#000}
+.boleta{position:relative;border:1px solid #000;padding:12mm 10mm 8mm;page-break-after:always;break-after:page}
+.boleta:last-child{page-break-after:auto;break-after:auto}
+.impresion header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:10px}
+.b-emp{display:flex;gap:10px;align-items:center}
+.b-emp img{max-height:46px;max-width:120px;filter:grayscale(1)}
+.b-emp b{display:block;font-size:11pt}.b-emp span{display:block;font-size:9pt}
+.b-num{text-align:right;font-size:9pt}.b-num span{display:block}.b-num b{display:block;font-size:12pt}
+.b-colab{display:grid;grid-template-columns:2fr 1fr 1.3fr 1.3fr;gap:8px;margin-bottom:10px;font-size:9.5pt}
+.b-colab span{display:block;font-size:7.5pt;text-transform:uppercase;letter-spacing:.04em}
+.b-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.b-cols table,.r-tabla{width:100%;border-collapse:collapse;font-size:9.5pt}
+.b-cols th{text-align:left;border-bottom:1px solid #000;padding:3px 0;font-size:8.5pt;text-transform:uppercase;letter-spacing:.04em}
+.b-cols td{padding:3px 0;border-bottom:1px dotted #999}
+.b-cols tfoot td{border-top:1px solid #000;border-bottom:0;font-weight:700}
+.m{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.vacio-b{color:#555;font-style:italic}
+.b-neto{display:flex;justify-content:space-between;align-items:center;border:2px solid #000;padding:6px 10px;margin:12px 0;font-size:12pt}
+.b-neto b{font-size:14pt}
+.b-firma{display:flex;gap:30px;margin-top:22px;font-size:9pt}
+.b-firma div{flex:1;text-align:center}.b-firma span{display:block;border-top:1px solid #000;margin-bottom:3px;height:20px}
+.marca-agua{position:absolute;top:45%;left:0;right:0;text-align:center;font-size:26pt;font-weight:800;color:rgba(0,0,0,.12);transform:rotate(-14deg);pointer-events:none}
+.impresion.media .boleta{height:124mm;overflow:hidden;padding:6mm 8mm;font-size:9pt;page-break-after:auto;break-after:auto;margin-bottom:6mm}
+.impresion.media .boleta:nth-child(2n){page-break-after:always;break-after:page}
+.impresion.media .boleta{border-style:dashed}
+.impresion.media .b-firma{margin-top:10px}.impresion.media .b-neto{margin:6px 0}
+.impresion.resumen{position:relative}
+.r-tabla th{border-bottom:1px solid #000;text-align:right;font-size:8pt;padding:3px 2px}
+.r-tabla th:nth-child(-n+2){text-align:left}
+.r-tabla td{border-bottom:1px dotted #999;padding:3px 2px;font-size:8.5pt}
+.r-tabla tfoot td{border-top:2px solid #000;font-weight:700}
+.r-nota{font-size:8.5pt;margin-top:8px}
 </style>
 </head>
 <body>
@@ -427,6 +493,13 @@ input:disabled,select:disabled{background:var(--superficie-2);color:var(--tinta-
         <div id="listaPersonal"></div>
       </section>
 
+      <!-- QUINCENAS -->
+      <section class="pantalla" id="pantallaQuincenas">
+        <div class="pestanas" id="pestanasQ"></div>
+        <div id="avisoQ"></div>
+        <div id="cuerpoQ"></div>
+      </section>
+
       <!-- USUARIOS -->
       <section class="pantalla" id="pantallaUsuarios">
         <div class="tarjeta">
@@ -477,6 +550,9 @@ input:disabled,select:disabled{background:var(--superficie-2);color:var(--tinta-
   </div>
 </div>
 
+<!-- Lo que se imprime (boletas, resumen). Fuera de la app a propósito. -->
+<div id="zonaImpresion"></div>
+
 <!-- Panel lateral de edición -->
 <div class="velo" id="veloPanel" onclick="cerrarPanel()"></div>
 <aside class="panel" id="panel" aria-hidden="true">
@@ -497,7 +573,7 @@ var CONFIG = {
 };
 
 /* Tiene que coincidir con BUILD del Codigo.gs publicado. */
-var BUILD_ESPERADO = 'f1t3-build-2';
+var BUILD_ESPERADO = 'f2-build-1';
 
 var ROTULO_ROL = { 'Administrador':'Administrador', 'Encargada de planilla':'Encargada de planilla',
                    'Jefe de area':'Jefe de área', 'Consulta':'Consulta' };
@@ -520,7 +596,7 @@ var estado = { token:null, usuario:null, permisos:{}, roles:[], resumen:{}, empr
 async function api(accion, datos) {
   /* Solo se reintenta lo que no escribe. Repetir un guardado que sí entró lo
      duplicaría. La lista es de permitidos, nunca de prohibidos. */
-  var LECTURAS = ['ping', 'login', 'usuarios', 'bitacora', 'parametros', 'configuracion', 'empleados', 'empleado'];
+  var LECTURAS = ['ping', 'login', 'usuarios', 'bitacora', 'parametros', 'configuracion', 'empleados', 'empleado', 'registros', 'quincenas', 'verQuincena'];
   var reintentos = LECTURAS.indexOf(accion) !== -1 ? 2 : 0;
   for (var intento = 0; ; intento++) {
     var r = await unaPeticion(accion, datos, intento + 1);
@@ -652,7 +728,7 @@ var MENU = [
   { grupo:'Gestión' },
   { id:'Inicio',      rotulo:'Inicio',        icono:'inicio',    ver:function(){ return true; } },
   { id:'Personal',    rotulo:'Personal',      icono:'personas',  ver:function(p){ return p.verEmpleados; } },
-  { id:'Quincenas',   rotulo:'Quincenas',     icono:'quincena',  fase:'Fase 2',  ver:function(p){ return p.verMontos; } },
+  { id:'Quincenas',   rotulo:'Quincenas',     icono:'quincena',  ver:function(p){ return p.verMontos; } },
   { id:'Extras',      rotulo:'Horas extra',   icono:'reloj',     fase:'Fase 3',  ver:function(){ return true; } },
   { id:'Vacaciones',  rotulo:'Vacaciones', icono:'sol', fase:'Fase 4', ver:function(p){ return p.verMontos; } },
   { id:'Liquidaciones', rotulo:'Liquidaciones', icono:'salida', fase:'Fase 5', ver:function(p){ return p.verMontos; } },
@@ -686,7 +762,7 @@ function abrirMenu(si) {
   document.getElementById('veloMenu').classList.toggle('visible', si);
 }
 
-var TITULOS = { Inicio:['Nómina','Inicio'], Personal:['Gestión','Personal'], Usuarios:['Administración','Usuarios'],
+var TITULOS = { Inicio:['Nómina','Inicio'], Personal:['Gestión','Personal'], Quincenas:['Gestión','Quincenas'], Usuarios:['Administración','Usuarios'],
                 Configuracion:['Administración','Configuración'], Bitacora:['Administración','Bitácora'] };
 
 function irA(id) {
@@ -705,6 +781,7 @@ function irA(id) {
   if (id === 'Usuarios') cargarUsuarios();
   if (id === 'Configuracion') cargarConfig();
   if (id === 'Personal') cargarPersonal();
+  if (id === 'Quincenas') { estado.qAbierta = null; cargarQuincenas(); }
   if (id === 'Bitacora') cargarBitacora();
 }
 
@@ -729,6 +806,7 @@ function pintarFiltroEmpresas() {
       if (estado.pantalla === 'Inicio') pintarInicio();
       if (estado.pantalla === 'Configuracion') pintarConfig();
       if (estado.pantalla === 'Personal' && estado.personal) { pintarFiltroAreas(); pintarPersonal(); }
+      if (estado.pantalla === 'Quincenas' && !estado.qAbierta) pintarQ();
     };
   });
 }
@@ -1081,6 +1159,487 @@ function numeroCR(v) {
   else if (/^-?\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
   else s = s.replace(/,/g, '');
   return s === '' || !/^-?\d*\.?\d+$/.test(s) ? NaN : Number(s);
+}
+
+/* ==========================================================================
+   QUINCENAS (fase 2)
+   ========================================================================== */
+estado.pestanaQ = 'quincena';
+estado.quincenas = null;
+estado.qAbierta = null;          // respuesta de verQuincena
+estado.filtroReg = 'pendientes';
+var MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+var ROTULO_TIPO = { comision:'Comisión', pago:'Otro pago', vale:'Vale', reduccion:'Reducción', ausencia:'Ausencia', ajuste:'Ajuste' };
+
+function periodoTexto(q) {
+  return (Number(q.numero) === 1 ? '1.ª' : '2.ª') + ' quincena de ' + MESES[Number(q.mes) - 1] + ' ' + q.anio;
+}
+function colones(n) { return '₡' + formatoNumero(Number(n) || 0, 2).replace(/,00$/, ''); }
+function colonesExacto(n) {
+  var v = Number(n) || 0;
+  return '₡' + v.toLocaleString('es-CR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+async function cargarQuincenas() {
+  pintarPestanasQ();
+  var caja = document.getElementById('cuerpoQ');
+  caja.classList.add('cargando');
+  var pedidos = [api('quincenas', {})];
+  if (!estado.personal && estado.permisos.verEmpleados) pedidos.push(api('empleados', {}));
+  var r = await Promise.all(pedidos);
+  caja.classList.remove('cargando');
+  if (!r[0].ok) { caja.innerHTML = errorHtml(r[0]); return; }
+  estado.quincenas = r[0];
+  if (r[1] && r[1].ok) estado.personal = r[1];
+  if (estado.pestanaQ === 'quincena' && estado.qAbierta && estado.qAbierta.quincena.estado === 'borrador') {
+    await abrirQuincena(estado.qAbierta.quincena.id_quincena); return;
+  }
+  pintarQ();
+}
+
+function pintarPestanasQ() {
+  var p = [['quincena','Quincena en curso','quincena'], ['registros','Comisiones, vales y ausencias','bitacora'], ['historial','Cerradas','calendario']];
+  var caja = document.getElementById('pestanasQ');
+  caja.innerHTML = p.map(function (x) {
+    return '<button data-p="' + x[0] + '" class="' + (x[0] === estado.pestanaQ ? 'activo' : '') + '">' + icono(x[2]) + x[1] + '</button>';
+  }).join('');
+  Array.prototype.forEach.call(caja.querySelectorAll('button'), function (b) {
+    b.onclick = function () { estado.pestanaQ = b.dataset.p; estado.qAbierta = null; document.getElementById('avisoQ').innerHTML = ''; pintarPestanasQ(); pintarQ(); };
+  });
+}
+
+function pintarQ() {
+  if (!estado.quincenas) return;
+  if (estado.pestanaQ === 'registros') return cargarRegistros();
+  var caja = document.getElementById('cuerpoQ');
+  if (estado.qAbierta) { caja.innerHTML = vistaQuincena(); conectarVistaQuincena(); return; }
+  caja.innerHTML = estado.pestanaQ === 'historial' ? vistaHistorial() : vistaEnCurso();
+  Array.prototype.forEach.call(caja.querySelectorAll('[data-q]'), function (el) { el.onclick = function () { abrirQuincena(el.dataset.q); }; });
+  Array.prototype.forEach.call(caja.querySelectorAll('[data-iniciar]'), function (el) { el.onclick = function () { iniciarQuincena(el.dataset.iniciar); }; });
+}
+
+function vistaEnCurso() {
+  var pe = estado.quincenas.por_empresa, puede = estado.permisos.gestionarPlanilla;
+  var ids = Object.keys(pe).filter(function (id) { return !estado.empresaFiltro || id === estado.empresaFiltro; });
+  return '<div class="rejilla-tarjetas">' + ids.map(function (id) {
+    var e = estado.empresas.filter(function (x) { return x.id_empresa === id; })[0] || { nombre:id };
+    var m = MARCA_EMPRESA[id] || {}, x = pe[id], b = x.borrador, s = x.sugerida;
+    var cuerpo = b
+      ? '<div class="q-estado borrador">Borrador abierto</div><b>' + periodoTexto(b) + '</b><div class="tenue">Del ' + soloFecha(b.desde) + ' al ' + soloFecha(b.hasta) + ' · se paga el ' + soloFecha(b.fecha_pago) + '</div>' +
+        '<div class="fila-botones" style="margin-top:14px"><button class="btn" data-q="' + escapar(b.id_quincena) + '">Abrir borrador</button></div>'
+      : '<div class="q-estado">Siguiente por pagar</div><b>' + periodoTexto(s) + '</b><div class="tenue">Del ' + soloFecha(s.desde) + ' al ' + soloFecha(s.hasta) + ' · se paga el ' + soloFecha(s.fecha_pago) + '</div>' +
+        (puede ? '<div class="fila-botones" style="margin-top:14px"><button class="btn" data-iniciar="' + id + '|' + s.anio + '|' + s.mes + '|' + s.numero + '">' + icono('mas') + 'Iniciar quincena</button></div>' : '');
+    return '<div class="ficha-reg" style="--c:' + (m.color || 'var(--indigo)') + ';cursor:default"><div class="ficha-reg-cab"><div class="empresa-logo">' +
+      (m.logo ? '<img src="' + m.logo + '" alt="">' : '') + '</div><div><b>' + escapar(e.nombre) + '</b></div></div>' + cuerpo + '</div>';
+  }).join('') + '</div>' +
+  '<div class="aviso info" style="margin-top:18px">' + icono('info') + '<div>El borrador se <b>recalcula cada vez que se abre</b>: lo que registre en «Comisiones, vales y ausencias» entra solo. ' +
+  'Al <b>cerrar</b>, la quincena queda fija con los porcentajes de ese momento y se numeran las boletas.</div></div>';
+}
+
+function vistaHistorial() {
+  var lista = estado.quincenas.quincenas.filter(function (q) { return q.estado === 'cerrada' && (!estado.empresaFiltro || q.id_empresa === estado.empresaFiltro); });
+  if (!lista.length) return '<div class="tarjeta vacio">Todavía no hay quincenas cerradas' + (estado.empresaFiltro ? ' para esta empresa.' : '.') + '</div>';
+  return '<div class="tarjeta"><table class="tabla adaptable"><thead><tr><th>Quincena</th><th>Empresa</th><th>Pago</th><th class="num">Personas</th>' +
+    '<th class="num">Bruto</th><th class="num">Neto pagado</th></tr></thead><tbody>' + lista.map(function (q) {
+      return '<tr class="clic" data-q="' + escapar(q.id_quincena) + '"><td class="principal" data-r=""><b>' + periodoTexto(q) + '</b><div class="chico">' + escapar(q.id_quincena) + '</div></td>' +
+        '<td data-r="Empresa">' + nombreEmpresaQ(q.id_empresa) + '</td><td data-r="Pago">' + soloFecha(q.fecha_pago) + '</td>' +
+        '<td data-r="Personas" class="num">' + q.personas + '</td><td data-r="Bruto" class="num">' + colones(q.bruto) + '</td>' +
+        '<td data-r="Neto" class="num"><b>' + colones(q.neto) + '</b></td></tr>';
+    }).join('') + '</tbody></table></div>';
+}
+
+function nombreEmpresaQ(id) {
+  var e = estado.empresas.filter(function (x) { return x.id_empresa === id; })[0], m = MARCA_EMPRESA[id] || {};
+  return '<span style="display:inline-flex;align-items:center;gap:7px"><span class="punto" style="background:' + (m.color || 'var(--tinta-3)') + '"></span>' + escapar(e ? e.nombre : id) + '</span>';
+}
+
+async function iniciarQuincena(dato) {
+  var p = dato.split('|');
+  var r = await api('iniciarQuincena', { id_empresa:p[0], anio:+p[1], mes:+p[2], numero:+p[3] });
+  if (!r.ok) { document.getElementById('avisoQ').innerHTML = errorHtml(r); return; }
+  await cargarQuincenasSilencioso();
+  abrirQuincena(r.id_quincena);
+}
+async function cargarQuincenasSilencioso() { var r = await api('quincenas', {}); if (r.ok) estado.quincenas = r; }
+
+async function abrirQuincena(id) {
+  var caja = document.getElementById('cuerpoQ');
+  caja.classList.add('cargando');
+  var r = await api('verQuincena', { id_quincena: id });
+  caja.classList.remove('cargando');
+  if (!r.ok) { document.getElementById('avisoQ').innerHTML = errorHtml(r); return; }
+  estado.qAbierta = r;
+  pintarQ();
+}
+
+function vistaQuincena() {
+  var d = estado.qAbierta, q = d.quincena, t = d.totales, borrador = q.estado === 'borrador';
+  var puede = borrador && estado.permisos.gestionarPlanilla, m = MARCA_EMPRESA[q.id_empresa] || {};
+  var conAvisos = d.lineas.filter(function (l) { return (l.avisos || []).length; }).length;
+  var cab = '<div class="tarjeta q-cab" style="--c:' + (m.color || 'var(--indigo)') + '">' +
+    '<button class="btn sec" id="qVolver" style="padding:6px 10px">← Volver</button>' +
+    '<div class="empresa-logo">' + (m.logo ? '<img src="' + m.logo + '" alt="">' : '') + '</div>' +
+    '<div style="flex:1 1 380px;min-width:240px"><div class="q-estado' + (borrador ? ' borrador' : ' cerrada') + '">' + (borrador ? 'Borrador · se recalcula al abrir' : 'Cerrada') + '</div>' +
+    '<h2 style="font-size:1.2rem">' + escapar(d.empresa.nombre) + ' — ' + periodoTexto(q) + '</h2>' +
+    '<div class="tenue">Del ' + soloFecha(q.desde) + ' al ' + soloFecha(q.hasta) + ' · se paga el <b>' + soloFecha(q.fecha_pago) + '</b>' +
+    (borrador ? '' : ' · cerró ' + escapar(d.nombres[String(q.cerrada_por).toLowerCase()] || q.cerrada_por) + ' el ' + soloFecha(q.cerrada_en)) + '</div></div>' +
+    '<div class="acciones" style="display:flex;gap:8px;flex-wrap:wrap">' +
+      '<button class="btn sec" id="qBoletas">' + icono('bitacora') + 'Boletas</button>' +
+      '<button class="btn sec" id="qResumen">' + icono('reporte') + 'Resumen</button>' +
+      (puede ? '<button class="btn peligro" id="qEliminar">Eliminar borrador</button><button class="btn" id="qCerrar">' + icono('ok') + 'Cerrar quincena</button>' : '') +
+    '</div></div>';
+
+  var kpis = '<div class="kpis q-kpis">' + [
+    ['personas', t.personas, 'Personas', 'personas'], ['bruto', colones(t.bruto), 'Bruto', 'quincena'],
+    ['cargas', colones(t.cargas_total), 'Cargas del trabajador', 'empresa'],
+    ['deducciones', colones(t.vales + t.reducciones + t.renta), 'Vales, reducciones y renta', 'salida'],
+    ['neto', colones(t.neto), 'Neto a pagar', 'ok']
+  ].map(function (k) {
+    return '<div class="kpi' + (k[0] === 'neto' ? ' destacado' : '') + '"><div class="ico">' + icono(k[3]) + '</div><div><div class="n" style="font-size:1.2rem">' + k[1] + '</div><div class="r">' + k[2] + '</div></div></div>';
+  }).join('') + '</div>';
+
+  var avisoTop = conAvisos ? '<div class="aviso alerta">' + icono('alerta') + '<div><b>' + conAvisos + ' persona(s) con algo que revisar</b> (marcadas con ⚠). Toque la fila para ver el detalle.</div></div>' : '';
+
+  var filas = d.lineas.map(function (l) {
+    var av = (l.avisos || []).length;
+    return '<tr class="clic" data-emp="' + escapar(l.id_empleado) + '">' +
+      '<td class="principal" data-r="">' + personaHtml(l.nombre, (l.puesto || '') + (l.externo ? ' · Externo' : '') + (l.boleta ? ' · ' + l.boleta : '')) + '</td>' +
+      '<td data-r="Días" class="num">' + l.dias + '</td>' +
+      '<td data-r="Salario" class="num">' + colones(l.salario_quincena) + '</td>' +
+      '<td data-r="Ausencias" class="num">' + (Number(l.rebajo_ausencias) ? '−' + colones(l.rebajo_ausencias) : '<span class="chico">—</span>') + '</td>' +
+      '<td data-r="Comisiones y otros" class="num">' + (Number(l.comisiones) + Number(l.otros_salariales) ? colones(Number(l.comisiones) + Number(l.otros_salariales)) : '<span class="chico">—</span>') + '</td>' +
+      '<td data-r="Bruto" class="num">' + colones(l.bruto) + '</td>' +
+      '<td data-r="Cargas" class="num">' + (Number(l.cargas_total) ? '−' + colones(l.cargas_total) : '<span class="chico">—</span>') + '</td>' +
+      '<td data-r="Vales y otros" class="num">' + (Number(l.vales) + Number(l.reducciones) + Number(l.renta) ? '−' + colones(Number(l.vales) + Number(l.reducciones) + Number(l.renta)) : '<span class="chico">—</span>') + '</td>' +
+      '<td data-r="Neto" class="num"><b>' + colones(l.neto) + '</b>' + (av ? ' <span title="' + escapar(l.avisos.join(' · ')) + '" class="alerta-ico">⚠</span>' : '') + '</td></tr>';
+  }).join('');
+  var tabla = '<div class="tarjeta"><table class="tabla adaptable q-tabla"><thead><tr><th>Colaborador</th><th class="num">Días</th><th class="num">Salario</th>' +
+    '<th class="num">Ausencias</th><th class="num">Comisiones y otros</th><th class="num">Bruto</th><th class="num">Cargas</th><th class="num">Vales y otros</th><th class="num">Neto</th></tr></thead><tbody>' +
+    (filas || '<tr><td colspan="9" class="vacio">No hay personal activo en esta empresa para el periodo.</td></tr>') + '</tbody>' +
+    (filas ? '<tfoot><tr><td>Totales · ' + t.personas + ' personas</td><td></td><td class="num">' + colones(t.salario_quincena) + '</td><td class="num">' + (t.rebajo_ausencias ? '−' + colones(t.rebajo_ausencias) : '') +
+      '</td><td class="num">' + colones(t.comisiones + t.otros_salariales) + '</td><td class="num">' + colones(t.bruto) + '</td><td class="num">−' + colones(t.cargas_total) +
+      '</td><td class="num">−' + colones(t.vales + t.reducciones + t.renta) + '</td><td class="num"><b>' + colones(t.neto) + '</b></td></tr></tfoot>' : '') + '</table>' +
+    '<p class="chico" style="margin:12px 0 0">Cargas del patrono (informativo): ' + colones(t.cargas_patrono) + '. Costo total de la quincena: ' + colones(t.bruto + t.reintegros + t.cargas_patrono) + '.</p></div>';
+  return cab + avisoTop + kpis + tabla;
+}
+
+function conectarVistaQuincena() {
+  var d = estado.qAbierta;
+  document.getElementById('qVolver').onclick = function () { estado.qAbierta = null; cargarQuincenas(); };
+  document.getElementById('qBoletas').onclick = function () { elegirFormatoBoletas(); };
+  document.getElementById('qResumen').onclick = function () { imprimir(htmlResumen(d)); };
+  var c = document.getElementById('qCerrar'); if (c) c.onclick = cerrarQuincena;
+  var el = document.getElementById('qEliminar'); if (el) el.onclick = eliminarBorrador;
+  Array.prototype.forEach.call(document.querySelectorAll('.q-tabla tr.clic'), function (tr) { tr.onclick = function () { abrirLineaQ(tr.dataset.emp); }; });
+}
+
+function abrirLineaQ(idEmp) {
+  var d = estado.qAbierta, l = d.lineas.filter(function (x) { return x.id_empleado === idEmp; })[0];
+  var borrador = d.quincena.estado === 'borrador', puede = borrador && estado.permisos.gestionarPlanilla;
+  var cuerpo = '<div class="ficha-cab">' + avatarHtml(l.nombre, true) + '<div><b>' + escapar(l.nombre) + '</b><span>' + escapar(l.cedula) + ' · ' + escapar(l.puesto) +
+    (l.boleta ? ' · Boleta ' + escapar(l.boleta) : '') + '</span></div></div>' +
+    ((l.avisos || []).length ? '<div class="aviso alerta" style="margin-top:14px">' + icono('alerta') + '<div><ul style="margin:0">' + l.avisos.map(function (a) { return '<li>' + escapar(a) + '</li>'; }).join('') + '</ul></div></div>' : '') +
+    '<div class="desglose">' + htmlDesglose(l) + '</div>';
+  if (puede) {
+    cuerpo += '<div class="seccion-ficha caja-cambio"><h3>' + icono('ajustes') + 'Ajuste manual</h3>' +
+      '<p class="chico" style="margin-top:-4px">Para corregir algo de esta quincena. Use un monto negativo para rebajar. Siempre lleva nota.</p>' +
+      '<div class="rejilla">' + campoTexto('ajMonto', 'Monto (₡)', '', 'Ej. 15.000 o -5.000', '') + campoTexto('ajNota', 'Por qué', '', 'Ej. Diferencia de comisión de noviembre', '') + '</div>' +
+      '<label class="opcion"><input type="radio" name="ajTipo" value="salarial" checked><span><b>Salarial</b>: suma al bruto, paga cargas y cuenta para aguinaldo</span></label>' +
+      '<label class="opcion"><input type="radio" name="ajTipo" value="neto"><span><b>Directo al neto</b>: no paga cargas (por ejemplo, devolver un rebajo)</span></label>' +
+      '<div class="fila-botones" style="padding-bottom:14px"><button class="btn" id="ajGuardar">Agregar ajuste</button></div></div>';
+  }
+  cuerpo += '<div id="ajAviso" style="margin-top:12px"></div>';
+  abrirPanel(borrador ? 'Detalle del borrador' : 'Detalle pagado', cuerpo,
+    '<button class="btn sec" id="lBoleta">' + icono('bitacora') + 'Ver boleta</button><button class="btn sec" onclick="cerrarPanel()">Cerrar</button>', true);
+  document.getElementById('lBoleta').onclick = function () { imprimir(htmlBoletas(d, [l], 'completa')); };
+  var g = document.getElementById('ajGuardar');
+  if (g) g.onclick = async function () {
+    g.disabled = true;
+    var r = await api('agregarAjuste', { id_quincena: d.quincena.id_quincena, id_empleado: idEmp, monto: val('ajMonto'), nota: val('ajNota'),
+      salarial: document.querySelector('input[name=ajTipo]:checked').value === 'salarial' });
+    g.disabled = false;
+    if (!r.ok) { document.getElementById('ajAviso').innerHTML = errorHtml(r); return; }
+    await abrirQuincena(d.quincena.id_quincena); abrirLineaQ(idEmp);
+  };
+  Array.prototype.forEach.call(document.querySelectorAll('[data-quitar-aj]'), function (b) {
+    b.onclick = async function () {
+      if (!confirm('¿Quitar este ajuste?')) return;
+      var r = await api('quitarAjuste', { id_movimiento: b.dataset.quitarAj });
+      if (!r.ok) { document.getElementById('ajAviso').innerHTML = errorHtml(r); return; }
+      await abrirQuincena(d.quincena.id_quincena); abrirLineaQ(idEmp);
+    };
+  });
+}
+
+/* Líneas de ingresos y deducciones, iguales en el panel y en la boleta. */
+function lineasBoleta(l) {
+  var ing = [['Salario (' + l.dias + ' día' + (Number(l.dias) === 1 ? '' : 's') + ')', Number(l.salario_quincena)]];
+  if (Number(l.rebajo_ausencias)) ing.push(['Rebajo por ausencias (' + formatoNumero(l.dias_ausencia, 2) + ' día(s))', -Number(l.rebajo_ausencias)]);
+  var ded = [], otros = [];
+  (l.conceptos || []).forEach(function (c) {
+    if (c.grupo === 'ingreso') ing.push([c.texto + (c.detalle ? ' · ' + c.detalle : ''), Number(c.monto)]);
+    if (c.grupo === 'reintegro' || c.grupo === 'ajuste') otros.push([c.texto + (c.detalle ? ' · ' + c.detalle : ''), Number(c.monto)]);
+    if (c.grupo === 'deduccion' && Number(c.monto)) ded.push([c.texto + (c.queda ? ' (saldo pendiente ' + colones(c.queda) + ')' : ''), Number(c.monto)]);
+  });
+  var cargas = [];
+  if (l.rebaja_cargas === true || l.rebaja_cargas === 'Si') {
+    cargas.push(['CCSS · SEM ' + formatoNumero(l.pct_sem, 2) + ' %', Number(l.cargas_sem)]);
+    cargas.push(['CCSS · IVM ' + formatoNumero(l.pct_ivm, 2) + ' %', Number(l.cargas_ivm)]);
+    cargas.push(['Banco Popular ' + formatoNumero(l.pct_bp, 2) + ' %', Number(l.cargas_bp)]);
+  }
+  if (Number(l.renta)) cargas.push(['Impuesto sobre la renta', Number(l.renta)]);
+  return { ing: ing, otros: otros, ded: cargas.concat(ded) };
+}
+
+function htmlDesglose(l) {
+  var b = lineasBoleta(l), d = estado.qAbierta, borrador = d.quincena.estado === 'borrador' && estado.permisos.gestionarPlanilla;
+  var fila = function (x, neg) { return '<div class="dl"><span>' + escapar(x[0]) + '</span><span>' + (neg || x[1] < 0 ? '−' : '') + colonesExacto(Math.abs(x[1])) + '</span></div>'; };
+  var ajustes = (l.conceptos || []).filter(function (c) { return c.id_ajuste; });
+  return '<h3>Ingresos</h3>' + b.ing.map(function (x) { return fila(x); }).join('') +
+    '<div class="dl total"><span>Bruto</span><span>' + colonesExacto(l.bruto) + '</span></div>' +
+    (b.ded.length ? '<h3>Deducciones</h3>' + b.ded.map(function (x) { return fila(x, true); }).join('') : '') +
+    (b.otros.length ? '<h3>Otros (sin cargas)</h3>' + b.otros.map(function (x) { return fila(x); }).join('') : '') +
+    '<div class="dl neto"><span>Neto a pagar</span><span>' + colonesExacto(l.neto) + '</span></div>' +
+    (borrador && ajustes.length ? '<h3>Ajustes manuales de este borrador</h3>' + ajustes.map(function (c) {
+      return '<div class="dl"><span>' + escapar(c.detalle || c.texto) + ' · ' + (c.grupo === 'ajuste' ? 'al neto' : 'salarial') + '</span><span>' + colonesExacto(c.monto) +
+        ' <button class="btn peligro" style="padding:3px 8px;font-size:.75rem;margin-left:6px" data-quitar-aj="' + escapar(c.id_ajuste) + '">Quitar</button></span></div>';
+    }).join('') : '') +
+    ((l.conceptos || []).filter(function (c) { return c.grupo === 'ausencia'; }).length ? '<h3>Ausencias del periodo</h3>' +
+      l.conceptos.filter(function (c) { return c.grupo === 'ausencia'; }).map(function (c) { return '<div class="dl"><span>' + escapar(c.texto) + '</span><span class="chico">' + (c.atributo === 'sin_goce' ? 'se rebaja' : 'no rebaja') + '</span></div>'; }).join('') : '');
+}
+
+async function cerrarQuincena() {
+  var d = estado.qAbierta, t = d.totales;
+  if (!confirm('¿Cerrar la ' + periodoTexto(d.quincena) + ' de ' + d.empresa.nombre + '?\n\n' + t.personas + ' personas · neto ' + colonesExacto(t.neto) +
+      '\n\nDespués de cerrar no se puede editar: los registros pasan a aplicados y se numeran las boletas.')) return;
+  var b = document.getElementById('qCerrar'); b.disabled = true; b.textContent = 'Cerrando…';
+  var r = await api('cerrarQuincena', { id_quincena: d.quincena.id_quincena, neto_visto: t.neto });
+  b.disabled = false;
+  if (!r.ok) { document.getElementById('avisoQ').innerHTML = errorHtml(r); await abrirQuincena(d.quincena.id_quincena); return; }
+  document.getElementById('avisoQ').innerHTML = '<div class="aviso ok">' + icono('ok') + '<div>Quincena cerrada. Ya puede imprimir las boletas.</div></div>';
+  await cargarQuincenasSilencioso();
+  await abrirQuincena(d.quincena.id_quincena);
+}
+
+async function eliminarBorrador() {
+  var d = estado.qAbierta;
+  if (!confirm('¿Eliminar este borrador?\n\nNo se pierde nada: comisiones, vales y ausencias siguen pendientes. Solo se anulan los ajustes manuales de este borrador.')) return;
+  var r = await api('eliminarBorrador', { id_quincena: d.quincena.id_quincena });
+  if (!r.ok) { document.getElementById('avisoQ').innerHTML = errorHtml(r); return; }
+  estado.qAbierta = null;
+  aviso('avisoQ', 'ok', 'Borrador eliminado.');
+  cargarQuincenas();
+}
+
+/* ---------------- Registros ---------------- */
+async function cargarRegistros() {
+  var caja = document.getElementById('cuerpoQ'), puede = estado.permisos.gestionarPlanilla;
+  var barra = '<div class="tarjeta"><div class="barra-filtros">' +
+    '<select id="regEstado"><option value="pendientes">Pendientes de aplicar</option><option value="aplicados">Aplicados</option><option value="anulados">Anulados</option><option value="todos">Todos</option></select>' +
+    (puede ? '<div class="botonera-reg"><button class="btn" data-nuevo="lote">' + icono('personas') + 'Digitar comisiones</button>' +
+      '<button class="btn sec" data-nuevo="vale">Vale</button><button class="btn sec" data-nuevo="pago">Otro pago</button>' +
+      '<button class="btn sec" data-nuevo="reduccion">Reducción</button><button class="btn sec" data-nuevo="ausencia">Ausencia</button></div>' : '') +
+    '</div></div><div id="listaReg"><div class="tarjeta vacio">Cargando…</div></div>';
+  caja.innerHTML = barra;
+  document.getElementById('regEstado').value = estado.filtroReg;
+  document.getElementById('regEstado').onchange = function () { estado.filtroReg = this.value; cargarRegistros(); };
+  Array.prototype.forEach.call(caja.querySelectorAll('[data-nuevo]'), function (b) {
+    b.onclick = function () { b.dataset.nuevo === 'lote' ? abrirLoteComisiones() : abrirNuevoRegistro(b.dataset.nuevo); };
+  });
+  var r = await api('registros', { estado: estado.filtroReg, id_empresa: estado.empresaFiltro });
+  var lista = document.getElementById('listaReg'); if (!lista) return;
+  if (!r.ok) { lista.innerHTML = errorHtml(r); return; }
+  estado.registros = r.registros;
+  if (!r.registros.length) { lista.innerHTML = '<div class="tarjeta vacio">Nada ' + { pendientes:'pendiente de aplicar', aplicados:'aplicado', anulados:'anulado', todos:'registrado' }[estado.filtroReg] + (estado.empresaFiltro ? ' en esta empresa.' : '.') + '</div>'; return; }
+  var estadoChip = { sin_aplicar:'<span class="marbete falta">Pendiente</span>', parcial:'<span class="marbete falta">Saldo pendiente</span>',
+                     aplicado:'<span class="marbete si">Aplicado</span>', anulado:'<span class="marbete no">Anulado</span>' };
+  lista.innerHTML = '<div class="tarjeta"><table class="tabla adaptable"><thead><tr><th>Fecha</th><th>Colaborador</th><th>Tipo</th><th>Detalle</th><th class="num">Monto</th><th>Estado</th></tr></thead><tbody>' +
+    r.registros.map(function (x) {
+      var monto = x.tipo === 'ausencia' ? formatoNumero(x.dias, 2) + ' día(s)' : colones(x.monto) + (x.estado === 'parcial' ? '<div class="chico">saldo ' + colones(x.saldo) + '</div>' : '');
+      return '<tr class="clic" data-reg="' + escapar(x.id) + '"><td data-r="Fecha">' + soloFecha(x.fecha) + (x.hasta && x.hasta !== x.fecha ? '<div class="chico">al ' + soloFecha(x.hasta) + '</div>' : '') + '</td>' +
+        '<td class="principal" data-r="">' + personaHtml(x.nombre, (MARCA_EMPRESA[x.id_empresa] || {}).corto || x.id_empresa) + '</td>' +
+        '<td data-r="Tipo"><b style="font-weight:600">' + ROTULO_TIPO[x.tipo] + '</b>' + (x.subtipo && x.subtipo !== ROTULO_TIPO[x.tipo] ? '<div class="chico">' + escapar(x.subtipo) + '</div>' : '') + '</td>' +
+        '<td data-r="Detalle">' + (escapar(x.descripcion) || '<span class="chico">—</span>') + '</td>' +
+        '<td data-r="Monto" class="num">' + monto + '</td><td data-r="Estado">' + (estadoChip[x.estado] || x.estado) + '</td></tr>';
+    }).join('') + '</tbody></table>' + (r.total > r.registros.length ? '<p class="chico">Se muestran los 500 más recientes de ' + r.total + '.</p>' : '') + '</div>';
+  Array.prototype.forEach.call(lista.querySelectorAll('tr.clic'), function (tr) { tr.onclick = function () { abrirRegistro(tr.dataset.reg); }; });
+}
+
+function selectorPersona(idSel) {
+  var lista = (estado.personal ? estado.personal.empleados : []).filter(function (e) { return e.activo && (!estado.empresaFiltro || e.id_empresa === estado.empresaFiltro); })
+    .sort(function (a, b) { return a.nombre.localeCompare(b.nombre, 'es'); });
+  return '<div class="campo"><label class="rot" for="' + idSel + '">Colaborador</label><select id="' + idSel + '"><option value="">Escoja…</option>' +
+    lista.map(function (e) { return '<option value="' + escapar(e.id_empleado) + '">' + escapar(e.nombre) + ' · ' + escapar((MARCA_EMPRESA[e.id_empresa] || {}).corto || e.id_empresa) + '</option>'; }).join('') +
+    '</select></div>';
+}
+
+function opcionesCatalogo(cat) {
+  return (estado.config ? estado.config.catalogos : []).filter(function (c) { return c.catalogo === cat && c.activo; });
+}
+
+async function asegurarCatalogos() {
+  if (estado.config) return;
+  var r = await api('configuracion', {}); if (r.ok) estado.config = r;
+}
+
+async function abrirNuevoRegistro(tipo) {
+  await asegurarCatalogos();
+  var titulos = { vale:'Nuevo vale o adelanto', pago:'Otro pago', reduccion:'Nueva reducción', ausencia:'Nueva ausencia' };
+  var cuerpo = selectorPersona('rPersona');
+  if (tipo === 'ausencia') {
+    cuerpo += '<div class="campo"><label class="rot" for="rTipo">Tipo</label><select id="rTipo">' + opcionesCatalogo('tipo_ausencia').map(function (c) {
+      return '<option value="' + escapar(c.valor) + '">' + escapar(c.valor) + ' — ' + escapar((ROTULO_ATRIBUTO[c.atributo] || '').split(': ')[1] || '') + '</option>'; }).join('') + '</select></div>' +
+      '<div class="rejilla">' + campoFecha('rDesde', 'Desde', hoyISO(), '') + campoFecha('rHasta', 'Hasta', hoyISO(), '') + '</div>' +
+      campoTexto('rDias', 'Días', '1', '', '', 'Se calculan solos; cámbielos si fue medio día (0,5).') +
+      campoTexto('rNota', 'Nota', '', tipo === 'ausencia' ? 'Ej. número de boleta de incapacidad' : '', '');
+  } else {
+    if (tipo !== 'vale') cuerpo += '<div class="campo"><label class="rot" for="rSub">Tipo</label><select id="rSub">' +
+      opcionesCatalogo(tipo === 'pago' ? 'tipo_pago' : 'tipo_reduccion').map(function (c) {
+        return '<option value="' + escapar(c.valor) + '">' + escapar(c.valor) + (c.atributo ? ' — ' + escapar(CORTO_ATRIBUTO[c.atributo] || c.atributo) : '') + '</option>'; }).join('') + '</select></div>';
+    cuerpo += '<div class="rejilla">' + campoTexto('rMonto', 'Monto (₡)', '', 'Ej. 25.000', '') + campoFecha('rFecha', tipo === 'vale' ? 'Fecha de entrega' : 'Fecha', hoyISO(), '') + '</div>' +
+      campoTexto('rDesc', 'Detalle', '', tipo === 'vale' ? 'Ej. Adelanto de salario' : '', '') +
+      (tipo === 'vale' ? '<p class="chico">Se rebaja completo en la siguiente quincena. Si no alcanza, se rebaja hasta dejar el neto en cero y el resto pasa a la otra.</p>' : '');
+  }
+  abrirPanel(titulos[tipo], cuerpo + '<div id="rAviso" style="margin-top:12px"></div>',
+    '<button class="btn" id="rGuardar">Guardar</button><button class="btn sec" onclick="cerrarPanel()">Cancelar</button>');
+  if (tipo === 'ausencia') {
+    var recalc = function () {
+      var a = val('rDesde'), b = val('rHasta');
+      if (a && b && b >= a) document.getElementById('rDias').value = Math.round((new Date(b) - new Date(a)) / 86400000) + 1;
+    };
+    document.getElementById('rDesde').onchange = function () { if (!val('rHasta') || val('rHasta') < val('rDesde')) document.getElementById('rHasta').value = val('rDesde'); recalc(); };
+    document.getElementById('rHasta').onchange = recalc;
+  }
+  document.getElementById('rGuardar').onclick = async function () {
+    var b = this; b.disabled = true;
+    var r = tipo === 'ausencia'
+      ? await api('guardarAusencia', { id_empleado: val('rPersona'), tipo: val('rTipo'), desde: val('rDesde'), hasta: val('rHasta'), dias: val('rDias'), nota: val('rNota') })
+      : await api('guardarMovimiento', { id_empleado: val('rPersona'), tipo: tipo, subtipo: val('rSub'), monto: val('rMonto'), fecha: val('rFecha'), descripcion: val('rDesc') });
+    b.disabled = false;
+    if (!r.ok) { document.getElementById('rAviso').innerHTML = errorHtml(r); return; }
+    cerrarPanel(); aviso('avisoQ', 'ok', 'Registrado.'); estado.filtroReg = 'pendientes'; cargarRegistros();
+  };
+}
+
+function abrirLoteComisiones() {
+  if (!estado.empresaFiltro) { aviso('avisoQ', 'alerta', 'Escoja arriba la empresa para digitar sus comisiones.'); return; }
+  var lista = estado.personal.empleados.filter(function (e) { return e.activo && e.id_empresa === estado.empresaFiltro; })
+    .sort(function (a, b) { return a.nombre.localeCompare(b.nombre, 'es'); });
+  var cuerpo = '<div class="rejilla">' + campoFecha('lFecha', 'Fecha', hoyISO(), '') + campoTexto('lDesc', 'Detalle', '', 'Ej. Comisiones semana 23 al 29 nov', '') + '</div>' +
+    '<p class="chico">Digite solo a quien le toca. Los montos son los que ya le entregaron calculados.</p>' +
+    '<div class="lote">' + lista.map(function (e) {
+      return '<div class="lote-fila">' + personaHtml(e.nombre, puestoDe(e.id_puesto).nombre || '') +
+        '<input type="text" inputmode="decimal" data-lote="' + escapar(e.id_empleado) + '" data-nombre="' + escapar(e.nombre) + '" placeholder="₡ 0"></div>';
+    }).join('') + '</div><div class="dl neto" style="margin-top:12px"><span>Total digitado</span><span id="lTotal">₡0</span></div><div id="lAviso" style="margin-top:12px"></div>';
+  abrirPanel('Digitar comisiones · ' + (MARCA_EMPRESA[estado.empresaFiltro] || {}).corto, cuerpo,
+    '<button class="btn" id="lGuardar">Guardar comisiones</button><button class="btn sec" onclick="cerrarPanel()">Cancelar</button>', true);
+  var inputs = document.querySelectorAll('[data-lote]');
+  Array.prototype.forEach.call(inputs, function (i) {
+    i.oninput = function () {
+      var t = 0; Array.prototype.forEach.call(inputs, function (x) { var n = numeroCR(x.value); if (!isNaN(n)) t += n; });
+      document.getElementById('lTotal').textContent = colonesExacto(t);
+    };
+  });
+  document.getElementById('lGuardar').onclick = async function () {
+    var b = this;
+    var filas = Array.prototype.map.call(inputs, function (i) { return { id_empleado: i.dataset.lote, nombre: i.dataset.nombre, monto: i.value.trim() }; })
+      .filter(function (f) { return f.monto; });
+    if (!filas.length) { document.getElementById('lAviso').innerHTML = errorHtml({ errores:['No digitó ningún monto.'] }); return; }
+    b.disabled = true; b.textContent = 'Guardando…';
+    var r = await api('comisionesLote', { fecha: val('lFecha'), descripcion: val('lDesc'), filas: filas });
+    b.disabled = false; b.textContent = 'Guardar comisiones';
+    if (!r.ok) { document.getElementById('lAviso').innerHTML = errorHtml(r); return; }
+    cerrarPanel(); aviso('avisoQ', 'ok', r.guardados + ' comisión(es) registradas.'); estado.filtroReg = 'pendientes'; cargarRegistros();
+  };
+}
+
+function abrirRegistro(id) {
+  var x = estado.registros.filter(function (r) { return r.id === id; })[0], puede = estado.permisos.gestionarPlanilla && x.estado === 'sin_aplicar';
+  var cuerpo = '<div class="ficha-cab">' + avatarHtml(x.nombre, true) + '<div><b>' + escapar(x.nombre) + '</b><span>' + escapar(x.id) + '</span></div></div>' +
+    '<div class="desglose"><div class="dl"><span>Tipo</span><span>' + ROTULO_TIPO[x.tipo] + (x.subtipo ? ' · ' + escapar(x.subtipo) : '') + '</span></div>' +
+    '<div class="dl"><span>Fecha</span><span>' + soloFecha(x.fecha) + (x.hasta && x.hasta !== x.fecha ? ' al ' + soloFecha(x.hasta) : '') + '</span></div>' +
+    (x.tipo === 'ausencia' ? '<div class="dl"><span>Días</span><span>' + formatoNumero(x.dias, 2) + '</span></div>' :
+      '<div class="dl"><span>Monto</span><span>' + colonesExacto(x.monto) + '</span></div>' + (x.estado === 'parcial' ? '<div class="dl"><span>Saldo pendiente</span><span>' + colonesExacto(x.saldo) + '</span></div>' : '')) +
+    (x.descripcion ? '<div class="dl"><span>Detalle</span><span>' + escapar(x.descripcion) + '</span></div>' : '') +
+    (x.id_quincena ? '<div class="dl"><span>Aplicado en</span><span>' + escapar(x.id_quincena) + '</span></div>' : '') + '</div>' +
+    (puede ? '<div class="campo" style="margin-top:16px">' + campoTexto('anMotivo', 'Si hay que anularlo, ¿por qué?', '', 'Ej. Monto digitado mal', '') + '</div>' : '') +
+    (x.estado === 'parcial' ? '<p class="chico">Ya se rebajó en parte: el saldo entra solo en la siguiente quincena.</p>' : '') +
+    '<div id="anAviso"></div>';
+  abrirPanel('Registro', cuerpo, (puede ? '<button class="btn peligro" id="anBoton">Anular</button>' : '') + '<button class="btn sec" onclick="cerrarPanel()">Cerrar</button>');
+  var b = document.getElementById('anBoton');
+  if (b) b.onclick = async function () {
+    var r = await api('anularRegistro', { hoja: x.hoja, id: x.id, motivo: val('anMotivo') });
+    if (!r.ok) { document.getElementById('anAviso').innerHTML = errorHtml(r); return; }
+    cerrarPanel(); aviso('avisoQ', 'ok', 'Anulado.'); cargarRegistros();
+  };
+}
+
+/* ---------------- Impresión: boletas y resumen ---------------- */
+function elegirFormatoBoletas() {
+  var d = estado.qAbierta;
+  abrirPanel('Boletas de pago', '<p class="tenue">' + d.lineas.length + ' boleta(s) · ' + escapar(d.empresa.nombre) + ' · ' + periodoTexto(d.quincena) + '</p>' +
+    (d.quincena.estado === 'borrador' ? '<div class="aviso alerta">' + icono('alerta') + '<div>Es un <b>borrador</b>: las boletas salen marcadas como no válidas y sin número. Ciérrela para imprimir las definitivas.</div></div>' : '') +
+    '<label class="opcion"><input type="radio" name="fmt" value="completa" checked><span><b>Hoja completa</b> — una boleta por hoja, para archivar</span></label>' +
+    '<label class="opcion"><input type="radio" name="fmt" value="media"><span><b>Media hoja</b> — dos por hoja, con línea de corte, para firmar</span></label>',
+    '<button class="btn" id="fmtImprimir">' + icono('bitacora') + 'Imprimir o guardar PDF</button><button class="btn sec" onclick="cerrarPanel()">Cancelar</button>');
+  document.getElementById('fmtImprimir').onclick = function () {
+    var f = document.querySelector('input[name=fmt]:checked').value; cerrarPanel(); imprimir(htmlBoletas(d, d.lineas, f));
+  };
+}
+
+function cabeceraEmpresa(emp) {
+  var m = MARCA_EMPRESA[emp.id_empresa] || {};
+  return '<div class="b-emp">' + (m.logo ? '<img src="' + m.logo + '" alt="">' : '') + '<div><b>' + escapar(emp.razon_social) + '</b><span>' +
+    escapar(emp.rotulo_cedula || 'Cédula') + ' ' + escapar(emp.cedula || '') + '</span>' + (emp.telefono ? '<span>Tel. ' + escapar(emp.telefono) + '</span>' : '') + '</div></div>';
+}
+
+function htmlBoletas(d, lineas, formato) {
+  var q = d.quincena, borrador = q.estado === 'borrador';
+  return '<div class="impresion ' + formato + '">' + lineas.map(function (l) {
+    var b = lineasBoleta(l);
+    var fila = function (x, neg) { return '<tr><td>' + escapar(x[0]) + '</td><td class="m">' + (neg || x[1] < 0 ? '−' : '') + colonesExacto(Math.abs(x[1])) + '</td></tr>'; };
+    return '<section class="boleta">' + (borrador ? '<div class="marca-agua">BORRADOR — NO VÁLIDO PARA PAGO</div>' : '') +
+      '<header>' + cabeceraEmpresa(d.empresa) + '<div class="b-num"><span>Comprobante de pago</span><b>' + (borrador ? 'Borrador' : 'N.º ' + escapar(l.boleta)) + '</b>' +
+      '<span>' + periodoTexto(q) + '</span><span>Del ' + soloFecha(q.desde) + ' al ' + soloFecha(q.hasta) + '</span><span>Pago: ' + soloFecha(q.fecha_pago) + '</span></div></header>' +
+      '<div class="b-colab"><div><span>Colaborador</span><b>' + escapar(l.nombre) + '</b></div><div><span>Cédula</span><b>' + escapar(l.cedula) + '</b></div>' +
+      '<div><span>Puesto</span><b>' + escapar(l.puesto || '—') + '</b></div><div><span>Salario base mensual</span><b>' + colonesExacto(l.salario_mensual) + '</b></div></div>' +
+      '<div class="b-cols"><table><thead><tr><th colspan="2">Ingresos</th></tr></thead><tbody>' + b.ing.map(function (x) { return fila(x); }).join('') +
+        '</tbody><tfoot><tr><td>Total bruto</td><td class="m">' + colonesExacto(l.bruto) + '</td></tr></tfoot></table>' +
+      '<table><thead><tr><th colspan="2">Deducciones</th></tr></thead><tbody>' + (b.ded.length ? b.ded.map(function (x) { return fila(x, true); }).join('') : '<tr><td colspan="2" class="vacio-b">Sin deducciones</td></tr>') +
+        (b.otros.length ? '<tr><th colspan="2">Otros (sin cargas)</th></tr>' + b.otros.map(function (x) { return fila(x); }).join('') : '') +
+        '</tbody><tfoot><tr><td>Total deducciones</td><td class="m">−' + colonesExacto(Number(l.cargas_total) + Number(l.renta) + Number(l.vales) + Number(l.reducciones)) + '</td></tr></tfoot></table></div>' +
+      '<div class="b-neto"><span>Neto a pagar</span><b>' + colonesExacto(l.neto) + '</b></div>' +
+      '<div class="b-firma"><div><span></span>Recibí conforme</div><div><span></span>Fecha de recibido</div></div>' +
+      '</section>';
+  }).join('') + '</div>';
+}
+
+function htmlResumen(d) {
+  var q = d.quincena, t = d.totales;
+  return '<div class="impresion resumen">' + (q.estado === 'borrador' ? '<div class="marca-agua">BORRADOR</div>' : '') +
+    '<header>' + cabeceraEmpresa(d.empresa) + '<div class="b-num"><span>Resumen de planilla</span><b>' + periodoTexto(q) + '</b><span>Del ' + soloFecha(q.desde) + ' al ' + soloFecha(q.hasta) +
+    ' · pago ' + soloFecha(q.fecha_pago) + '</span><span>' + (q.estado === 'borrador' ? 'Borrador' : 'Cerrada') + '</span></div></header>' +
+    '<table class="r-tabla"><thead><tr><th>#</th><th>Colaborador</th><th>Días</th><th>Salario</th><th>Ausencias</th><th>Comisiones y otros</th><th>Bruto</th><th>Cargas</th><th>Renta</th><th>Vales y red.</th><th>Neto</th></tr></thead><tbody>' +
+    d.lineas.map(function (l, i) {
+      return '<tr><td>' + (i + 1) + '</td><td>' + escapar(l.nombre) + '</td><td class="m">' + l.dias + '</td><td class="m">' + colonesExacto(l.salario_quincena) + '</td><td class="m">' +
+        (Number(l.rebajo_ausencias) ? '−' + colonesExacto(l.rebajo_ausencias) : '') + '</td><td class="m">' + colonesExacto(Number(l.comisiones) + Number(l.otros_salariales)) + '</td><td class="m">' +
+        colonesExacto(l.bruto) + '</td><td class="m">' + colonesExacto(l.cargas_total) + '</td><td class="m">' + colonesExacto(l.renta) + '</td><td class="m">' +
+        colonesExacto(Number(l.vales) + Number(l.reducciones)) + '</td><td class="m"><b>' + colonesExacto(l.neto) + '</b></td></tr>';
+    }).join('') + '</tbody><tfoot><tr><td></td><td>Totales · ' + t.personas + ' personas</td><td></td><td class="m">' + colonesExacto(t.salario_quincena) + '</td><td class="m">' +
+    (t.rebajo_ausencias ? '−' + colonesExacto(t.rebajo_ausencias) : '') + '</td><td class="m">' + colonesExacto(t.comisiones + t.otros_salariales) + '</td><td class="m">' + colonesExacto(t.bruto) +
+    '</td><td class="m">' + colonesExacto(t.cargas_total) + '</td><td class="m">' + colonesExacto(t.renta) + '</td><td class="m">' + colonesExacto(t.vales + t.reducciones) + '</td><td class="m"><b>' + colonesExacto(t.neto) + '</b></td></tr></tfoot></table>' +
+    '<p class="r-nota">Cargas del patrono (informativo): ' + colonesExacto(t.cargas_patrono) + ' · Costo total: ' + colonesExacto(t.bruto + t.reintegros + t.cargas_patrono) + '</p>' +
+    '<div class="b-firma"><div><span></span>Encargada de planilla</div><div><span></span>Gerencia</div></div></div>';
+}
+
+/* Imprime en la misma página. Espera a que bajen los logos: window.print()
+   congela la página tal como está y la primera boleta salía sin logo. */
+async function imprimir(html) {
+  var zona = document.getElementById('zonaImpresion');
+  zona.innerHTML = html;
+  var imgs = Array.prototype.slice.call(zona.querySelectorAll('img'));
+  await Promise.all(imgs.map(function (i) { return i.complete ? 0 : new Promise(function (ok) { i.onload = i.onerror = ok; }); }));
+  window.print();
 }
 
 /* ==========================================================================

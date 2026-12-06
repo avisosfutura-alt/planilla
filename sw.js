@@ -6,7 +6,7 @@
  *
  * Al publicar un index.html nuevo, subir VERSION.
  ******************************************************************************/
-var VERSION = 'planilla-v9';
+var VERSION = 'planilla-v10';
 var CASCARON = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png',
                 './logo-futura.png', './logo-multitiendas.png', './logo-tresytres.png'];
 
