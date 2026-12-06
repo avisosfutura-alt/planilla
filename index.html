@@ -183,7 +183,7 @@ var CONFIG = {
 
 /* Tiene que coincidir con BUILD del Codigo.gs publicado. Si no coinciden, la
    página avisa con un banner rojo: página vieja + script nuevo = datos raros. */
-var BUILD_ESPERADO = 'f1t1-build-2';
+var BUILD_ESPERADO = 'f1t1-build-3';
 
 var ROTULO_ROL = {
   'Administrador': 'Administrador',
@@ -474,10 +474,16 @@ function abrirUsuario(correo) {
     (soyYo ? '<p class="tenue">Es su propio usuario: no puede quitarse el rol ni darse de baja.</p>' : '') +
     '<div id="uAviso" style="margin-top:10px"></div>' +
     '<div class="fila-botones"><button class="btn" id="uGuardar">Guardar</button>' +
-    '<button class="btn sec" onclick="cerrarFormUsuario()">Cancelar</button></div>';
+    '<button class="btn sec" onclick="cerrarFormUsuario()">Cancelar</button>' +
+    (!nuevo && !soyYo ? '<button class="btn sec" id="uEliminar" style="margin-left:auto;color:var(--rojo);' +
+      'border-color:var(--rojo)">Eliminar</button>' : '') + '</div>' +
+    (!nuevo && !soyYo ? '<p class="tenue">Eliminar es para corregir un correo mal escrito. Solo se permite si ' +
+      'la persona nunca hizo nada en el sistema; si ya trabajó, desactívela.</p>' : '');
   f.classList.remove('oculto');
   document.getElementById('uRol').onchange = refrescarAreasUsuario;
   document.getElementById('uGuardar').onclick = function () { guardarUsuario(nuevo); };
+  var bE = document.getElementById('uEliminar');
+  if (bE) bE.onclick = function () { eliminarUsuario(u.correo); };
   refrescarAreasUsuario();
   f.scrollIntoView({ behavior:'smooth', block:'start' });
   document.getElementById(nuevo ? 'uCorreo' : 'uNombre').focus();
@@ -513,6 +519,20 @@ async function guardarUsuario(nuevo) {
   var lista = document.getElementById('listaUsuarios');
   lista.insertAdjacentHTML('afterbegin', '<div class="aviso ok">' +
     (r.sin_cambios ? 'No había nada que cambiar.' : 'Guardado.') + '</div>');
+}
+
+async function eliminarUsuario(correo) {
+  if (!confirm('¿Eliminar a ' + correo + '?\n\nNo se puede deshacer.')) return;
+  var boton = document.getElementById('uEliminar');
+  boton.disabled = true; boton.textContent = 'Eliminando…';
+  var r = await api('eliminarUsuario', { correo: correo });
+  boton.disabled = false; boton.textContent = 'Eliminar';
+  if (!r.ok) { document.getElementById('uAviso').innerHTML = errorHtml(r); return; }
+  cerrarFormUsuario();
+  await cargarUsuarios();
+  estado.resumen.usuarios = estado.usuarios.filter(function (u) { return u.activo; }).length;
+  document.getElementById('listaUsuarios').insertAdjacentHTML('afterbegin',
+    '<div class="aviso ok">Eliminado: ' + escapar(correo) + '</div>');
 }
 
 /* ==========================================================================

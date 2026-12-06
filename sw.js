@@ -6,7 +6,7 @@
  *
  * Al publicar un index.html nuevo, subir VERSION.
  ******************************************************************************/
-var VERSION = 'planilla-v2';
+var VERSION = 'planilla-v3';
 var CASCARON = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', function (e) {
