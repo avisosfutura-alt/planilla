@@ -3,171 +3,417 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#171d33">
-<title>Planilla — Futura Latinoamérica</title>
+<meta name="theme-color" content="#1f1172">
+<title>Planilla · Recursos Humanos</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Planilla">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* Misma paleta oscura de Garantías: los tonos de marca aclarados para que se
-   lean sobre fondo oscuro. Rojo solo para errores. */
+/* ==========================================================================
+   IDENTIDAD — Planilla · Recursos Humanos
+
+   Fondo claro y cálido: esto trata de personas, no de cajas en una bodega.
+   Las tres marcas se juntan en una sola:
+     - índigo de Futura  -> color principal (botones, títulos, menú)
+     - morado de Multitiendas -> el menú se degrada del índigo al morado
+     - dorado de Tres & Tres -> lo activo y lo destacado
+   Cada empresa conserva su color en los filtros y marbetes.
+   El rojo queda solo para errores.
+   ========================================================================== */
 :root{
-  --azul:#5a6ee0; --azul-claro:#7d8dee; --azul-suave:#232a4a;
-  --morado:#8b5aa0; --cian:#22c7e0; --cian-suave:#0d3742;
-  --oro:#e0b93f; --oro-suave:#3a3016; --coral:#f08a5d;
-  --fondo:#0f1424; --panel:#171d33; --panel-alto:#1e2542; --campo:#121829;
-  --texto:#e8ecf7; --gris:#98a2c0; --linea:#2a3354;
-  --verde:#35c98a; --verde-suave:#0e3327; --rojo:#f0555c; --rojo-suave:#3a1a1d;
-  --radio:10px;
+  --indigo:#1f1172; --indigo-2:#2d1f94; --indigo-50:#efedfa; --indigo-100:#dcd8f3;
+  --morado:#543363; --morado-50:#f3edf5;
+  --oro:#d09f35; --oro-texto:#9a7120; --oro-50:#fbf5e6;
+  --cian:#00a3bf; --cian-50:#e3f6f9;
+  --coral:#ef7f57;
+
+  --fondo:#f6f5fb; --superficie:#ffffff; --superficie-2:#faf9fd;
+  --borde:#e7e4f1; --borde-2:#d6d1e8;
+  --tinta:#1c1640; --tinta-2:#5d5980; --tinta-3:#8d89aa;
+
+  --verde:#17865b; --verde-50:#e6f5ee;
+  --rojo:#c4323b; --rojo-50:#fcebec;
+
+  --emp-FUT:#1f1172; --emp-MUL:#543363; --emp-TYT:#c99a34;
+
+  --radio:14px; --radio-s:10px;
+  --sombra:0 1px 2px rgba(31,17,114,.06), 0 4px 16px rgba(31,17,114,.06);
+  --menu-ancho:248px;
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
-body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
-  background:var(--fondo);color:var(--texto);font-size:15px;line-height:1.5}
-button,input,select,textarea{font-family:inherit;font-size:15px}
-h1,h2,h3{margin:0 0 .4em;line-height:1.25}
-h2{font-size:1.2rem} h3{font-size:1rem}
+body{font-family:"Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  background:var(--fondo);color:var(--tinta);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font-family:inherit;font-size:15px;color:inherit}
+h1,h2,h3{margin:0;line-height:1.25;letter-spacing:-.01em}
 .oculto{display:none!important}
+svg.ic{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 
-/* Encabezado */
-header{background:linear-gradient(90deg,#1b2350,#2b1f3d);border-bottom:1px solid var(--linea);
-  padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:5}
-.marca{display:flex;align-items:center;gap:10px;font-weight:700}
-.marca img{width:30px;height:30px;border-radius:8px}
-.marca small{display:block;font-weight:400;color:var(--gris);font-size:.75rem}
-.quien{margin-left:auto;font-size:.85rem;color:var(--gris);text-align:right}
-.quien b{color:var(--texto)}
-nav#menu{display:flex;gap:6px;padding:10px 16px;overflow-x:auto;border-bottom:1px solid var(--linea);background:var(--panel)}
-nav#menu button{background:transparent;color:var(--gris);border:1px solid transparent;border-radius:20px;
-  padding:6px 14px;cursor:pointer;white-space:nowrap}
-nav#menu button.activo{background:var(--oro-suave);color:var(--oro);border-color:var(--oro)}
-main{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
-.pantalla{display:none}.pantalla.visible{display:block}
+/* ---------------- Ingreso ---------------- */
+#pantallaIngreso{min-height:100vh;display:grid;grid-template-columns:1.1fr 1fr}
+.ing-marca{background:linear-gradient(160deg,var(--indigo) 0%,#2b1a6e 55%,var(--morado) 100%);
+  color:#fff;padding:56px 48px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.ing-marca::after{content:"";position:absolute;right:-120px;bottom:-120px;width:360px;height:360px;border-radius:50%;
+  border:56px solid rgba(208,159,53,.16)}
+.ing-marca .app{display:flex;align-items:center;gap:14px}
+.ing-marca .app img{width:56px;height:56px;border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.ing-marca .app b{font-size:1.5rem;display:block}
+.ing-marca .app span{opacity:.75;font-size:.9rem}
+.ing-marca h1{font-size:2.3rem;font-weight:800;max-width:420px;margin:40px 0 12px}
+.ing-marca h1 em{font-style:normal;color:var(--oro)}
+.ing-marca p{opacity:.8;max-width:420px;margin:0}
+.ing-logos{display:flex;align-items:center;gap:22px;background:#fff;border-radius:var(--radio);padding:14px 22px;
+  width:max-content;max-width:100%;position:relative;z-index:1}
+.ing-logos img{height:40px;width:auto;display:block}
+.ing-logos img.redondo{height:46px}
+.ing-panel{display:flex;align-items:center;justify-content:center;padding:32px}
+.ing-caja{width:100%;max-width:380px}
+.ing-caja h2{font-size:1.5rem;margin-bottom:6px}
+.ing-caja .sub{color:var(--tinta-2);margin:0 0 26px}
+#contenedorBotonGoogle{min-height:44px;margin-bottom:18px}
+.ing-caja .pie{color:var(--tinta-3);font-size:.8rem;margin-top:26px;border-top:1px solid var(--borde);padding-top:14px}
 
-/* Piezas */
-.tarjeta{background:var(--panel);border:1px solid var(--linea);border-radius:var(--radio);padding:16px;margin-bottom:14px}
-.fichas{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.ficha{background:var(--panel-alto);border:1px solid var(--linea);border-radius:var(--radio);padding:12px}
-.ficha .n{font-size:1.7rem;font-weight:700}
-.ficha .r{color:var(--gris);font-size:.8rem}
-.ficha.cero .n{color:var(--oro)}
-.btn{background:var(--azul);color:#fff;border:0;border-radius:8px;padding:8px 16px;cursor:pointer;font-weight:600}
+/* ---------------- Estructura ---------------- */
+#app{display:flex;min-height:100vh}
+aside#menuLateral{width:var(--menu-ancho);flex:none;position:sticky;top:0;height:100vh;overflow-y:auto;
+  background:linear-gradient(180deg,var(--indigo) 0%,#28196b 60%,var(--morado) 100%);color:#fff;
+  display:flex;flex-direction:column;padding:18px 14px}
+.menu-app{display:flex;align-items:center;gap:11px;padding:4px 8px 20px}
+.menu-app img{width:38px;height:38px;border-radius:10px}
+.menu-app b{display:block;font-size:1.05rem}
+.menu-app span{display:block;font-size:.72rem;opacity:.7;letter-spacing:.04em;text-transform:uppercase}
+.menu-grupo{font-size:.68rem;text-transform:uppercase;letter-spacing:.09em;opacity:.55;padding:14px 10px 6px}
+.menu-item{display:flex;align-items:center;gap:11px;width:100%;background:none;border:0;color:rgba(255,255,255,.82);
+  padding:9px 10px;border-radius:10px;cursor:pointer;text-align:left;font-weight:500;position:relative}
+.menu-item:hover{background:rgba(255,255,255,.08);color:#fff}
+.menu-item.activo{background:rgba(255,255,255,.13);color:#fff;font-weight:700}
+.menu-item.activo::before{content:"";position:absolute;left:-14px;top:8px;bottom:8px;width:4px;border-radius:0 4px 4px 0;background:var(--oro)}
+.menu-item.activo svg{color:var(--oro)}
+.menu-item.pronto{opacity:.45;cursor:default}
+.menu-item.pronto:hover{background:none}
+.menu-item .etq{margin-left:auto;white-space:nowrap;font-size:.62rem;font-weight:700;letter-spacing:.04em;background:rgba(255,255,255,.14);
+  padding:2px 7px;border-radius:20px}
+.menu-pie{margin-top:auto;padding-top:16px}
+.yo{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.18);border-radius:12px;padding:10px}
+.yo .nombre{font-weight:700;font-size:.88rem;line-height:1.2}
+.yo .rol{font-size:.74rem;opacity:.7}
+.yo button{margin-left:auto;background:none;border:0;color:#fff;opacity:.7;cursor:pointer;padding:6px;border-radius:8px}
+.yo button:hover{opacity:1;background:rgba(255,255,255,.1)}
+
+.contenido{flex:1;min-width:0;display:flex;flex-direction:column}
+.barra{display:flex;align-items:center;gap:14px;padding:16px 28px;background:rgba(246,245,251,.88);
+  backdrop-filter:blur(8px);position:sticky;top:0;z-index:4;border-bottom:1px solid var(--borde)}
+.barra h1{font-size:1.3rem;font-weight:800}
+.barra .migas{font-size:.78rem;color:var(--tinta-3)}
+#botonMenu{display:none;background:var(--superficie);border:1px solid var(--borde);border-radius:10px;padding:8px;cursor:pointer}
+
+/* Selector de empresa: el filtro que pide la especificación en cada pantalla */
+.empresas{margin-left:auto;display:flex;gap:4px;background:var(--superficie);border:1px solid var(--borde);
+  border-radius:12px;padding:4px;flex-wrap:wrap}
+.empresas button{display:flex;align-items:center;gap:7px;background:none;border:0;padding:6px 12px;border-radius:9px;
+  cursor:pointer;color:var(--tinta-2);font-weight:600;font-size:.84rem;white-space:nowrap}
+.empresas button:hover{background:var(--superficie-2)}
+.empresas button.activo{background:var(--indigo-50);color:var(--indigo)}
+.punto{width:9px;height:9px;border-radius:50%;flex:none;display:inline-block}
+
+main{padding:24px 28px 60px;max-width:1240px;width:100%}
+.pantalla{display:none}.pantalla.visible{display:block;animation:entra .18s ease-out}
+@keyframes entra{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* ---------------- Piezas ---------------- */
+.tarjeta{background:var(--superficie);border:1px solid var(--borde);border-radius:var(--radio);padding:20px;
+  margin-bottom:18px;box-shadow:var(--sombra)}
+.tarjeta-cab{display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.tarjeta-cab h2{font-size:1.05rem;font-weight:700}
+.tarjeta-cab .acciones{margin-left:auto;display:flex;gap:8px}
+.tenue{color:var(--tinta-2);font-size:.85rem}
+.chico{font-size:.78rem;color:var(--tinta-3)}
+
+.saludo{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.saludo h2{font-size:1.6rem;font-weight:800}
+.saludo p{margin:2px 0 0;color:var(--tinta-2)}
+
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-bottom:18px}
+.kpi{background:var(--superficie);border:1px solid var(--borde);border-radius:var(--radio);padding:16px;box-shadow:var(--sombra);
+  display:flex;gap:12px;align-items:center}
+.kpi .ico{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--indigo-50);color:var(--indigo)}
+.kpi .n{font-size:1.55rem;font-weight:800;line-height:1}
+.kpi .r{font-size:.8rem;color:var(--tinta-2);margin-top:3px}
+.kpi.falta .ico{background:var(--oro-50);color:var(--oro-texto)}
+.kpi.falta .n{color:var(--oro-texto)}
+
+.cols{display:grid;grid-template-columns:1.35fr 1fr;gap:18px}
+.empresa-tarjeta{display:flex;gap:16px;align-items:center;padding:14px;border:1px solid var(--borde);border-radius:12px;
+  margin-bottom:10px;background:var(--superficie-2);border-left:4px solid var(--c, var(--indigo))}
+.empresa-tarjeta.atenuada{opacity:.4}
+.empresa-logo{width:96px;height:56px;flex:none;display:grid;place-items:center;background:#fff;border-radius:10px;border:1px solid var(--borde)}
+.empresa-logo img{max-width:84px;max-height:44px}
+.empresa-tarjeta b{display:block}
+.empresa-tarjeta .tenue{font-size:.82rem}
+
+.pasos{list-style:none;margin:0;padding:0}
+.pasos li{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px dashed var(--borde)}
+.pasos li:last-child{border-bottom:0}
+.pasos .marca{width:24px;height:24px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:.75rem;font-weight:800;
+  border:2px solid var(--borde-2);color:var(--tinta-3);margin-top:1px}
+.pasos li.hecho .marca{background:var(--verde);border-color:var(--verde);color:#fff}
+.pasos li.falta .marca{border-color:var(--oro);color:var(--oro-texto)}
+.pasos b{display:block;font-size:.92rem}
+
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--indigo);color:#fff;border:0;border-radius:10px;
+  padding:9px 16px;cursor:pointer;font-weight:700;font-size:.9rem;transition:background .15s}
+.btn:hover{background:var(--indigo-2)}
 .btn:disabled{opacity:.5;cursor:default}
-.btn.sec{background:transparent;color:var(--texto);border:1px solid var(--linea)}
-.btn.oro{background:var(--oro);color:#1a1405}
-label{display:block;font-size:.82rem;color:var(--gris);margin-bottom:3px}
-input[type=text],input[type=email],input[type=date],select{width:100%;background:var(--campo);color:var(--texto);
-  border:1px solid var(--linea);border-radius:8px;padding:8px 10px}
-input:focus,select:focus{outline:2px solid var(--azul);outline-offset:0}
-.campo{margin-bottom:12px}
-.rejilla{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
-.casilla{display:flex;align-items:center;gap:8px;color:var(--texto);font-size:.9rem;margin:4px 0}
-.casilla input{width:18px;height:18px;margin:0;flex:none}
-.fila-botones{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.btn svg.ic{width:18px;height:18px}
+.btn.sec{background:var(--superficie);color:var(--tinta);border:1px solid var(--borde-2)}
+.btn.sec:hover{background:var(--superficie-2)}
+.btn.peligro{background:var(--superficie);color:var(--rojo);border:1px solid #f0c4c7}
+.btn.peligro:hover{background:var(--rojo-50)}
 
-table{width:100%;border-collapse:collapse;font-size:.88rem}
-th{text-align:left;color:var(--gris);font-weight:600;font-size:.78rem;text-transform:uppercase;letter-spacing:.03em;
-  border-bottom:1px solid var(--linea);padding:8px 6px}
-td{border-bottom:1px solid var(--linea);padding:8px 6px;vertical-align:top}
-tr.clic{cursor:pointer} tr.clic:hover td{background:var(--panel-alto)}
-.num{text-align:right;font-variant-numeric:tabular-nums}
-.marbete{display:inline-block;font-size:.72rem;padding:1px 8px;border-radius:10px;border:1px solid var(--linea);color:var(--gris)}
-.marbete.si{color:var(--verde);border-color:var(--verde);background:var(--verde-suave)}
-.marbete.no{color:var(--rojo);border-color:var(--rojo);background:var(--rojo-suave)}
-.marbete.rol{color:var(--cian);border-color:var(--cian);background:var(--cian-suave)}
-.tenue{color:var(--gris);font-size:.82rem}
-.cargando{opacity:.5;pointer-events:none}
+label.rot{display:block;font-size:.8rem;font-weight:600;color:var(--tinta-2);margin-bottom:5px}
+input[type=text],input[type=email],input[type=date],input[type=search],select{width:100%;background:var(--superficie);
+  border:1px solid var(--borde-2);border-radius:10px;padding:9px 12px;transition:border .15s, box-shadow .15s}
+input:focus,select:focus{outline:0;border-color:var(--indigo);box-shadow:0 0 0 3px var(--indigo-100)}
+input:disabled,select:disabled{background:var(--superficie-2);color:var(--tinta-3)}
+.campo{margin-bottom:14px}
+.rejilla{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.casilla{display:flex;align-items:center;gap:9px;font-size:.9rem;margin:6px 0;cursor:pointer}
+.casilla input{width:18px;height:18px;margin:0;flex:none;accent-color:var(--indigo)}
+.fila-botones{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px}
 
-.aviso{border-radius:var(--radio);padding:10px 14px;margin-bottom:12px;border:1px solid}
-.aviso.info{background:var(--azul-suave);border-color:var(--azul)}
-.aviso.ok{background:var(--verde-suave);border-color:var(--verde)}
-.aviso.alerta{background:var(--oro-suave);border-color:var(--oro)}
-.aviso.error{background:var(--rojo-suave);border-color:var(--rojo)}
+/* Tablas */
+.tabla{width:100%;border-collapse:separate;border-spacing:0;font-size:.88rem}
+.tabla th{text-align:left;color:var(--tinta-3);font-weight:700;font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;
+  padding:10px 12px;border-bottom:1px solid var(--borde);background:var(--superficie-2)}
+.tabla th:first-child{border-top-left-radius:10px}.tabla th:last-child{border-top-right-radius:10px}
+.tabla td{padding:12px;border-bottom:1px solid var(--borde);vertical-align:middle}
+.tabla tr:last-child td{border-bottom:0}
+.tabla tr.clic{cursor:pointer}
+.tabla tr.clic:hover td{background:var(--indigo-50)}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+.persona{display:flex;align-items:center;gap:11px}
+.avatar{width:36px;height:36px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:800;font-size:.8rem;
+  color:#fff;background:var(--av, var(--indigo))}
+.avatar.g{width:40px;height:40px}
+.persona b{display:block;line-height:1.2}
+.persona div>span{font-size:.8rem;color:var(--tinta-3);display:block}
+.persona .avatar{color:#fff}
+
+.marbete{display:inline-flex;align-items:center;gap:5px;font-size:.74rem;font-weight:700;padding:3px 10px;border-radius:20px;
+  background:var(--superficie-2);color:var(--tinta-2);border:1px solid var(--borde);white-space:nowrap}
+.marbete.si{background:var(--verde-50);color:var(--verde);border-color:#bfe5d3}
+.marbete.no{background:var(--rojo-50);color:var(--rojo);border-color:#f2c9cc}
+.marbete.falta{background:var(--oro-50);color:var(--oro-texto);border-color:#efdcae}
+.marbete.rol-Administrador{background:var(--indigo-50);color:var(--indigo);border-color:var(--indigo-100)}
+.marbete.rol-Encargada{background:var(--morado-50);color:var(--morado);border-color:#e1d3e6}
+.marbete.rol-Jefe{background:var(--cian-50);color:#00788d;border-color:#bfe7ee}
+.marbete.rol-Consulta{background:var(--superficie-2);color:var(--tinta-2)}
+
+.aviso{border-radius:12px;padding:12px 16px;margin-bottom:14px;border:1px solid;display:flex;gap:10px;align-items:flex-start;font-size:.9rem}
+.aviso .ic{margin-top:1px}
+.aviso.info{background:var(--indigo-50);border-color:var(--indigo-100);color:var(--indigo)}
+.aviso.ok{background:var(--verde-50);border-color:#bfe5d3;color:#0f6644}
+.aviso.alerta{background:var(--oro-50);border-color:#efdcae;color:#7a5a17}
+.aviso.error{background:var(--rojo-50);border-color:#f2c9cc;color:#962129}
 .aviso ul{margin:4px 0 0;padding-left:18px}
+.aviso code{background:rgba(0,0,0,.06);padding:1px 5px;border-radius:4px}
+.cargando{opacity:.5;pointer-events:none;transition:opacity .15s}
+.vacio{text-align:center;padding:32px;color:var(--tinta-3)}
 
-/* Ingreso */
-#pantallaIngreso{max-width:420px;margin:12vh auto;padding:0 16px;text-align:center}
-#pantallaIngreso img{width:72px;height:72px;border-radius:16px}
-#contenedorBotonGoogle{display:flex;justify-content:center;margin:18px 0}
+/* Panel lateral para editar (en vez de un formulario empujando la lista) */
+.velo{position:fixed;inset:0;background:rgba(28,22,64,.35);z-index:20;display:none}
+.velo.visible{display:block}
+.panel{position:fixed;top:0;right:0;bottom:0;width:min(460px,100%);background:var(--superficie);z-index:21;
+  box-shadow:-8px 0 30px rgba(28,22,64,.18);transform:translateX(105%);transition:transform .22s ease;display:flex;flex-direction:column}
+.panel.visible{transform:none}
+.panel-cab{display:flex;align-items:center;gap:12px;padding:18px 22px;border-bottom:1px solid var(--borde)}
+.panel-cab h2{font-size:1.1rem}
+.panel-cab button{margin-left:auto;background:none;border:0;cursor:pointer;padding:6px;border-radius:8px;color:var(--tinta-2)}
+.panel-cab button:hover{background:var(--superficie-2)}
+.panel-cuerpo{padding:22px;overflow-y:auto;flex:1}
+.panel-pie{padding:16px 22px;border-top:1px solid var(--borde);display:flex;gap:8px;flex-wrap:wrap}
 
-/* Celular: las tablas se vuelven tarjetas */
-@media (max-width:700px){
-  table.adaptable thead{display:none}
-  table.adaptable tr{display:block;border:1px solid var(--linea);border-radius:var(--radio);margin-bottom:8px;padding:6px}
-  table.adaptable td{display:flex;justify-content:space-between;gap:10px;border:0;padding:4px 6px}
-  table.adaptable td::before{content:attr(data-r);color:var(--gris);font-size:.78rem}
-  .quien{width:100%;text-align:left;margin:0}
+/* ---------------- Celular ---------------- */
+@media (max-width:1180px){ .kpis{grid-template-columns:repeat(3,1fr)} }
+@media (max-width:900px){
+  .cols{grid-template-columns:1fr}
+}
+@media (max-width:760px){
+  #pantallaIngreso{grid-template-columns:1fr}
+  .ing-marca{padding:28px 22px}
+  .ing-marca h1{font-size:1.6rem;margin:22px 0 8px}
+  .ing-logos{gap:14px;padding:10px 14px;margin-top:20px}
+  .ing-logos img{height:28px}.ing-logos img.redondo{height:34px}
+  aside#menuLateral{position:fixed;left:0;top:0;z-index:30;transform:translateX(-105%);transition:transform .22s ease}
+  aside#menuLateral.abierto{transform:none;box-shadow:8px 0 30px rgba(0,0,0,.3)}
+  #botonMenu{display:inline-grid;place-items:center}
+  .barra{padding:12px 16px;flex-wrap:wrap}
+  .empresas{margin-left:0;width:100%;overflow-x:auto;flex-wrap:nowrap}
+  .empresas button{padding:6px 9px;font-size:.8rem}
+  .kpis{grid-template-columns:repeat(2,1fr);gap:10px}
+  .kpi{padding:12px;gap:10px}.kpi .ico{width:36px;height:36px}
+  main{padding:16px 14px 60px}
+  .tabla.adaptable thead{display:none}
+  .tabla.adaptable tr{display:block;border:1px solid var(--borde);border-radius:12px;margin-bottom:10px;padding:6px;background:var(--superficie)}
+  .tabla.adaptable td{display:flex;justify-content:space-between;align-items:center;gap:12px;border:0;padding:6px 8px;text-align:right}
+  .tabla.adaptable td::before{content:attr(data-r);color:var(--tinta-3);font-size:.75rem;font-weight:600;text-align:left}
+  .tabla.adaptable td[data-r=""]::before{content:none}
+  .tabla.adaptable td.principal{justify-content:flex-start;text-align:left}
+  .tarjeta{padding:16px}
 }
 </style>
 </head>
 <body>
 
-<!-- ======================================================================= -->
+<!-- Íconos: un solo juego, dibujados a trazo, para todo el sistema -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-inicio" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/></symbol>
+  <symbol id="i-personas" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.6c2.6.2 4.4 1.9 5 4.9"/></symbol>
+  <symbol id="i-quincena" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M12 13.2v5M10.2 14.3c.3-.7 1-1.1 1.8-1.1 1 0 1.8.6 1.8 1.4s-.8 1.1-1.8 1.4-1.8.6-1.8 1.4.8 1.4 1.8 1.4c.8 0 1.5-.4 1.8-1.1"/></symbol>
+  <symbol id="i-reloj" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+  <symbol id="i-sol" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></symbol>
+  <symbol id="i-salida" viewBox="0 0 24 24"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 16l-4-4 4-4M6 12h10"/></symbol>
+  <symbol id="i-reporte" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+  <symbol id="i-ajustes" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></symbol>
+  <symbol id="i-llave" viewBox="0 0 24 24"><circle cx="8" cy="14" r="4"/><path d="M11 11l9-9M16 6l3 3M14 8l2 2"/></symbol>
+  <symbol id="i-bitacora" viewBox="0 0 24 24"><path d="M6 3h10l4 4v14H6z"/><path d="M16 3v4h4M9.5 12h7M9.5 16h7M9.5 8h3"/></symbol>
+  <symbol id="i-empresa" viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M9 10h1M14 10h1M9 14h1M14 14h1M10.5 21v-3h3v3"/></symbol>
+  <symbol id="i-salir" viewBox="0 0 24 24"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/><path d="M15 16l4-4-4-4M19 12H9"/></symbol>
+  <symbol id="i-mas" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-cerrar" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-alerta" viewBox="0 0 24 24"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16 10"/></symbol>
+  <symbol id="i-filtro" viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4-2v-4z"/></symbol>
+  <symbol id="i-calendario" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-gafete" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2.5"/><circle cx="12" cy="10" r="2.8"/><path d="M7.5 17.5c.7-2 2.4-3 4.5-3s3.8 1 4.5 3M10 3v2h4V3"/></symbol>
+</svg>
+
+<!-- =======================================================================
+     INGRESO
+     ======================================================================= -->
 <section id="pantallaIngreso">
-  <img src="icon-192.png" alt="">
-  <h1>Planilla</h1>
-  <p class="tenue">Control interno de pagos · 3 empresas</p>
-  <div id="contenedorBotonGoogle"></div>
-  <div id="avisoIngreso"></div>
+  <div class="ing-marca">
+    <div class="app"><img src="icon-192.png" alt=""><div><b>Planilla</b><span>Recursos Humanos</span></div></div>
+    <div>
+      <h1>Cada pago de nuestra gente, <em>en orden</em> y en un solo lugar.</h1>
+      <p>Quincenas, horas extra, vacaciones, aguinaldo y liquidaciones de las tres empresas.</p>
+    </div>
+    <div class="ing-logos">
+      <img src="logo-futura.png" alt="Futura Latinoamericana">
+      <img src="logo-multitiendas.png" alt="Multitiendas" class="redondo">
+      <img src="logo-tresytres.png" alt="Tres & Tres Estetic">
+    </div>
+  </div>
+  <div class="ing-panel">
+    <div class="ing-caja">
+      <h2>Bienvenido</h2>
+      <p class="sub">Entre con la cuenta de Google que le dio de alta el administrador.</p>
+      <div id="contenedorBotonGoogle"></div>
+      <div id="avisoIngreso"></div>
+      <div class="pie">Uso interno. Cada acción queda registrada con su usuario, fecha y hora.</div>
+    </div>
+  </div>
 </section>
 
-<!-- ======================================================================= -->
+<!-- =======================================================================
+     APLICACIÓN
+     ======================================================================= -->
 <div id="app" class="oculto">
-  <header>
-    <div class="marca"><img src="icon-192.png" alt=""><div>Planilla<small>Futura · Multitiendas · Tres &amp; Tres</small></div></div>
-    <div class="quien"><b id="nombreUsuario"></b> <span id="rolUsuario"></span><br>
-      <a href="#" onclick="cerrarSesion('',true);return false" style="color:var(--gris)">Salir</a></div>
-  </header>
-  <nav id="menu"></nav>
-  <main>
-    <div id="avisoVersion"></div>
-
-    <!-- INICIO -->
-    <section class="pantalla" id="pantallaInicio">
-      <h2>Inicio</h2>
-      <div id="inicioContenido"></div>
-    </section>
-
-    <!-- USUARIOS -->
-    <section class="pantalla" id="pantallaUsuarios">
-      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
-        <h2 style="margin:0">Usuarios</h2>
-        <button class="btn oro" style="margin-left:auto" onclick="abrirUsuario(null)">+ Nuevo usuario</button>
+  <aside id="menuLateral">
+    <div class="menu-app"><img src="icon-192.png" alt=""><div><b>Planilla</b><span>Recursos Humanos</span></div></div>
+    <nav id="menu"></nav>
+    <div class="menu-pie">
+      <div class="yo">
+        <div class="avatar" id="yoAvatar"></div>
+        <div><div class="nombre" id="nombreUsuario"></div><div class="rol" id="rolUsuario"></div></div>
+        <button title="Salir" onclick="cerrarSesion('',true)"><svg class="ic"><use href="#i-salir"/></svg></button>
       </div>
-      <div id="formUsuario" class="tarjeta oculto"></div>
-      <div id="listaUsuarios" class="tarjeta"></div>
-    </section>
+    </div>
+  </aside>
+  <div class="velo" id="veloMenu" onclick="abrirMenu(false)"></div>
 
-    <!-- PARAMETROS -->
-    <section class="pantalla" id="pantallaParametros">
-      <h2>Parámetros vigentes</h2>
-      <p class="tenue">Solo lectura en este tramo. La edición con fecha de vigencia llega en el tramo de Configuración.</p>
-      <div class="tarjeta" style="max-width:280px">
-        <label for="paramFecha">Vigentes al</label>
-        <input type="date" id="paramFecha" onchange="cargarParametros()">
-      </div>
-      <div id="listaParametros"></div>
-    </section>
+  <div class="contenido">
+    <div class="barra">
+      <button id="botonMenu" onclick="abrirMenu(true)" aria-label="Menú"><svg class="ic"><use href="#i-menu"/></svg></button>
+      <div><div class="migas" id="migas">Planilla</div><h1 id="tituloPantalla">Inicio</h1></div>
+      <div class="empresas" id="filtroEmpresas"></div>
+    </div>
 
-    <!-- BITACORA -->
-    <section class="pantalla" id="pantallaBitacora">
-      <h2>Bitácora</h2>
-      <div class="tarjeta">
-        <div class="rejilla">
-          <div><label for="bitUsuario">Usuario</label><input type="text" id="bitUsuario" placeholder="Nombre o correo"></div>
-          <div><label for="bitAccion">Acción</label><select id="bitAccion"><option value="">Todas</option></select></div>
-          <div><label for="bitTexto">Registro o valor</label><input type="text" id="bitTexto" placeholder="Correo, cédula, valor…"></div>
-          <div><label for="bitDesde">Desde</label><input type="date" id="bitDesde"></div>
-          <div><label for="bitHasta">Hasta</label><input type="date" id="bitHasta"></div>
+    <main>
+      <div id="avisoVersion"></div>
+
+      <!-- INICIO -->
+      <section class="pantalla" id="pantallaInicio"><div id="inicioContenido"></div></section>
+
+      <!-- USUARIOS -->
+      <section class="pantalla" id="pantallaUsuarios">
+        <div class="tarjeta">
+          <div class="tarjeta-cab">
+            <div><h2>Personas con acceso</h2><div class="tenue">Quién puede entrar al sistema y qué puede hacer.</div></div>
+            <div class="acciones"><button class="btn" onclick="abrirUsuario(null)"><svg class="ic"><use href="#i-mas"/></svg>Nuevo usuario</button></div>
+          </div>
+          <div id="avisoUsuarios"></div>
+          <div id="listaUsuarios"></div>
         </div>
-        <div class="fila-botones"><button class="btn" onclick="cargarBitacora()">Filtrar</button>
-          <button class="btn sec" onclick="limpiarFiltrosBitacora()">Limpiar</button></div>
-      </div>
-      <div id="listaBitacora"></div>
-    </section>
-  </main>
+        <div class="tarjeta">
+          <div class="tarjeta-cab"><h2>Qué puede hacer cada rol</h2></div>
+          <table class="tabla adaptable"><thead><tr><th>Rol</th><th>Puede</th><th>No ve</th></tr></thead><tbody>
+            <tr><td class="principal" data-r=""><span class="marbete rol-Administrador">Administrador</span></td><td data-r="Puede">Todo: usuarios, roles, áreas, configuración y bitácora</td><td data-r="No ve">—</td></tr>
+            <tr><td class="principal" data-r=""><span class="marbete rol-Encargada">Encargada de planilla</span></td><td data-r="Puede">Empleados, quincenas, extras, vacaciones, aguinaldo, liquidaciones y parámetros</td><td data-r="No ve">Gestión de usuarios</td></tr>
+            <tr><td class="principal" data-r=""><span class="marbete rol-Jefe">Jefe de área</span></td><td data-r="Puede">Registrar horas extra de la gente de su área</td><td data-r="No ve">Salarios, montos y otras áreas</td></tr>
+            <tr><td class="principal" data-r=""><span class="marbete rol-Consulta">Consulta</span></td><td data-r="Puede">Reportes y boletas, solo lectura</td><td data-r="No ve">Nada editable</td></tr>
+          </tbody></table>
+        </div>
+      </section>
+
+      <!-- PARÁMETROS -->
+      <section class="pantalla" id="pantallaParametros">
+        <div class="tarjeta">
+          <div class="tarjeta-cab">
+            <div><h2>Valores vigentes</h2><div class="tenue">Cargas sociales, jornada y renta con su fecha de vigencia. La edición llega en el tramo de Configuración.</div></div>
+            <div class="acciones" style="min-width:190px"><input type="date" id="paramFecha" onchange="cargarParametros()" aria-label="Vigentes al"></div>
+          </div>
+        </div>
+        <div id="listaParametros"></div>
+      </section>
+
+      <!-- BITÁCORA -->
+      <section class="pantalla" id="pantallaBitacora">
+        <div class="tarjeta">
+          <div class="tarjeta-cab"><div><h2>Filtros</h2><div class="tenue">Todo cambio queda registrado: quién, cuándo, qué había antes y qué quedó.</div></div></div>
+          <div class="rejilla">
+            <div><label class="rot" for="bitUsuario">Usuario</label><input type="search" id="bitUsuario" placeholder="Nombre o correo"></div>
+            <div><label class="rot" for="bitAccion">Acción</label><select id="bitAccion"><option value="">Todas</option></select></div>
+            <div><label class="rot" for="bitTexto">Registro o valor</label><input type="search" id="bitTexto" placeholder="Correo, cédula, valor…"></div>
+            <div><label class="rot" for="bitDesde">Desde</label><input type="date" id="bitDesde"></div>
+            <div><label class="rot" for="bitHasta">Hasta</label><input type="date" id="bitHasta"></div>
+          </div>
+          <div class="fila-botones" style="margin-top:14px">
+            <button class="btn" onclick="cargarBitacora()"><svg class="ic"><use href="#i-filtro"/></svg>Filtrar</button>
+            <button class="btn sec" onclick="limpiarFiltrosBitacora()">Limpiar</button>
+          </div>
+        </div>
+        <div id="listaBitacora"></div>
+      </section>
+    </main>
+  </div>
 </div>
+
+<!-- Panel lateral de edición -->
+<div class="velo" id="veloPanel" onclick="cerrarPanel()"></div>
+<aside class="panel" id="panel" aria-hidden="true">
+  <div class="panel-cab"><h2 id="panelTitulo"></h2><button onclick="cerrarPanel()" aria-label="Cerrar"><svg class="ic"><use href="#i-cerrar"/></svg></button></div>
+  <div class="panel-cuerpo" id="panelCuerpo"></div>
+  <div class="panel-pie" id="panelPie"></div>
+</aside>
 
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script>
@@ -175,39 +421,37 @@ tr.clic{cursor:pointer} tr.clic:hover td{background:var(--panel-alto)}
    CONFIGURACIÓN
    ========================================================================== */
 var CONFIG = {
-  // URL del Web App de Apps Script. Termina en /exec. Se pega en el paso 6.
   API_URL: 'https://script.google.com/macros/s/AKfycbxxn8h0uQywFNNDYZmL1TFmSbZxQO5cFOezEO24DWREXm5IDnCW6bZOzdBVX48_pFdXHg/exec',
   // El mismo Client ID de Codigo.gs. Tienen que ser IDÉNTICOS.
   CLIENT_ID: '1079004713206-ru9fjg66cuplqbkfa5co3o8l2ah19tfv.apps.googleusercontent.com'
 };
 
-/* Tiene que coincidir con BUILD del Codigo.gs publicado. Si no coinciden, la
-   página avisa con un banner rojo: página vieja + script nuevo = datos raros. */
-var BUILD_ESPERADO = 'f1t1-build-3';
+/* Tiene que coincidir con BUILD del Codigo.gs publicado. */
+var BUILD_ESPERADO = 'f1t1-build-4';
 
-var ROTULO_ROL = {
-  'Administrador': 'Administrador',
-  'Encargada de planilla': 'Encargada de planilla',
-  'Jefe de area': 'Jefe de área',
-  'Consulta': 'Consulta'
+var ROTULO_ROL = { 'Administrador':'Administrador', 'Encargada de planilla':'Encargada de planilla',
+                   'Jefe de area':'Jefe de área', 'Consulta':'Consulta' };
+var CLASE_ROL  = { 'Administrador':'rol-Administrador', 'Encargada de planilla':'rol-Encargada',
+                   'Jefe de area':'rol-Jefe', 'Consulta':'rol-Consulta' };
+
+/* Logo y color de cada empresa. La llave es id_empresa de la hoja. */
+var MARCA_EMPRESA = {
+  FUT: { logo:'logo-futura.png',       color:'var(--emp-FUT)', corto:'Futura' },
+  MUL: { logo:'logo-multitiendas.png', color:'var(--emp-MUL)', corto:'Multitiendas' },
+  TYT: { logo:'logo-tresytres.png',    color:'var(--emp-TYT)', corto:'Tres & Tres' }
 };
 
 var estado = { token:null, usuario:null, permisos:{}, roles:[], resumen:{}, empresas:[],
-               usuarios:[], areas:[], nombres:{} };
+               usuarios:[], areas:[], nombres:{}, empresaFiltro:'', pantalla:'Inicio' };
 
 /* ==========================================================================
-   LLAMADAS AL SERVIDOR
-   REGLA DE CORS — NO CAMBIAR el Content-Type text/plain.
+   LLAMADAS AL SERVIDOR — REGLA DE CORS: Content-Type text/plain, no cambiar.
    ========================================================================== */
 async function api(accion, datos) {
-  if (CONFIG.API_URL.indexOf('PEGAR_AQUI') === 0) {
-    return { ok:false, error:'SIN_CONFIGURAR', errores:['Falta pegar la URL del Web App en CONFIG.API_URL.'] };
-  }
   /* Solo se reintenta lo que no escribe. Repetir un guardado que sí entró lo
      duplicaría. La lista es de permitidos, nunca de prohibidos. */
   var LECTURAS = ['ping', 'login', 'usuarios', 'bitacora', 'parametros'];
   var reintentos = LECTURAS.indexOf(accion) !== -1 ? 2 : 0;
-
   for (var intento = 0; ; intento++) {
     var r = await unaPeticion(accion, datos, intento + 1);
     var recuperable = ['SIN_CONEXION','RESPUESTA_NO_JSON','RESPUESTA_CORTADA'].indexOf(r.error) !== -1;
@@ -224,8 +468,7 @@ async function api(accion, datos) {
 async function unaPeticion(accion, datos, numeroIntento) {
   var res, texto, salida;
   try {
-    res = await fetch(CONFIG.API_URL, { method:'POST',
-      headers:{ 'Content-Type':'text/plain;charset=utf-8' },
+    res = await fetch(CONFIG.API_URL, { method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' },
       body: JSON.stringify({ accion:accion, token:estado.token, datos:datos || {} }) });
   } catch (err) {
     return { ok:false, error:'SIN_CONEXION', errores:['No se pudo llegar al servidor. Revise la conexión.'] };
@@ -239,11 +482,9 @@ async function unaPeticion(accion, datos, numeroIntento) {
     if (/no se puede abrir el archivo|unable to open file/i.test(muestra)) {
       pista = 'Google no entregó la respuesta esta vez. No es su internet ni el sistema: intente de nuevo.';
     } else if (res.status === 401 || res.status === 403 || /iniciar sesi|sign in/i.test(texto)) {
-      pista = 'Google pide iniciar sesión (código ' + res.status + '). La implementación del Web App ' +
-              'debe tener acceso "Cualquier usuario".';
+      pista = 'Google pide iniciar sesión (código ' + res.status + '). La implementación del Web App debe tener acceso "Cualquier usuario".';
     } else {
-      pista = 'El servidor contestó (código ' + res.status + ') pero no con datos. Revise que la URL ' +
-              'sea la vigente y que se haya implementado una versión nueva.';
+      pista = 'El servidor contestó (código ' + res.status + ') pero no con datos. Revise que la URL sea la vigente y que se haya implementado una versión nueva.';
     }
     if (numeroIntento > 1) pista += ' (se intentó ' + numeroIntento + ' veces)';
     return { ok:false, error:'RESPUESTA_NO_JSON', errores:[pista] };
@@ -252,9 +493,7 @@ async function unaPeticion(accion, datos, numeroIntento) {
     cerrarSesion('Su sesión venció. Entrando de nuevo…', false);
     return { ok:false, error:'TOKEN_INVALIDO', errores:['Sesión vencida.'] };
   }
-  if (!salida.ok && !salida.errores) {
-    salida.errores = [salida.detalle || salida.error || 'Error desconocido'];
-  }
+  if (!salida.ok && !salida.errores) salida.errores = [salida.detalle || salida.error || 'Error desconocido'];
   return salida;
 }
 
@@ -267,23 +506,24 @@ window.onload = function () {
     clearInterval(espera);
     google.accounts.id.initialize({ client_id:CONFIG.CLIENT_ID, callback:alRecibirCredencial, auto_select:true });
     google.accounts.id.renderButton(document.getElementById('contenedorBotonGoogle'),
-      { theme:'filled_blue', size:'large', text:'signin_with', shape:'pill', locale:'es', width:280 });
+      { theme:'outline', size:'large', text:'signin_with', shape:'pill', locale:'es', width:320 });
     google.accounts.id.prompt();
   }, 200);
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+  try { estado.empresaFiltro = localStorage.getItem('planilla_empresa') || ''; } catch (e) {}
 };
 
 async function alRecibirCredencial(respuesta) {
   estado.token = respuesta.credential;
-  aviso('avisoIngreso', 'info', 'Verificando…');
+  aviso('avisoIngreso', 'info', 'Verificando su acceso…');
   var r = await api('login', {});
   if (!r.ok) {
     var texto = r.error === 'USUARIO_NO_AUTORIZADO'
       ? 'Su correo (' + (r.correo || '') + ') no está dado de alta, o está inactivo. Pídale al administrador que lo agregue.'
       : (r.error === 'TOKEN_INVALIDO' && r.detalle) ? r.detalle : (r.errores || []).join(' ');
-    document.getElementById('avisoIngreso').innerHTML = '<div class="aviso error" style="text-align:left">' +
-      '<b>No se pudo entrar</b><div style="white-space:pre-wrap;font-size:.8rem;margin-top:6px">' +
-      escapar(texto) + '</div>' + (r.motivo ? '<div class="tenue">Código: ' + escapar(r.motivo) + '</div>' : '') + '</div>';
+    document.getElementById('avisoIngreso').innerHTML = '<div class="aviso error">' + icono('alerta') +
+      '<div><b>No se pudo entrar</b><div style="white-space:pre-wrap;font-size:.82rem;margin-top:4px">' + escapar(texto) +
+      '</div>' + (r.motivo ? '<div class="chico">Código: ' + escapar(r.motivo) + '</div>' : '') + '</div></div>';
     estado.token = null;
     return;
   }
@@ -294,67 +534,102 @@ async function alRecibirCredencial(respuesta) {
   estado.empresas = r.empresas || [];
   estado.build = r.build || '';
   estado.columnasFaltantes = r.columnas_faltantes || [];
+  if (estado.empresaFiltro && !estado.empresas.some(function (e) { return e.id_empresa === estado.empresaFiltro; })) {
+    estado.empresaFiltro = '';
+  }
 
   document.getElementById('pantallaIngreso').style.display = 'none';
   document.getElementById('app').classList.remove('oculto');
   document.getElementById('nombreUsuario').textContent = estado.usuario.nombre;
-  document.getElementById('rolUsuario').textContent = '· ' + (ROTULO_ROL[estado.usuario.rol] || estado.usuario.rol);
+  document.getElementById('rolUsuario').textContent = ROTULO_ROL[estado.usuario.rol] || estado.usuario.rol;
+  var av = document.getElementById('yoAvatar');
+  av.textContent = iniciales(estado.usuario.nombre);
+  av.style.setProperty('--av', 'var(--oro)');
   revisarVersiones();
+  pintarFiltroEmpresas();
   armarMenu();
 }
 
 function cerrarSesion(motivo, explicito) {
   estado.token = null; estado.usuario = null;
+  cerrarPanel();
   document.getElementById('app').classList.add('oculto');
-  document.getElementById('pantallaIngreso').style.display = 'block';
-  document.getElementById('avisoIngreso').innerHTML = motivo ? '<div class="aviso alerta">' + escapar(motivo) + '</div>' : '';
-  try {
-    if (explicito) google.accounts.id.disableAutoSelect(); else google.accounts.id.prompt();
-  } catch (e) {}
+  document.getElementById('pantallaIngreso').style.display = '';
+  document.getElementById('avisoIngreso').innerHTML = motivo ? '<div class="aviso alerta">' + icono('info') + '<div>' + escapar(motivo) + '</div></div>' : '';
+  try { if (explicito) google.accounts.id.disableAutoSelect(); else google.accounts.id.prompt(); } catch (e) {}
 }
 
 function revisarVersiones() {
-  var caja = document.getElementById('avisoVersion');
   var html = '';
   if (estado.build !== BUILD_ESPERADO) {
-    html += '<div class="aviso error"><b>Versiones distintas.</b> Esta página es la <b>' + escapar(BUILD_ESPERADO) +
-      '</b> y el script publicado es la <b>' + escapar(estado.build || 'desconocida') + '</b>. ' +
-      'Falta implementar una versión nueva del Web App o subir el index.html nuevo.</div>';
+    html += '<div class="aviso error">' + icono('alerta') + '<div><b>Versiones distintas.</b> Esta página es la <b>' +
+      escapar(BUILD_ESPERADO) + '</b> y el script publicado es la <b>' + escapar(estado.build || 'desconocida') +
+      '</b>. Falta implementar una versión nueva del Web App o subir el index.html nuevo.</div></div>';
   }
   if (estado.columnasFaltantes.length) {
-    html += '<div class="aviso alerta"><b>A la hoja le faltan columnas:</b> ' +
-      escapar(estado.columnasFaltantes.join(', ')) + '. Corra <code>configurarHojas()</code> en el editor.</div>';
+    html += '<div class="aviso alerta">' + icono('alerta') + '<div><b>A la hoja le faltan columnas:</b> ' +
+      escapar(estado.columnasFaltantes.join(', ')) + '. Corra <code>configurarHojas()</code> en el editor.</div></div>';
   }
-  caja.innerHTML = html;
+  document.getElementById('avisoVersion').innerHTML = html;
 }
 
 /* ==========================================================================
-   MENÚ — se arma con los permisos que manda el servidor
+   MENÚ
+   Lo que todavía no existe se muestra atenuado con su fase: así se ve hacia
+   dónde va el sistema sin prometer pantallas vacías.
    ========================================================================== */
-function armarMenu() {
-  var opciones = [{ id:'Inicio', rotulo:'Inicio' }];
-  if (estado.permisos.gestionarUsuarios) opciones.push({ id:'Usuarios', rotulo:'Usuarios' });
-  if (estado.permisos.verMontos)         opciones.push({ id:'Parametros', rotulo:'Parámetros' });
-  if (estado.permisos.verBitacora)       opciones.push({ id:'Bitacora', rotulo:'Bitácora' });
+var MENU = [
+  { grupo:'Gestión' },
+  { id:'Inicio',      rotulo:'Inicio',        icono:'inicio',    ver:function(){ return true; } },
+  { id:'Personal',    rotulo:'Personal',      icono:'personas',  fase:'Tramo 3', ver:function(p){ return p.verEmpleados; } },
+  { id:'Quincenas',   rotulo:'Quincenas',     icono:'quincena',  fase:'Fase 2',  ver:function(p){ return p.verMontos; } },
+  { id:'Extras',      rotulo:'Horas extra',   icono:'reloj',     fase:'Fase 3',  ver:function(){ return true; } },
+  { id:'Vacaciones',  rotulo:'Vacaciones', icono:'sol', fase:'Fase 4', ver:function(p){ return p.verMontos; } },
+  { id:'Liquidaciones', rotulo:'Liquidaciones', icono:'salida', fase:'Fase 5', ver:function(p){ return p.verMontos; } },
+  { id:'Reportes',    rotulo:'Reportes',      icono:'reporte',   fase:'Fase 5',  ver:function(p){ return p.verMontos; } },
+  { grupo:'Administración' },
+  { id:'Parametros',  rotulo:'Parámetros',    icono:'ajustes',   ver:function(p){ return p.verMontos; } },
+  { id:'Usuarios',    rotulo:'Usuarios',      icono:'llave',     ver:function(p){ return p.gestionarUsuarios; } },
+  { id:'Bitacora',    rotulo:'Bitácora',      icono:'bitacora',  ver:function(p){ return p.verBitacora; } }
+];
 
-  var menu = document.getElementById('menu');
-  menu.innerHTML = '';
-  opciones.forEach(function (o) {
-    var b = document.createElement('button');
-    b.textContent = o.rotulo; b.dataset.pantalla = o.id;
-    b.onclick = function () { irA(o.id); };
-    menu.appendChild(b);
+function armarMenu() {
+  var p = estado.permisos, html = '', grupoPendiente = null;
+  MENU.forEach(function (m) {
+    if (m.grupo) { grupoPendiente = m.grupo; return; }
+    if (!m.ver(p)) return;
+    if (grupoPendiente) { html += '<div class="menu-grupo">' + grupoPendiente + '</div>'; grupoPendiente = null; }
+    html += '<button class="menu-item' + (m.fase ? ' pronto' : '') + '" data-pantalla="' + m.id + '"' +
+      (m.fase ? ' disabled title="Llega en ' + m.fase + '"' : '') + '>' + icono(m.icono) + '<span>' + m.rotulo + '</span>' +
+      (m.fase ? '<span class="etq">' + m.fase + '</span>' : '') + '</button>';
+  });
+  var nav = document.getElementById('menu');
+  nav.innerHTML = html;
+  Array.prototype.forEach.call(nav.querySelectorAll('.menu-item:not(.pronto)'), function (b) {
+    b.onclick = function () { irA(b.dataset.pantalla); abrirMenu(false); };
   });
   irA('Inicio');
 }
 
+function abrirMenu(si) {
+  document.getElementById('menuLateral').classList.toggle('abierto', si);
+  document.getElementById('veloMenu').classList.toggle('visible', si);
+}
+
+var TITULOS = { Inicio:['Planilla','Inicio'], Usuarios:['Administración','Usuarios'],
+                Parametros:['Administración','Parámetros'], Bitacora:['Administración','Bitácora'] };
+
 function irA(id) {
-  Array.prototype.forEach.call(document.querySelectorAll('.pantalla'), function (p) {
-    p.classList.toggle('visible', p.id === 'pantalla' + id);
+  estado.pantalla = id;
+  Array.prototype.forEach.call(document.querySelectorAll('.pantalla'), function (s) {
+    s.classList.toggle('visible', s.id === 'pantalla' + id);
   });
-  Array.prototype.forEach.call(document.querySelectorAll('#menu button'), function (b) {
+  Array.prototype.forEach.call(document.querySelectorAll('#menu .menu-item'), function (b) {
     b.classList.toggle('activo', b.dataset.pantalla === id);
   });
+  var t = TITULOS[id] || ['Planilla', id];
+  document.getElementById('migas').textContent = t[0];
+  document.getElementById('tituloPantalla').textContent = t[1];
   window.scrollTo(0, 0);
   if (id === 'Inicio') pintarInicio();
   if (id === 'Usuarios') cargarUsuarios();
@@ -367,43 +642,87 @@ function irA(id) {
 }
 
 /* ==========================================================================
+   FILTRO DE EMPRESA — arriba, en todas las pantallas
+   ========================================================================== */
+function pintarFiltroEmpresas() {
+  var caja = document.getElementById('filtroEmpresas');
+  var activas = estado.empresas.filter(function (e) { return String(e.activa).toLowerCase() !== 'no'; });
+  var html = '<button data-emp="">Todas</button>' + activas.map(function (e) {
+    var m = MARCA_EMPRESA[e.id_empresa] || {};
+    return '<button data-emp="' + escapar(e.id_empresa) + '"><span class="punto" style="background:' +
+      (m.color || 'var(--tinta-3)') + '"></span>' + escapar(m.corto || e.nombre) + '</button>';
+  }).join('');
+  caja.innerHTML = html;
+  Array.prototype.forEach.call(caja.querySelectorAll('button'), function (b) {
+    b.classList.toggle('activo', b.dataset.emp === estado.empresaFiltro);
+    b.onclick = function () {
+      estado.empresaFiltro = b.dataset.emp;
+      try { localStorage.setItem('planilla_empresa', estado.empresaFiltro); } catch (e) {}
+      pintarFiltroEmpresas();
+      if (estado.pantalla === 'Inicio') pintarInicio();
+    };
+  });
+}
+
+/* ==========================================================================
    INICIO
    ========================================================================== */
 function pintarInicio() {
   var r = estado.resumen || {};
-  var fichas = [
-    ['empresas','Empresas'], ['areas','Áreas'], ['puestos','Puestos'],
-    ['empleados','Empleados activos'], ['usuarios','Usuarios activos'], ['feriados','Feriados cargados']
-  ].map(function (f) {
-    var n = r[f[0]];
-    return '<div class="ficha' + (n === 0 ? ' cero' : '') + '"><div class="n">' +
-      (n === null || n === undefined ? '—' : n) + '</div><div class="r">' + f[1] + '</div></div>';
+  var hora = new Date().getHours();
+  var saludo = hora < 12 ? 'Buenos días' : hora < 18 ? 'Buenas tardes' : 'Buenas noches';
+  var nombre = String(estado.usuario.nombre || '').split(' ')[0];
+  var fecha = new Date().toLocaleDateString('es-CR', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+
+  var kpis = [
+    ['empleados','Personas activas','personas'], ['empresas','Empresas','empresa'], ['areas','Áreas','gafete'],
+    ['puestos','Puestos','bitacora'], ['usuarios','Con acceso','llave'], ['feriados','Feriados','calendario']
+  ].map(function (k) {
+    var n = r[k[0]];
+    return '<div class="kpi' + (n === 0 ? ' falta' : '') + '"><div class="ico">' + icono(k[2]) + '</div><div><div class="n">' +
+      (n === null || n === undefined ? '—' : n) + '</div><div class="r">' + k[1] + '</div></div></div>';
   }).join('');
 
   var empresas = estado.empresas.map(function (e) {
-    return '<tr><td data-r="Empresa"><b>' + escapar(e.nombre) + '</b></td>' +
-      '<td data-r="Razón social">' + escapar(e.razon_social) + '</td>' +
-      '<td data-r="Identificación">' + escapar(e.rotulo_cedula) + ' ' +
-      (e.cedula ? escapar(e.cedula) : '<span class="marbete no">falta</span>') + '</td></tr>';
+    var m = MARCA_EMPRESA[e.id_empresa] || {};
+    var atenuada = estado.empresaFiltro && estado.empresaFiltro !== e.id_empresa;
+    return '<div class="empresa-tarjeta' + (atenuada ? ' atenuada' : '') + '" style="--c:' + (m.color || 'var(--indigo)') + '">' +
+      '<div class="empresa-logo">' + (m.logo ? '<img src="' + m.logo + '" alt="">' : icono('empresa')) + '</div>' +
+      '<div><b>' + escapar(e.nombre) + '</b><div class="tenue">' + escapar(e.razon_social) + '</div>' +
+      '<div class="tenue">' + escapar(e.rotulo_cedula) + ' ' + (e.cedula ? escapar(e.cedula) :
+        '<span class="marbete falta">falta la cédula</span>') + '</div></div></div>';
   }).join('');
+
+  var falta = function (n) { return n === 0; };
+  var cedulaFalta = estado.empresas.some(function (e) { return !e.cedula; });
+  var pasos = [
+    { hecho: !cedulaFalta, t:'Datos de las empresas', d: cedulaFalta ? 'Falta la cédula de alguna empresa.' : 'Razón social e identificación completas.' },
+    { hecho: !falta(r.areas), t:'Áreas de trabajo', d:'Bodega, ventas, estética… con su jefe asignado.' },
+    { hecho: !falta(r.puestos), t:'Catálogo de puestos', d:'Con el salario mínimo de referencia de cada uno.' },
+    { hecho: !falta(r.feriados), t:'Feriados del año', d:'Con su marca de pago doble para las horas extra.' },
+    { hecho: (r.usuarios || 0) > 1, t:'Usuarios', d:'La encargada de planilla y los jefes de área.' },
+    { hecho: !falta(r.empleados), t:'Personal de las 3 empresas', d:'La ficha de cada colaborador.' }
+  ];
+  var hechos = pasos.filter(function (p) { return p.hecho; }).length;
 
   var mensajeRol = '';
   if (estado.usuario.rol === 'Jefe de area') {
-    mensajeRol = '<div class="aviso info">Su pantalla de <b>horas extra</b> llega en la Fase 3. Por ahora no hay nada que hacer aquí.</div>';
+    mensajeRol = '<div class="aviso info">' + icono('info') + '<div>Su pantalla para registrar <b>horas extra</b> llega en la Fase 3. Por ahora no hay nada pendiente para usted.</div></div>';
   } else if (estado.usuario.rol !== 'Administrador') {
-    mensajeRol = '<div class="aviso info">Las pantallas de su rol (empleados, quincenas, reportes) llegan en los siguientes tramos.</div>';
+    mensajeRol = '<div class="aviso info">' + icono('info') + '<div>Las pantallas de personal, quincenas y reportes se van habilitando en el menú conforme avanza la construcción.</div></div>';
   }
 
-  document.getElementById('inicioContenido').innerHTML = mensajeRol +
-    '<div class="tarjeta"><h3>Estado de la carga</h3><div class="fichas">' + fichas + '</div>' +
-    '<p class="tenue" style="margin:10px 0 0">Los números en dorado son lo que falta cargar.</p></div>' +
-    '<div class="tarjeta"><h3>Empresas</h3><table class="adaptable"><thead><tr><th>Empresa</th><th>Razón social</th>' +
-    '<th>Identificación</th></tr></thead><tbody>' + empresas + '</tbody></table></div>' +
-    '<div class="tarjeta"><h3>Fase 1 — en qué va</h3><table class="adaptable"><tbody>' +
-    '<tr><td data-r="Tramo"><b>1. Base</b></td><td data-r="">Ingreso, roles, usuarios, parámetros y bitácora</td><td><span class="marbete si">este</span></td></tr>' +
-    '<tr><td data-r="Tramo"><b>2. Configuración</b></td><td data-r="">Empresas, áreas, puestos, parámetros con vigencia, feriados y catálogos</td><td><span class="marbete">sigue</span></td></tr>' +
-    '<tr><td data-r="Tramo"><b>3. Empleados</b></td><td data-r="">Ficha, casillas, historial laboral y carga del personal</td><td><span class="marbete">después</span></td></tr>' +
-    '</tbody></table></div>';
+  document.getElementById('inicioContenido').innerHTML =
+    '<div class="saludo"><div><h2>' + saludo + ', ' + escapar(nombre) + '</h2><p>' + escapar(capital(fecha)) + '</p></div></div>' +
+    mensajeRol + '<div class="kpis">' + kpis + '</div>' +
+    '<div class="cols">' +
+      '<div class="tarjeta"><div class="tarjeta-cab"><div><h2>Empresas</h2><div class="tenue">Cada una firma sus propias boletas de pago.</div></div></div>' + empresas + '</div>' +
+      '<div class="tarjeta"><div class="tarjeta-cab"><div><h2>Puesta en marcha</h2><div class="tenue">' + hechos + ' de ' + pasos.length + ' listos</div></div></div>' +
+      '<ol class="pasos">' + pasos.map(function (p, i) {
+        return '<li class="' + (p.hecho ? 'hecho' : 'falta') + '"><span class="marca">' + (p.hecho ? '✓' : (i + 1)) + '</span>' +
+          '<div><b>' + p.t + '</b><span class="tenue">' + p.d + '</span></div></li>';
+      }).join('') + '</ol></div>' +
+    '</div>';
 }
 
 /* ==========================================================================
@@ -412,28 +731,27 @@ function pintarInicio() {
 async function cargarUsuarios() {
   var caja = document.getElementById('listaUsuarios');
   caja.classList.add('cargando');
-  if (!caja.innerHTML) caja.innerHTML = '<p class="tenue">Cargando…</p>';
+  if (!caja.innerHTML) caja.innerHTML = '<div class="vacio">Cargando…</div>';
   var r = await api('usuarios', {});
   caja.classList.remove('cargando');
   if (!r.ok) { caja.innerHTML = errorHtml(r); return; }
   estado.usuarios = r.usuarios || [];
   estado.areas = r.areas || [];
   estado.roles = r.roles || estado.roles;
+  estado.resumen.usuarios = estado.usuarios.filter(function (u) { return u.activo; }).length;
 
   var orden = estado.usuarios.slice().sort(function (a, b) {
     return (b.activo - a.activo) || String(a.nombre).localeCompare(String(b.nombre), 'es');
   });
-  caja.innerHTML = '<table class="adaptable"><thead><tr><th>Nombre</th><th>Correo</th><th>Rol</th>' +
-    '<th>Áreas</th><th>Estado</th></tr></thead><tbody>' +
+  caja.innerHTML = '<table class="tabla adaptable"><thead><tr><th>Persona</th><th>Rol</th><th>Áreas a cargo</th><th>Estado</th></tr></thead><tbody>' +
     orden.map(function (u) {
       return '<tr class="clic" data-correo="' + escapar(u.correo) + '">' +
-        '<td data-r="Nombre"><b>' + escapar(u.nombre) + '</b></td>' +
-        '<td data-r="Correo">' + escapar(u.correo) + '</td>' +
-        '<td data-r="Rol"><span class="marbete rol">' + escapar(ROTULO_ROL[u.rol] || u.rol) + '</span></td>' +
-        '<td data-r="Áreas">' + (u.areas.length ? escapar(u.areas.map(nombreArea).join(', ')) : '<span class="tenue">—</span>') + '</td>' +
+        '<td class="principal" data-r="">' + personaHtml(u.nombre, u.correo, !u.activo) + '</td>' +
+        '<td data-r="Rol"><span class="marbete ' + (CLASE_ROL[u.rol] || '') + '">' + escapar(ROTULO_ROL[u.rol] || u.rol) + '</span></td>' +
+        '<td data-r="Áreas">' + (u.areas.length ? escapar(u.areas.map(nombreArea).join(', ')) : '<span class="chico">—</span>') + '</td>' +
         '<td data-r="Estado"><span class="marbete ' + (u.activo ? 'si">Activo' : 'no">Inactivo') + '</span></td></tr>';
     }).join('') + '</tbody></table>' +
-    '<p class="tenue" style="margin:8px 0 0">Toque una fila para editarla. Los usuarios no se borran: se desactivan, y su historial queda en la bitácora.</p>';
+    '<p class="chico" style="margin:12px 0 0">Toque una persona para editarla. Quien ya trabajó en el sistema no se borra: se desactiva, y su historial queda en la bitácora.</p>';
   Array.prototype.forEach.call(caja.querySelectorAll('tr.clic'), function (tr) {
     tr.onclick = function () { abrirUsuario(tr.dataset.correo); };
   });
@@ -454,49 +772,36 @@ function abrirUsuario(correo) {
     .map(function (a) {
       return '<label class="casilla"><input type="checkbox" name="uArea" value="' + escapar(a.id_area) + '"' +
         (u.areas.indexOf(a.id_area) !== -1 ? ' checked' : '') + '> ' + escapar(a.nombre) + '</label>';
-    }).join('') || '<p class="tenue">Todavía no hay áreas. Se crean en el tramo de Configuración; ' +
-    'puede guardar al jefe ahora y asignarle sus áreas después.</p>';
+    }).join('') || '<div class="aviso info">' + icono('info') + '<div>Todavía no hay áreas. Se crean en Configuración; puede guardar al jefe ahora y asignarle sus áreas después.</div></div>';
 
-  var f = document.getElementById('formUsuario');
-  f.innerHTML = '<h3>' + (nuevo ? 'Nuevo usuario' : 'Editar usuario') + '</h3>' +
-    '<div class="rejilla">' +
-    '<div class="campo"><label for="uCorreo">Correo de Google</label><input type="email" id="uCorreo" value="' +
+  abrirPanel(nuevo ? 'Nuevo usuario' : 'Editar usuario',
+    (nuevo ? '' : '<div class="persona" style="margin-bottom:18px">' + avatarHtml(u.nombre, true) +
+      '<div><b>' + escapar(u.nombre) + '</b><span>' + escapar(u.correo) + '</span></div></div>') +
+    '<div class="campo"><label class="rot" for="uCorreo">Correo de Google</label><input type="email" id="uCorreo" value="' +
       escapar(u.correo) + '"' + (nuevo ? '' : ' disabled') + ' placeholder="nombre@gmail.com"></div>' +
-    '<div class="campo"><label for="uNombre">Nombre</label><input type="text" id="uNombre" value="' + escapar(u.nombre) + '"></div>' +
-    '<div class="campo"><label for="uRol">Rol</label><select id="uRol"' + (soyYo ? ' disabled' : '') + '>' +
+    '<div class="campo"><label class="rot" for="uNombre">Nombre</label><input type="text" id="uNombre" value="' + escapar(u.nombre) + '"></div>' +
+    '<div class="campo"><label class="rot" for="uRol">Rol</label><select id="uRol"' + (soyYo ? ' disabled' : '') + '>' +
       '<option value="">Escoja…</option>' + estado.roles.map(function (r) {
         return '<option value="' + escapar(r) + '"' + (r === u.rol ? ' selected' : '') + '>' + escapar(ROTULO_ROL[r] || r) + '</option>';
       }).join('') + '</select></div>' +
-    '</div>' +
-    '<div id="uAreasCaja" class="campo"><label>Áreas a su cargo</label>' + areasHtml + '</div>' +
-    '<label class="casilla"><input type="checkbox" id="uActivo"' + (u.activo ? ' checked' : '') +
-      (soyYo ? ' disabled' : '') + '> Activo (puede entrar)</label>' +
-    (soyYo ? '<p class="tenue">Es su propio usuario: no puede quitarse el rol ni darse de baja.</p>' : '') +
-    '<div id="uAviso" style="margin-top:10px"></div>' +
-    '<div class="fila-botones"><button class="btn" id="uGuardar">Guardar</button>' +
-    '<button class="btn sec" onclick="cerrarFormUsuario()">Cancelar</button>' +
-    (!nuevo && !soyYo ? '<button class="btn sec" id="uEliminar" style="margin-left:auto;color:var(--rojo);' +
-      'border-color:var(--rojo)">Eliminar</button>' : '') + '</div>' +
-    (!nuevo && !soyYo ? '<p class="tenue">Eliminar es para corregir un correo mal escrito. Solo se permite si ' +
-      'la persona nunca hizo nada en el sistema; si ya trabajó, desactívela.</p>' : '');
-  f.classList.remove('oculto');
+    '<div id="uAreasCaja" class="campo"><label class="rot">Áreas a su cargo</label>' + areasHtml + '</div>' +
+    '<label class="casilla"><input type="checkbox" id="uActivo"' + (u.activo ? ' checked' : '') + (soyYo ? ' disabled' : '') + '> Activo (puede entrar)</label>' +
+    (soyYo ? '<p class="chico">Es su propio usuario: no puede quitarse el rol ni darse de baja.</p>' : '') +
+    (!nuevo && !soyYo ? '<p class="chico" style="margin-top:18px">Eliminar es solo para corregir un correo mal escrito: se permite si la persona nunca hizo nada en el sistema.</p>' : '') +
+    '<div id="uAviso" style="margin-top:12px"></div>',
+    '<button class="btn" id="uGuardar">Guardar</button><button class="btn sec" onclick="cerrarPanel()">Cancelar</button>' +
+    (!nuevo && !soyYo ? '<button class="btn peligro" id="uEliminar" style="margin-left:auto">Eliminar</button>' : ''));
+
   document.getElementById('uRol').onchange = refrescarAreasUsuario;
   document.getElementById('uGuardar').onclick = function () { guardarUsuario(nuevo); };
   var bE = document.getElementById('uEliminar');
   if (bE) bE.onclick = function () { eliminarUsuario(u.correo); };
   refrescarAreasUsuario();
-  f.scrollIntoView({ behavior:'smooth', block:'start' });
-  document.getElementById(nuevo ? 'uCorreo' : 'uNombre').focus();
+  setTimeout(function () { document.getElementById(nuevo ? 'uCorreo' : 'uNombre').focus(); }, 230);
 }
 
 function refrescarAreasUsuario() {
-  document.getElementById('uAreasCaja').classList.toggle('oculto',
-    document.getElementById('uRol').value !== 'Jefe de area');
-}
-
-function cerrarFormUsuario() {
-  var f = document.getElementById('formUsuario');
-  f.classList.add('oculto'); f.innerHTML = '';
+  document.getElementById('uAreasCaja').classList.toggle('oculto', document.getElementById('uRol').value !== 'Jefe de area');
 }
 
 async function guardarUsuario(nuevo) {
@@ -513,12 +818,9 @@ async function guardarUsuario(nuevo) {
   var r = await api('guardarUsuario', datos);
   boton.disabled = false; boton.textContent = 'Guardar';
   if (!r.ok) { document.getElementById('uAviso').innerHTML = errorHtml(r); return; }
-  cerrarFormUsuario();
+  cerrarPanel();
   await cargarUsuarios();
-  estado.resumen.usuarios = estado.usuarios.filter(function (u) { return u.activo; }).length;
-  var lista = document.getElementById('listaUsuarios');
-  lista.insertAdjacentHTML('afterbegin', '<div class="aviso ok">' +
-    (r.sin_cambios ? 'No había nada que cambiar.' : 'Guardado.') + '</div>');
+  aviso('avisoUsuarios', 'ok', r.sin_cambios ? 'No había nada que cambiar.' : 'Guardado: ' + datos.nombre);
 }
 
 async function eliminarUsuario(correo) {
@@ -528,41 +830,36 @@ async function eliminarUsuario(correo) {
   var r = await api('eliminarUsuario', { correo: correo });
   boton.disabled = false; boton.textContent = 'Eliminar';
   if (!r.ok) { document.getElementById('uAviso').innerHTML = errorHtml(r); return; }
-  cerrarFormUsuario();
+  cerrarPanel();
   await cargarUsuarios();
-  estado.resumen.usuarios = estado.usuarios.filter(function (u) { return u.activo; }).length;
-  document.getElementById('listaUsuarios').insertAdjacentHTML('afterbegin',
-    '<div class="aviso ok">Eliminado: ' + escapar(correo) + '</div>');
+  aviso('avisoUsuarios', 'ok', 'Eliminado: ' + correo);
 }
 
 /* ==========================================================================
    PARÁMETROS (solo lectura en este tramo)
    ========================================================================== */
 var GRUPOS_PARAMETROS = [
-  ['Cargas sociales', ['cargas_trabajador_sem','cargas_trabajador_ivm','cargas_trabajador_bp','cargas_patrono']],
-  ['Jornada y horas extra', ['horas_por_mes','dias_por_mes','recargo_extra','recargo_feriado','alerta_horas_dia','vacaciones_dias_mes']],
+  ['Cargas sociales del trabajador y del patrono', ['cargas_trabajador_sem','cargas_trabajador_ivm','cargas_trabajador_bp','cargas_patrono']],
+  ['Jornada, horas extra y vacaciones', ['horas_por_mes','dias_por_mes','recargo_extra','recargo_feriado','alerta_horas_dia','vacaciones_dias_mes']],
   ['Renta al salario', ['renta_limite_1','renta_limite_2','renta_limite_3','renta_limite_4',
-                        'renta_tasa_2','renta_tasa_3','renta_tasa_4','renta_tasa_5',
-                        'renta_credito_hijo','renta_credito_conyuge']]
+                        'renta_tasa_2','renta_tasa_3','renta_tasa_4','renta_tasa_5','renta_credito_hijo','renta_credito_conyuge']]
 ];
 
 async function cargarParametros() {
   var caja = document.getElementById('listaParametros');
   caja.classList.add('cargando');
-  var fecha = document.getElementById('paramFecha').value || hoyISO();
-  var r = await api('parametros', { fecha: fecha });
+  var r = await api('parametros', { fecha: document.getElementById('paramFecha').value || hoyISO() });
   caja.classList.remove('cargando');
   if (!r.ok) { caja.innerHTML = errorHtml(r); return; }
-  var v = r.vigentes || {};
-  var usados = {};
+  var v = r.vigentes || {}, usados = {};
   var html = GRUPOS_PARAMETROS.map(function (g) {
-    return '<div class="tarjeta"><h3>' + g[0] + '</h3><table class="adaptable"><thead><tr><th>Concepto</th>' +
-      '<th class="num">Valor</th><th>Vigente desde</th></tr></thead><tbody>' +
+    return '<div class="tarjeta"><div class="tarjeta-cab"><h2>' + g[0] + '</h2></div><table class="tabla adaptable"><thead><tr>' +
+      '<th>Concepto</th><th class="num">Valor</th><th>Vigente desde</th></tr></thead><tbody>' +
       g[1].map(function (c) { usados[c] = true; return filaParametro(c, v[c]); }).join('') + '</tbody></table></div>';
   }).join('');
   var otros = Object.keys(v).filter(function (c) { return !usados[c]; });
   if (otros.length) {
-    html += '<div class="tarjeta"><h3>Otros</h3><table class="adaptable"><tbody>' +
+    html += '<div class="tarjeta"><div class="tarjeta-cab"><h2>Otros</h2></div><table class="tabla adaptable"><tbody>' +
       otros.map(function (c) { return filaParametro(c, v[c]); }).join('') + '</tbody></table></div>';
   }
   caja.innerHTML = html;
@@ -572,13 +869,11 @@ function filaParametro(concepto, p) {
   var valor = p && p.valor !== '' ? p.valor : null;
   var esPct = /^cargas_|renta_tasa/.test(concepto);
   var esMonto = /renta_limite|renta_credito/.test(concepto);
-  var texto = valor === null ? '<span class="marbete no">por cargar</span>'
-    : esMonto ? '₡' + formatoNumero(valor, 0)
-    : esPct ? formatoNumero(valor, 2) + ' %'
-    : formatoNumero(valor, 2);
-  return '<tr><td data-r="Concepto">' + escapar(p && p.nota ? p.nota : concepto) +
-    '<div class="tenue">' + escapar(concepto) + '</div></td>' +
-    '<td data-r="Valor" class="num">' + texto + '</td>' +
+  var texto = valor === null ? '<span class="marbete falta">por cargar</span>'
+    : esMonto ? '₡' + formatoNumero(valor, 0) : esPct ? formatoNumero(valor, 2) + ' %' : formatoNumero(valor, 2);
+  return '<tr><td class="principal" data-r=""><b style="font-weight:600">' + escapar(p && p.nota ? p.nota : concepto) +
+    '</b><div class="chico">' + escapar(concepto) + '</div></td>' +
+    '<td data-r="Valor" class="num"><b>' + texto + '</b></td>' +
     '<td data-r="Desde">' + (p ? soloFecha(p.vigente_desde) : '—') + '</td></tr>';
 }
 
@@ -588,68 +883,93 @@ function filaParametro(concepto, p) {
 async function cargarBitacora() {
   var caja = document.getElementById('listaBitacora');
   caja.classList.add('cargando');
-  var datos = {
+  var r = await api('bitacora', {
     usuario: document.getElementById('bitUsuario').value.trim(),
     accion: document.getElementById('bitAccion').value,
     texto: document.getElementById('bitTexto').value.trim(),
     desde: document.getElementById('bitDesde').value,
     hasta: document.getElementById('bitHasta').value
-  };
-  var r = await api('bitacora', datos);
+  });
   caja.classList.remove('cargando');
   if (!r.ok) { caja.innerHTML = errorHtml(r); return; }
   estado.nombres = r.nombres || {};
-
-  var sel = document.getElementById('bitAccion');
-  var previo = sel.value;
+  var sel = document.getElementById('bitAccion'), previo = sel.value;
   sel.innerHTML = '<option value="">Todas</option>' + (r.acciones || []).map(function (a) {
     return '<option' + (a === previo ? ' selected' : '') + '>' + escapar(a) + '</option>';
   }).join('');
 
-  if (!r.filas.length) {
-    caja.innerHTML = '<div class="tarjeta tenue">Sin movimientos con esos filtros.</div>';
-    return;
-  }
-  caja.innerHTML = (r.recortado ? '<div class="aviso alerta">Se muestran los 300 más recientes de <b>' +
-      r.total + '</b>. Afine los filtros para ver el resto.</div>' : '') +
-    '<div class="tarjeta"><table class="adaptable"><thead><tr><th>Fecha</th><th>Usuario</th><th>Acción</th>' +
-    '<th>Registro</th><th>Campo</th><th>Antes</th><th>Después</th></tr></thead><tbody>' +
+  if (!r.filas.length) { caja.innerHTML = '<div class="tarjeta vacio">Sin movimientos con esos filtros.</div>'; return; }
+  caja.innerHTML = (r.solo_recientes ? '<p class="chico" style="margin:0 0 10px">Se buscó en los movimientos más recientes. ' +
+      'Para buscar más atrás, ponga una fecha en «Desde».</p>' : '') + (r.recortado ? '<div class="aviso alerta">' + icono('info') + '<div>Se muestran los 300 más recientes de <b>' +
+      r.total + '</b>. Afine los filtros para ver el resto.</div></div>' : '') +
+    '<div class="tarjeta"><table class="tabla adaptable"><thead><tr><th>Cuándo</th><th>Quién</th><th>Acción</th>' +
+    '<th>Registro</th><th>Antes</th><th>Después</th></tr></thead><tbody>' +
     r.filas.map(function (f) {
-      return '<tr><td data-r="Fecha">' + soloFecha(f.fecha_hora) + ' <span class="tenue">' +
-        String(f.fecha_hora).slice(11, 16) + '</span></td>' +
-        '<td data-r="Usuario">' + escapar(estado.nombres[String(f.usuario).toLowerCase()] || f.usuario) + '</td>' +
-        '<td data-r="Acción">' + escapar(f.accion) + '</td>' +
-        '<td data-r="Registro">' + escapar(f.registro) + '<div class="tenue">' + escapar(f.hoja) + '</div></td>' +
-        '<td data-r="Campo">' + escapar(f.campo) + '</td>' +
-        '<td data-r="Antes">' + escapar(f.valor_anterior) + '</td>' +
-        '<td data-r="Después">' + escapar(f.valor_nuevo) + '</td></tr>';
+      var quien = estado.nombres[String(f.usuario).toLowerCase()] || f.usuario;
+      return '<tr><td data-r="Cuándo" style="white-space:nowrap">' + soloFecha(f.fecha_hora) + '<div class="chico">' + String(f.fecha_hora).slice(11, 16) + '</div></td>' +
+        '<td data-r="Quién"><div class="persona">' + avatarHtml(quien) + '<b style="font-weight:600">' + escapar(quien) + '</b></div></td>' +
+        '<td data-r="Acción"><b style="font-weight:600">' + escapar(f.accion) + '</b>' + (f.campo ? '<div class="chico">' + escapar(f.campo) + '</div>' : '') + '</td>' +
+        '<td data-r="Registro">' + escapar(f.registro) + '<div class="chico">' + escapar(f.hoja) + '</div></td>' +
+        '<td data-r="Antes">' + (f.valor_anterior ? escapar(f.valor_anterior) : '<span class="chico">—</span>') + '</td>' +
+        '<td data-r="Después">' + (f.valor_nuevo ? escapar(f.valor_nuevo) : '<span class="chico">—</span>') + '</td></tr>';
     }).join('') + '</tbody></table></div>';
 }
 
 function limpiarFiltrosBitacora() {
-  ['bitUsuario','bitAccion','bitTexto','bitDesde','bitHasta'].forEach(function (id) {
-    document.getElementById(id).value = '';
-  });
+  ['bitUsuario','bitAccion','bitTexto','bitDesde','bitHasta'].forEach(function (id) { document.getElementById(id).value = ''; });
   cargarBitacora();
 }
 
 /* ==========================================================================
+   PANEL LATERAL
+   ========================================================================== */
+function abrirPanel(titulo, cuerpo, pie) {
+  document.getElementById('panelTitulo').textContent = titulo;
+  document.getElementById('panelCuerpo').innerHTML = cuerpo;
+  document.getElementById('panelPie').innerHTML = pie;
+  document.getElementById('panel').classList.add('visible');
+  document.getElementById('panel').setAttribute('aria-hidden', 'false');
+  document.getElementById('veloPanel').classList.add('visible');
+}
+function cerrarPanel() {
+  document.getElementById('panel').classList.remove('visible');
+  document.getElementById('panel').setAttribute('aria-hidden', 'true');
+  document.getElementById('veloPanel').classList.remove('visible');
+}
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { cerrarPanel(); abrirMenu(false); } });
+
+/* ==========================================================================
    UTILIDADES
    ========================================================================== */
+function icono(n) { return '<svg class="ic"><use href="#i-' + n + '"/></svg>'; }
 function escapar(v) {
   return String(v === null || v === undefined ? '' : v).replace(/[&<>"']/g, function (c) {
     return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c];
   });
 }
 function aviso(id, tipo, texto) {
-  document.getElementById(id).innerHTML = '<div class="aviso ' + tipo + '">' + escapar(texto) + '</div>';
+  var ic = { ok:'ok', error:'alerta', alerta:'alerta', info:'info' }[tipo] || 'info';
+  document.getElementById(id).innerHTML = '<div class="aviso ' + tipo + '">' + icono(ic) + '<div>' + escapar(texto) + '</div></div>';
 }
 function errorHtml(r) {
-  return '<div class="aviso error"><b>No se pudo.</b><ul>' +
-    (r.errores || [r.error]).filter(Boolean).map(function (e) { return '<li>' + escapar(e) + '</li>'; }).join('') +
-    '</ul></div>';
+  return '<div class="aviso error">' + icono('alerta') + '<div><b>No se pudo.</b><ul>' +
+    (r.errores || [r.error]).filter(Boolean).map(function (e) { return '<li>' + escapar(e) + '</li>'; }).join('') + '</ul></div></div>';
 }
-/** "2026-12-05 ..." -> "05/12/2026", que es como se lee una fecha en Costa Rica. */
+function iniciales(nombre) {
+  var p = String(nombre || '?').trim().split(/\s+/).filter(Boolean);
+  return ((p[0] || '?')[0] + (p.length > 1 ? p[p.length - 1][0] : '')).toUpperCase();
+}
+/* El color del avatar sale del nombre: la misma persona siempre tiene el mismo. */
+var COLORES_AVATAR = ['#1f1172','#543363','#00a3bf','#c99a34','#ef7f57','#2d7d6f','#7a4fb5','#b0476b'];
+function avatarHtml(nombre, grande) {
+  var s = 0; String(nombre || '').split('').forEach(function (c) { s = (s * 31 + c.charCodeAt(0)) >>> 0; });
+  return '<span class="avatar' + (grande ? ' g' : '') + '" style="--av:' + COLORES_AVATAR[s % COLORES_AVATAR.length] + '">' +
+    escapar(iniciales(nombre)) + '</span>';
+}
+function personaHtml(nombre, sub, apagada) {
+  return '<div class="persona"' + (apagada ? ' style="opacity:.55"' : '') + '>' + avatarHtml(nombre) +
+    '<div><b>' + escapar(nombre) + '</b><span>' + escapar(sub) + '</span></div></div>';
+}
 function soloFecha(v) {
   var m = String(v || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
   return m ? m[3] + '/' + m[2] + '/' + m[1] : escapar(v || '');
@@ -659,6 +979,7 @@ function formatoNumero(v, dec) {
   if (isNaN(n)) return escapar(v);
   return n.toLocaleString('es-CR', { minimumFractionDigits: dec === 2 && n % 1 ? 2 : 0, maximumFractionDigits: dec });
 }
+function capital(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 function hoyISO() {
   var d = new Date();
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
