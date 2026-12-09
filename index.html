@@ -315,6 +315,27 @@ input:disabled,select:disabled{background:var(--superficie-2);color:var(--tinta-
 .lote-fila .persona{flex:1}.lote-fila input{width:160px;text-align:right}
 #zonaImpresion{display:none}
 
+/* Señales de espera */
+#barraCarga{position:fixed;top:0;left:0;right:0;height:3px;z-index:60;overflow:hidden;opacity:0;transition:opacity .2s;pointer-events:none}
+#barraCarga::before{content:"";position:absolute;top:0;bottom:0;width:40%;background:linear-gradient(90deg,transparent,var(--oro),transparent);animation:barra 1.1s ease-in-out infinite}
+body.cargando-algo #barraCarga{opacity:1}
+@keyframes barra{from{left:-40%}to{left:100%}}
+#avisoCargando{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:var(--tinta);color:#fff;font-size:.85rem;font-weight:600;
+  padding:8px 16px 8px 36px;border-radius:20px;box-shadow:0 6px 20px rgba(0,0,0,.2);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:60}
+#avisoCargando::before{content:"";position:absolute;left:13px;top:50%;width:14px;height:14px;margin-top:-7px;border:2px solid rgba(255,255,255,.3);border-top-color:var(--oro);border-radius:50%;animation:gira .7s linear infinite}
+body.cargando-algo #avisoCargando{opacity:1;transform:translate(-50%,0);transition-delay:.25s}
+body.escribiendo #avisoCargando{opacity:0!important}
+#veloEspera{position:fixed;inset:0;background:rgba(28,22,64,.45);z-index:70;display:none;align-items:center;justify-content:center;backdrop-filter:blur(2px)}
+#veloEspera.visible{display:flex;animation:entra .15s ease-out}
+.caja-espera{background:var(--superficie);border-radius:16px;padding:26px 34px;display:flex;flex-direction:column;align-items:center;gap:8px;box-shadow:0 20px 50px rgba(0,0,0,.3);text-align:center;max-width:320px}
+.caja-espera b{font-size:1rem}.caja-espera span:last-child{font-size:.8rem;color:var(--tinta-3)}
+.girador{width:38px;height:38px;border:4px solid var(--indigo-100);border-top-color:var(--indigo);border-radius:50%;animation:gira .8s linear infinite;margin-bottom:6px}
+@keyframes gira{to{transform:rotate(360deg)}}
+.btn.trabajando{position:relative;color:transparent!important;pointer-events:none}
+.btn.trabajando svg{opacity:0}
+.btn.trabajando::after{content:"";position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:gira .7s linear infinite}
+.btn.sec.trabajando::after,.btn.peligro.trabajando::after{border-color:var(--indigo-100);border-top-color:var(--indigo)}
+
 /* ---------------- Celular ---------------- */
 @media (max-width:1180px){ .kpis{grid-template-columns:repeat(3,1fr)} }
 @media (max-width:900px){
@@ -386,7 +407,8 @@ input:disabled,select:disabled{background:var(--superficie-2);color:var(--tinta-
 .impresion.media .boleta:nth-child(2n){page-break-after:always;break-after:page}
 .impresion.media .boleta{border-style:dashed}
 .impresion.media .b-firma{margin-top:10px}.impresion.media .b-neto{margin:6px 0}
-.impresion.resumen{position:relative}
+.impresion.resumen{position:relative;page:horizontal}
+@page horizontal{size:letter landscape;margin:10mm}
 .r-tabla th{border-bottom:1px solid #000;text-align:right;font-size:8pt;padding:3px 2px}
 .r-tabla th:nth-child(-n+2){text-align:left}
 .r-tabla td{border-bottom:1px dotted #999;padding:3px 2px;font-size:8.5pt}
@@ -550,6 +572,11 @@ input:disabled,select:disabled{background:var(--superficie-2);color:var(--tinta-
   </div>
 </div>
 
+<!-- Señales de espera -->
+<div id="barraCarga"></div>
+<div id="avisoCargando">Cargando…</div>
+<div id="veloEspera"><div class="caja-espera"><span class="girador"></span><b id="veloEsperaTexto">Guardando…</b><span>No cierre la página</span></div></div>
+
 <!-- Lo que se imprime (boletas, resumen). Fuera de la app a propósito. -->
 <div id="zonaImpresion"></div>
 
@@ -573,7 +600,7 @@ var CONFIG = {
 };
 
 /* Tiene que coincidir con BUILD del Codigo.gs publicado. */
-var BUILD_ESPERADO = 'f2-build-1';
+var BUILD_ESPERADO = 'f2-build-2';
 
 var ROTULO_ROL = { 'Administrador':'Administrador', 'Encargada de planilla':'Encargada de planilla',
                    'Jefe de area':'Jefe de área', 'Consulta':'Consulta' };
@@ -593,7 +620,66 @@ var estado = { token:null, usuario:null, permisos:{}, roles:[], resumen:{}, empr
 /* ==========================================================================
    LLAMADAS AL SERVIDOR — REGLA DE CORS: Content-Type text/plain, no cambiar.
    ========================================================================== */
+/* ==========================================================================
+   ESPERA VISIBLE
+   Apps Script tarda de 1 a 4 segundos. Sin una señal, la gente toca el botón
+   otra vez. Tres señales:
+   - el botón tocado gira y se desactiva (no se puede tocar dos veces);
+   - al GUARDAR, un velo con mensaje bloquea toda la pantalla hasta que termine;
+   - al CONSULTAR, una barra dorada arriba y un aviso «Cargando…» abajo.
+   ========================================================================== */
+var MENSAJE_ESPERA = {
+  cerrarQuincena: 'Cerrando la quincena y numerando las boletas…',
+  iniciarQuincena: 'Iniciando la quincena…',
+  eliminarBorrador: 'Eliminando el borrador…',
+  comisionesLote: 'Guardando las comisiones…',
+  guardarEmpleado: 'Guardando la ficha…',
+  eliminarEmpleado: 'Eliminando…',
+  eliminarUsuario: 'Eliminando…',
+  anularRegistro: 'Anulando…',
+  anularParametro: 'Anulando…'
+};
+var espera = { lecturas: 0, escrituras: 0, boton: null, tocadoEn: 0 };
+
+document.addEventListener('click', function (ev) {
+  var b = ev.target.closest && ev.target.closest('button, .clic, [data-q], [data-iniciar], [data-abrir]');
+  if (b) { espera.boton = b; espera.tocadoEn = Date.now(); }
+}, true);
+
+function empezarEspera(escribe, accion) {
+  var b = Date.now() - espera.tocadoEn < 800 ? espera.boton : null;
+  if (b && b.tagName === 'BUTTON' && !b.classList.contains('trabajando')) {
+    b.classList.add('trabajando'); b.dataset.antesDisabled = b.disabled ? '1' : ''; b.disabled = true;
+  } else b = null;
+  if (escribe) {
+    espera.escrituras++;
+    document.getElementById('veloEsperaTexto').textContent = MENSAJE_ESPERA[accion] || 'Guardando…';
+    document.getElementById('veloEspera').classList.add('visible');
+    document.body.classList.add('escribiendo');
+  } else {
+    espera.lecturas++;
+  }
+  document.body.classList.add('cargando-algo');
+  return b;
+}
+
+function terminarEspera(escribe, b) {
+  if (escribe) espera.escrituras = Math.max(0, espera.escrituras - 1);
+  else espera.lecturas = Math.max(0, espera.lecturas - 1);
+  if (!espera.escrituras) { document.getElementById('veloEspera').classList.remove('visible'); document.body.classList.remove('escribiendo'); }
+  if (!espera.escrituras && !espera.lecturas) document.body.classList.remove('cargando-algo');
+  if (b) { b.classList.remove('trabajando'); b.disabled = b.dataset.antesDisabled === '1'; }
+}
+
 async function api(accion, datos) {
+  var escribe = ['ping', 'login', 'usuarios', 'bitacora', 'parametros', 'configuracion', 'empleados',
+                 'empleado', 'registros', 'quincenas', 'verQuincena'].indexOf(accion) === -1;
+  var b = accion === 'login' ? null : empezarEspera(escribe, accion);
+  try { return await apiSinEspera(accion, datos); }
+  finally { if (accion !== 'login') terminarEspera(escribe, b); }
+}
+
+async function apiSinEspera(accion, datos) {
   /* Solo se reintenta lo que no escribe. Repetir un guardado que sí entró lo
      duplicaría. La lista es de permitidos, nunca de prohibidos. */
   var LECTURAS = ['ping', 'login', 'usuarios', 'bitacora', 'parametros', 'configuracion', 'empleados', 'empleado', 'registros', 'quincenas', 'verQuincena'];
@@ -1033,7 +1119,8 @@ function abrirColaborador(id) {
     '<div id="pAviso" style="margin-top:12px"></div>';
 
   abrirPanel(nuevo ? 'Nuevo colaborador' : 'Ficha del colaborador', cuerpo,
-    ed ? '<button class="btn" id="pGuardar">' + (nuevo ? 'Agregar colaborador' : 'Guardar cambios') + '</button><button class="btn sec" onclick="cerrarPanel()">Cancelar</button>'
+    ed ? '<button class="btn" id="pGuardar">' + (nuevo ? 'Agregar colaborador' : 'Guardar cambios') + '</button><button class="btn sec" onclick="cerrarPanel()">Cancelar</button>' +
+         (!nuevo && estado.permisos.gestionarUsuarios ? '<button class="btn peligro" id="pEliminar" style="margin-left:auto">Eliminar</button>' : '')
        : '<button class="btn sec" onclick="cerrarPanel()">Cerrar</button>', true);
 
   llenarAreasFicha(e.id_area);
@@ -1048,6 +1135,15 @@ function abrirColaborador(id) {
   aplicarExterno(true); mostrarSalida(); mostrarQuincena();
   var g = document.getElementById('pGuardar'); if (g) g.onclick = function () { guardarColaborador(nuevo ? '' : e.id_empleado); };
   if (!nuevo) cargarHistorialLaboral(e.id_empleado);
+  var pE = document.getElementById('pEliminar');
+  if (pE) pE.onclick = async function () {
+    if (!confirm('¿Eliminar a ' + e.nombre + ' y todo lo suyo (historial y registros pendientes)?\n\nSolo se permite si nunca entró a una quincena cerrada. No se puede deshacer.')) return;
+    pE.disabled = true;
+    var r = await api('eliminarEmpleado', { id_empleado: e.id_empleado });
+    pE.disabled = false;
+    if (!r.ok) { document.getElementById('pAviso').innerHTML = errorHtml(r); document.getElementById('pAviso').scrollIntoView({ block:'nearest' }); return; }
+    cerrarPanel(); aviso('avisoPersonal', 'ok', 'Eliminado: ' + e.nombre); await cargarPersonal();
+  };
   setTimeout(function () { if (nuevo) document.getElementById('pNombre').focus(); }, 230);
 }
 
@@ -1317,7 +1413,7 @@ function vistaQuincena() {
     '<th class="num">Ausencias</th><th class="num">Comisiones y otros</th><th class="num">Bruto</th><th class="num">Cargas</th><th class="num">Vales y otros</th><th class="num">Neto</th></tr></thead><tbody>' +
     (filas || '<tr><td colspan="9" class="vacio">No hay personal activo en esta empresa para el periodo.</td></tr>') + '</tbody>' +
     (filas ? '<tfoot><tr><td>Totales · ' + t.personas + ' personas</td><td></td><td class="num">' + colones(t.salario_quincena) + '</td><td class="num">' + (t.rebajo_ausencias ? '−' + colones(t.rebajo_ausencias) : '') +
-      '</td><td class="num">' + colones(t.comisiones + t.otros_salariales) + '</td><td class="num">' + colones(t.bruto) + '</td><td class="num">−' + colones(t.cargas_total) +
+      '</td><td class="num">' + (t.comisiones + t.otros_salariales ? colones(t.comisiones + t.otros_salariales) : '') + '</td><td class="num">' + colones(t.bruto) + '</td><td class="num">−' + colones(t.cargas_total) +
       '</td><td class="num">−' + colones(t.vales + t.reducciones + t.renta) + '</td><td class="num"><b>' + colones(t.neto) + '</b></td></tr></tfoot>' : '') + '</table>' +
     '<p class="chico" style="margin:12px 0 0">Cargas del patrono (informativo): ' + colones(t.cargas_patrono) + '. Costo total de la quincena: ' + colones(t.bruto + t.reintegros + t.cargas_patrono) + '.</p></div>';
   return cab + avisoTop + kpis + tabla;
@@ -1607,7 +1703,9 @@ function htmlBoletas(d, lineas, formato) {
         '</tbody><tfoot><tr><td>Total bruto</td><td class="m">' + colonesExacto(l.bruto) + '</td></tr></tfoot></table>' +
       '<table><thead><tr><th colspan="2">Deducciones</th></tr></thead><tbody>' + (b.ded.length ? b.ded.map(function (x) { return fila(x, true); }).join('') : '<tr><td colspan="2" class="vacio-b">Sin deducciones</td></tr>') +
         (b.otros.length ? '<tr><th colspan="2">Otros (sin cargas)</th></tr>' + b.otros.map(function (x) { return fila(x); }).join('') : '') +
-        '</tbody><tfoot><tr><td>Total deducciones</td><td class="m">−' + colonesExacto(Number(l.cargas_total) + Number(l.renta) + Number(l.vales) + Number(l.reducciones)) + '</td></tr></tfoot></table></div>' +
+        '</tbody><tfoot><tr><td>Total deducciones</td><td class="m">' + (function () {
+          var td = Number(l.cargas_total) + Number(l.renta) + Number(l.vales) + Number(l.reducciones);
+          return (td ? '−' : '') + colonesExacto(td); })() + '</td></tr></tfoot></table></div>' +
       '<div class="b-neto"><span>Neto a pagar</span><b>' + colonesExacto(l.neto) + '</b></div>' +
       '<div class="b-firma"><div><span></span>Recibí conforme</div><div><span></span>Fecha de recibido</div></div>' +
       '</section>';
