@@ -409,6 +409,21 @@ textarea:disabled{background:var(--superficie-2);color:var(--tinta-3)}
 .aviso.clic{cursor:pointer}
 a.btn{text-decoration:none}
 
+.cal{overflow-x:auto;font-size:.78rem}
+.cal-fila{display:grid;grid-template-columns:170px repeat(var(--n,31),minmax(22px,1fr));gap:2px;align-items:center;min-width:900px;margin-bottom:2px}
+.cal-enc .cal-d{background:none;text-align:center;color:var(--tinta-3);font-weight:600;line-height:1.15;height:auto;padding:2px 0}
+.cal-enc .cal-d span{display:block;font-size:.65rem;font-weight:500}
+.cal-nom{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:6px;font-weight:600}
+.cal-d{height:24px;border-radius:5px;background:var(--superficie-2)}
+.cal-d.dom{background:#ececf3}.cal-d.fer{background:var(--oro-50)}
+.cal-enc .cal-d.fer{color:var(--oro-texto)}
+.cal-d.vac{background:var(--indigo)}.cal-d.vac-libre{background:var(--indigo-100)}
+.cal-d.choque{background:var(--rojo)}
+.cal-area{margin:12px 0 6px;font-weight:700;color:var(--indigo);font-size:.85rem}
+.cal-ley{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;font-size:.78rem;color:var(--tinta-3)}
+.cal-ley i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-2px}
+.cal-ley i.vac{background:var(--indigo)}.cal-ley i.choque{background:var(--rojo)}.cal-ley i.fer{background:var(--oro-50);border:1px solid var(--oro)}.cal-ley i.dom{background:#ececf3}
+
 /* ---------------- Celular ---------------- */
 @media (max-width:1180px){ .kpis{grid-template-columns:repeat(3,1fr)} }
 @media (max-width:900px){
@@ -450,6 +465,7 @@ a.btn{text-decoration:none}
   .hx-movil{display:block;font-size:.7rem;color:var(--tinta-3);font-weight:600}
   .hx-dia input.hx-h{max-width:none}
   .am-doc{padding:16px 14px;font-size:13px}
+  .cal-fila{grid-template-columns:110px repeat(var(--n,31),22px);min-width:0}
   .am-firmas td{display:block;width:auto;margin-bottom:18px}
 }
 
@@ -613,6 +629,20 @@ a.btn{text-decoration:none}
         <div id="cuerpoHx"></div>
       </section>
 
+      <!-- VACACIONES -->
+      <section class="pantalla" id="pantallaVacaciones">
+        <div class="pestanas" id="pestanasVac"></div>
+        <div id="avisoVac"></div>
+        <div id="cuerpoVac"></div>
+      </section>
+
+      <!-- AGUINALDO -->
+      <section class="pantalla" id="pantallaAguinaldo">
+        <div class="pestanas" id="pestanasAg"></div>
+        <div id="avisoAg"></div>
+        <div id="cuerpoAg"></div>
+      </section>
+
       <!-- AMONESTACIONES -->
       <section class="pantalla" id="pantallaAmonestaciones">
         <div id="avisoAm"></div>
@@ -700,7 +730,7 @@ var CONFIG = {
 };
 
 /* Tiene que coincidir con BUILD del Codigo.gs publicado. */
-var BUILD_ESPERADO = 'f4e-build-4';
+var BUILD_ESPERADO = 'f4-build-1';
 
 var ROTULO_ROL = { 'Administrador':'Administrador', 'Encargada de planilla':'Encargada de planilla',
                    'Jefe de area':'Jefe de área', 'Consulta':'Consulta' };
@@ -732,6 +762,8 @@ var MENSAJE_ESPERA = {
   cerrarQuincena: 'Cerrando la quincena y numerando las boletas…',
   pagarExtras: 'Pagando la semana y numerando las boletas…',
   subirDocumento: 'Subiendo el archivo al expediente…',
+  pagarAguinaldo: 'Pagando el aguinaldo y numerando las boletas…',
+  saldosIniciales: 'Guardando los saldos…',
   guardarAmonestacion: 'Guardando la amonestación…',
   aprobarAmonestacion: 'Aprobando y guardando el PDF en el expediente…',
   guardarExtras: 'Guardando las horas…',
@@ -780,7 +812,7 @@ function terminarEspera(escribe, b) {
 
 async function api(accion, datos) {
   var escribe = ['ping', 'login', 'usuarios', 'bitacora', 'parametros', 'configuracion', 'empleados',
-                 'empleado', 'registros', 'quincenas', 'verQuincena', 'extrasSemana', 'pagosExtras', 'amonestaciones', 'verAmonestacion', 'expediente', 'verDocumento'].indexOf(accion) === -1;
+                 'empleado', 'registros', 'quincenas', 'verQuincena', 'extrasSemana', 'pagosExtras', 'amonestaciones', 'verAmonestacion', 'expediente', 'verDocumento', 'vacaciones', 'calendarioVacaciones', 'aguinaldo', 'pagosAguinaldo'].indexOf(accion) === -1;
   var b = accion === 'login' ? null : empezarEspera(escribe, accion);
   try { return await apiSinEspera(accion, datos); }
   finally { if (accion !== 'login') terminarEspera(escribe, b); }
@@ -789,7 +821,7 @@ async function api(accion, datos) {
 async function apiSinEspera(accion, datos) {
   /* Solo se reintenta lo que no escribe. Repetir un guardado que sí entró lo
      duplicaría. La lista es de permitidos, nunca de prohibidos. */
-  var LECTURAS = ['ping', 'login', 'usuarios', 'bitacora', 'parametros', 'configuracion', 'empleados', 'empleado', 'registros', 'quincenas', 'verQuincena', 'extrasSemana', 'pagosExtras', 'amonestaciones', 'verAmonestacion', 'expediente', 'verDocumento'];
+  var LECTURAS = ['ping', 'login', 'usuarios', 'bitacora', 'parametros', 'configuracion', 'empleados', 'empleado', 'registros', 'quincenas', 'verQuincena', 'extrasSemana', 'pagosExtras', 'amonestaciones', 'verAmonestacion', 'expediente', 'verDocumento', 'vacaciones', 'calendarioVacaciones', 'aguinaldo', 'pagosAguinaldo'];
   var reintentos = LECTURAS.indexOf(accion) !== -1 ? 2 : 0;
   for (var intento = 0; ; intento++) {
     var r = await unaPeticion(accion, datos, intento + 1);
@@ -925,7 +957,8 @@ var MENU = [
   { id:'Quincenas',   rotulo:'Quincenas',     icono:'quincena',  ver:function(p){ return p.verMontos; } },
   { id:'Extras',      rotulo:'Horas extra',   icono:'reloj',     ver:function(p){ return p.registrarExtras || p.verMontos; } },
   { id:'Amonestaciones', rotulo:'Amonestaciones', icono:'alerta', ver:function(p){ return p.crearAmonestacion; } },
-  { id:'Vacaciones',  rotulo:'Vacaciones', icono:'sol', fase:'Fase 4', ver:function(p){ return p.verMontos; } },
+  { id:'Vacaciones',  rotulo:'Vacaciones', icono:'sol', ver:function(p){ return p.verEmpleados || p.verCalendarioVacaciones; } },
+  { id:'Aguinaldo',   rotulo:'Aguinaldo',  icono:'quincena', ver:function(p){ return p.verMontos; } },
   { id:'Liquidaciones', rotulo:'Liquidaciones', icono:'salida', fase:'Fase 5', ver:function(p){ return p.verMontos; } },
   { id:'Reportes',    rotulo:'Reportes',      icono:'reporte',   fase:'Fase 5',  ver:function(p){ return p.verMontos; } },
   { grupo:'Administración' },
@@ -957,7 +990,7 @@ function abrirMenu(si) {
   document.getElementById('veloMenu').classList.toggle('visible', si);
 }
 
-var TITULOS = { Inicio:['Nómina','Inicio'], Personal:['Gestión','Personal'], Quincenas:['Gestión','Quincenas'], Extras:['Gestión','Horas extra'], Amonestaciones:['Gestión','Amonestaciones'], Usuarios:['Administración','Usuarios'],
+var TITULOS = { Inicio:['Nómina','Inicio'], Personal:['Gestión','Personal'], Quincenas:['Gestión','Quincenas'], Extras:['Gestión','Horas extra'], Amonestaciones:['Gestión','Amonestaciones'], Vacaciones:['Gestión','Vacaciones'], Aguinaldo:['Gestión','Aguinaldo'], Usuarios:['Administración','Usuarios'],
                 Configuracion:['Administración','Configuración'], Bitacora:['Administración','Bitácora'] };
 
 function irA(id) {
@@ -979,6 +1012,8 @@ function irA(id) {
   if (id === 'Quincenas') { estado.qAbierta = null; cargarQuincenas(); }
   if (id === 'Extras') cargarExtras();
   if (id === 'Amonestaciones') cargarAmonestaciones();
+  if (id === 'Vacaciones') cargarVacaciones();
+  if (id === 'Aguinaldo') cargarAguinaldo();
   if (id === 'Bitacora') cargarBitacora();
 }
 
@@ -1006,6 +1041,8 @@ function pintarFiltroEmpresas() {
       if (estado.pantalla === 'Quincenas' && !estado.qAbierta) pintarQ();
       if (estado.pantalla === 'Extras') cargarExtras();
       if (estado.pantalla === 'Amonestaciones') cargarAmonestaciones();
+      if (estado.pantalla === 'Vacaciones') cargarVacaciones();
+      if (estado.pantalla === 'Aguinaldo') cargarAguinaldo();
     };
   });
 }
@@ -1210,6 +1247,8 @@ function abrirColaborador(id) {
       '<div class="campo"><label class="rot" for="pPuesto">Puesto</label><select id="pPuesto"' + dis + '><option value="">Escoja…</option>' +
         puestos.map(function (x) { return '<option value="' + escapar(x.id_puesto) + '"' + (x.id_puesto === e.id_puesto ? ' selected' : '') + '>' + escapar(x.nombre) + '</option>'; }).join('') + '</select></div>' +
       campoFecha('pIngreso', 'Fecha de ingreso', e.fecha_ingreso, dis) +
+      '<div class="campo"><label class="rot" for="pJornada">Jornada (para vacaciones)</label><select id="pJornada"' + dis + '>' +
+        [['L-S', 'Lunes a sábado'], ['L-V', 'Lunes a viernes']].map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === (e.jornada || 'L-S') ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></div>' +
     '</div>' +
     (nuevo ? '' : casilla('pActivo', 'Activo (trabaja actualmente)', e.activo, dis) +
       '<div id="cajaSalida" class="rejilla caja-suave">' + campoFecha('pSalida', 'Fecha de salida', e.fecha_salida, dis) +
@@ -1232,6 +1271,7 @@ function abrirColaborador(id) {
       '<p class="chico" style="margin-top:-4px">Cambió el salario, el puesto, el área, la empresa o una marca. Queda en el historial con esta fecha; el aguinaldo y la liquidación la usan.</p>' +
       '<div class="rejilla">' + campoFecha('pRige', 'Rige desde', estado.personal.hoy, '') + campoTexto('pNota', 'Motivo (opcional)', '', 'Ej. Aumento anual', '') + '</div></div>') +
 
+    (nuevo ? '' : '<div class="seccion-ficha" id="fichaVac" style="display:none"><h3>' + icono('sol') + 'Vacaciones</h3><div id="fichaVacCuerpo"></div></div>') +
     (nuevo ? '' : '<div class="seccion-ficha"><h3>' + icono('bitacora') + 'Historial laboral</h3><div id="histLaboral" class="chico">Cargando…</div></div>') +
     (nuevo || !estado.permisos.verExpediente ? '' : '<div class="seccion-ficha" id="seccionExpediente"><h3>' + icono('bitacora') + 'Expediente</h3><div id="expediente" class="chico">Cargando…</div></div>') +
     '<div id="pAviso" style="margin-top:12px"></div>';
@@ -1319,6 +1359,13 @@ async function cargarHistorialLaboral(id) {
   var r = await api('empleado', { id_empleado: id });
   var caja = document.getElementById('histLaboral'); if (!caja) return;
   if (!r.ok) { caja.innerHTML = errorHtml(r); return; }
+  var vc = r.vacaciones, cv = document.getElementById('fichaVacCuerpo');
+  if (vc && cv) {
+    document.getElementById('fichaVac').style.display = '';
+    cv.innerHTML = '<div class="desglose" style="margin-top:0"><div class="dl"><span>' + (vc.con_saldo_inicial ? 'Saldo al 01/12/2026' : 'Desde el ingreso') + '</span><span>' + diasTxt(vc.base) + '</span></div>' +
+      '<div class="dl"><span>Ganados</span><span>+' + diasTxt(vc.ganados) + '</span></div><div class="dl"><span>Disfrutados</span><span>−' + diasTxt(vc.disfrutados) + '</span></div>' +
+      '<div class="dl neto"><span>Saldo hoy</span><span>' + diasTxt(vc.saldo) + ' días</span></div></div>';
+  }
   var ua = r.usuario_app, chip = document.getElementById('fichaRolApp'), det = document.getElementById('fichaRolDetalle');
   if (ua && chip) {
     chip.innerHTML = '<span class="marbete ' + (CLASE_ROL[ua.rol] || '') + '" title="Usuario de la app: ' + escapar(ua.correo) + '">' + escapar(ROTULO_ROL[ua.rol] || ua.rol) + '</span>';
@@ -1360,6 +1407,7 @@ async function guardarColaborador(id) {
     fecha_salida: val('pSalida'), motivo_salida: val('pMotivo'),
     salario_mensual: val('pSalario'), cuenta_deposito: val('pCuenta'),
     externo: marcado('pExterno'), rebaja_cargas: marcado('pCargas'), retiene_renta: marcado('pRenta'),
+    jornada: val('pJornada'),
     vigente_desde: val('pRige'), nota_cambio: val('pNota')
   };
   var b = document.getElementById('pGuardar'), t = b.textContent;
@@ -1709,15 +1757,17 @@ async function asegurarCatalogos() {
   var r = await api('configuracion', {}); if (r.ok) estado.config = r;
 }
 
-async function abrirNuevoRegistro(tipo) {
+async function abrirNuevoRegistro(tipo, opc) {
+  opc = opc || {};
   await asegurarCatalogos();
-  var titulos = { vale:'Nuevo vale o adelanto', pago:'Otro pago', reduccion:'Nueva reducción', ausencia:'Nueva ausencia' };
+  var titulos = { vale:'Nuevo vale o adelanto', pago:'Otro pago', reduccion:'Nueva reducción', ausencia: opc.atributo === 'vacaciones' ? 'Registrar vacaciones' : 'Nueva ausencia' };
   var cuerpo = selectorPersona('rPersona');
   if (tipo === 'ausencia') {
     cuerpo += '<div class="campo"><label class="rot" for="rTipo">Tipo</label><select id="rTipo">' + opcionesCatalogo('tipo_ausencia').map(function (c) {
-      return '<option value="' + escapar(c.valor) + '">' + escapar(c.valor) + ' — ' + escapar((ROTULO_ATRIBUTO[c.atributo] || '').split(': ')[1] || '') + '</option>'; }).join('') + '</select></div>' +
+      return '<option value="' + escapar(c.valor) + '" data-atr="' + escapar(c.atributo || '') + '"' + (opc.atributo && c.atributo === opc.atributo ? ' selected' : '') + '>' + escapar(c.valor) + ' — ' + escapar((ROTULO_ATRIBUTO[c.atributo] || '').split(': ')[1] || '') + '</option>'; }).join('') + '</select></div>' +
       '<div class="rejilla">' + campoFecha('rDesde', 'Desde', hoyISO(), '') + campoFecha('rHasta', 'Hasta', hoyISO(), '') + '</div>' +
-      campoTexto('rDias', 'Días a rebajar', '1', '', '', 'Se llenan con los días del rango. Si fue medio día o una fracción, corríjalos a mano (ej. 3,5). Es lo que se rebaja.') +
+      campoTexto('rDias', 'Días a rebajar', '1', '', '', '<span id="rDiasAyuda">Se llenan con los días del rango. Si fue medio día o una fracción, corríjalos a mano (ej. 3,5). Es lo que se rebaja.</span>') +
+      '<div id="rSaldoVac"></div>' +
       campoTexto('rNota', 'Nota', '', tipo === 'ausencia' ? 'Ej. número de boleta de incapacidad' : '', '');
   } else {
     if (tipo !== 'vale') cuerpo += '<div class="campo"><label class="rot" for="rSub">Tipo</label><select id="rSub">' +
@@ -1730,12 +1780,25 @@ async function abrirNuevoRegistro(tipo) {
   abrirPanel(titulos[tipo], cuerpo + '<div id="rAviso" style="margin-top:12px"></div>',
     '<button class="btn" id="rGuardar">Guardar</button><button class="btn sec" onclick="cerrarPanel()">Cancelar</button>');
   if (tipo === 'ausencia') {
+    if (opc.persona) document.getElementById('rPersona').value = opc.persona;
+    var esVac = function () { var o = document.getElementById('rTipo').selectedOptions[0]; return o && o.dataset.atr === 'vacaciones'; };
     var recalc = function () {
-      var a = val('rDesde'), b = val('rHasta');
-      if (a && b && b >= a) document.getElementById('rDias').value = Math.round((new Date(b) - new Date(a)) / 86400000) + 1;
+      var a = val('rDesde'), b = val('rHasta'), vac = esVac();
+      var e = (estado.personal ? estado.personal.empleados : []).filter(function (x) { return x.id_empleado === val('rPersona'); })[0];
+      var jornada = (e && e.jornada) || 'L-S';
+      document.getElementById('rDiasAyuda').textContent = vac
+        ? 'Días hábiles del rango para su jornada (' + (jornada === 'L-V' ? 'lunes a viernes' : 'lunes a sábado') + '), sin domingos' + (jornada === 'L-V' ? ' ni sábados' : '') + ' ni feriados. Es lo que se descuenta del saldo.'
+        : 'Se llenan con los días del rango. Si fue medio día o una fracción, corríjalos a mano (ej. 3,5). Es lo que se rebaja.';
+      if (a && b && b >= a) document.getElementById('rDias').value = vac ? diasHabilesCliente(a, b, jornada) : Math.round((new Date(b) - new Date(a)) / 86400000) + 1;
+      var caja = document.getElementById('rSaldoVac');
+      var sv = vac && estado.vac && e ? estado.vac.personas.filter(function (x) { return x.id_empleado === e.id_empleado; })[0] : null;
+      caja.innerHTML = sv ? '<div class="chico" style="margin:-6px 0 10px">Saldo actual de ' + escapar(e.nombre) + ': <b>' + diasTxt(sv.saldo) + ' días</b>.</div>' : '';
     };
     document.getElementById('rDesde').onchange = function () { if (!val('rHasta') || val('rHasta') < val('rDesde')) document.getElementById('rHasta').value = val('rDesde'); recalc(); };
     document.getElementById('rHasta').onchange = recalc;
+    document.getElementById('rTipo').onchange = recalc;
+    document.getElementById('rPersona').onchange = recalc;
+    recalc();
   }
   document.getElementById('rGuardar').onclick = async function () {
     var b = this; b.disabled = true;
@@ -1744,7 +1807,9 @@ async function abrirNuevoRegistro(tipo) {
       : await api('guardarMovimiento', { id_empleado: val('rPersona'), tipo: tipo, subtipo: val('rSub'), monto: val('rMonto'), fecha: val('rFecha'), descripcion: val('rDesc') });
     b.disabled = false;
     if (!r.ok) { document.getElementById('rAviso').innerHTML = errorHtml(r); return; }
-    cerrarPanel(); aviso('avisoQ', 'ok', 'Registrado.'); estado.filtroReg = 'pendientes'; cargarRegistros();
+    cerrarPanel();
+    if (opc.alGuardar) return opc.alGuardar(r);
+    aviso('avisoQ', (r.avisos || []).length ? 'alerta' : 'ok', 'Registrado.' + ((r.avisos || []).length ? ' ' + r.avisos.join(' ') : '')); estado.filtroReg = 'pendientes'; cargarRegistros();
   };
 }
 
@@ -2749,6 +2814,326 @@ function abrirMachote(id) {
     if (!x.ok) { document.getElementById('mcAviso').innerHTML = errorHtml(x); return; }
     cerrarPanel(); estado.am = null; aviso('avisoConfig', 'ok', 'Machote guardado.'); cargarConfig(true);
   };
+}
+
+/* ==========================================================================
+   VACACIONES (fase 4)
+   Saldo = inicial al 1/12/2026 + ganado − disfrutado. Los días que se
+   descuentan son los hábiles de cada persona (sin su día libre ni feriados).
+   ========================================================================== */
+estado.pestanaVac = '';
+estado.vac = null;
+estado.calMes = '';
+var MESES_CORTOS = ['ene','feb','mar','abr','may','jun','jul','ago','set','oct','nov','dic'];
+var ROTULO_JORNADA = { 'L-S': 'Lunes a sábado', 'L-V': 'Lunes a viernes' };
+
+function diasTxt(n) { return formatoNumero(n, 2).replace(/,00$/, '').replace(/(,\d)0$/, '$1'); }
+
+function feriadosMapa() {
+  var m = {};
+  ((estado.config && estado.config.feriados) || []).forEach(function (f) { if (f.activo !== false) m[f.fecha] = f.descripcion || true; });
+  return m;
+}
+function diasHabilesCliente(desde, hasta, jornada) {
+  var fer = feriadosMapa(), n = 0;
+  for (var d = desde; d <= hasta; d = sumarDias(d, 1)) {
+    var w = diaDe(d);
+    if (w === 0 || (jornada === 'L-V' && w === 6) || fer[d]) continue;
+    n++;
+  }
+  return n;
+}
+
+function pintarPestanasVac() {
+  var p = [];
+  if (estado.permisos.verEmpleados) p.push(['saldos', 'Saldos', 'personas']);
+  p.push(['calendario', 'Calendario', 'calendario']);
+  if (!estado.pestanaVac || !p.some(function (x) { return x[0] === estado.pestanaVac; })) estado.pestanaVac = p[0][0];
+  var caja = document.getElementById('pestanasVac');
+  caja.innerHTML = p.length < 2 ? '' : p.map(function (x) {
+    return '<button data-p="' + x[0] + '" class="' + (x[0] === estado.pestanaVac ? 'activo' : '') + '">' + icono(x[2]) + x[1] + '</button>';
+  }).join('');
+  Array.prototype.forEach.call(caja.querySelectorAll('button'), function (b) {
+    b.onclick = function () { estado.pestanaVac = b.dataset.p; document.getElementById('avisoVac').innerHTML = ''; cargarVacaciones(); };
+  });
+}
+
+async function cargarVacaciones() {
+  pintarPestanasVac();
+  if (estado.permisos.verConfiguracion) await asegurarCatalogos();
+  if (estado.pestanaVac === 'calendario') return cargarCalendarioVac();
+  var caja = document.getElementById('cuerpoVac');
+  caja.classList.add('cargando');
+  var r = await api('vacaciones', { id_empresa: estado.empresaFiltro });
+  caja.classList.remove('cargando');
+  if (!r.ok) { caja.innerHTML = errorHtml(r); return; }
+  estado.vac = r;
+  var gestiona = !!estado.permisos.gestionarPlanilla;
+  var negativos = r.personas.filter(function (p) { return p.saldo < 0; }).length;
+  var sinInicial = r.personas.filter(function (p) { return p.con_saldo_inicial && !p.base; }).length;
+  caja.innerHTML = '<div class="tarjeta"><div class="tarjeta-cab"><div><h2>Saldos de vacaciones</h2><div class="tenue">Al ' + soloFecha(r.hoy) +
+    '. Se ganan dos semanas por año: 12 días hábiles con jornada de lunes a sábado, 10 con lunes a viernes.</div></div>' +
+    (gestiona ? '<div class="acciones"><button class="btn" onclick="abrirRegistroVacaciones()">' + icono('mas') + 'Registrar vacaciones</button>' +
+      '<button class="btn sec" onclick="abrirSaldosIniciales()">Saldos al ' + soloFecha(r.corte) + '</button></div>' : '') + '</div>' +
+    (sinInicial && gestiona ? '<div class="aviso alerta">' + icono('alerta') + '<div><b>' + sinInicial + '</b> persona(s) que ya trabajaban antes del ' + soloFecha(r.corte) +
+      ' tienen saldo inicial en cero. Cárguelo en «Saldos al ' + soloFecha(r.corte) + '».</div></div>' : '') +
+    (negativos ? '<div class="aviso info">' + icono('info') + '<div><b>' + negativos + '</b> persona(s) con saldo negativo (vacaciones adelantadas).</div></div>' : '') +
+    (r.personas.length ? '<table class="tabla adaptable"><thead><tr><th>Colaborador</th><th>Jornada</th><th class="num">Al ' + soloFecha(r.corte) + '</th><th class="num">Ganados</th><th class="num">Disfrutados</th><th class="num">Saldo</th></tr></thead><tbody>' +
+      r.personas.map(function (p) {
+        return '<tr class="clic" data-id="' + escapar(p.id_empleado) + '"><td class="principal" data-r="">' + personaHtml(p.nombre, p.area) + '</td>' +
+          '<td data-r="Jornada">' + escapar(p.jornada) + '</td>' +
+          '<td data-r="Saldo inicial" class="num">' + (p.con_saldo_inicial ? diasTxt(p.base) : '<span class="chico">ingresó ' + soloFecha(p.inicio) + '</span>') + '</td>' +
+          '<td data-r="Ganados" class="num">' + diasTxt(p.ganados) + '</td><td data-r="Disfrutados" class="num">' + diasTxt(p.disfrutados) + '</td>' +
+          '<td data-r="Saldo" class="num"><b' + (p.saldo < 0 ? ' style="color:var(--rojo)"' : '') + '>' + diasTxt(p.saldo) + '</b> <span class="chico">días</span></td></tr>';
+      }).join('') + '</tbody></table>' : '<div class="vacio">No hay personas activas' + (estado.empresaFiltro ? ' en esta empresa.' : '.') + '</div>') + '</div>';
+  Array.prototype.forEach.call(caja.querySelectorAll('tr.clic'), function (tr) { tr.onclick = function () { detalleVacaciones(tr.dataset.id); }; });
+}
+
+function detalleVacaciones(id) {
+  var p = estado.vac.personas.filter(function (x) { return x.id_empleado === id; })[0];
+  abrirPanel('Vacaciones · ' + p.nombre,
+    '<div class="ficha-cab">' + avatarHtml(p.nombre, true) + '<div><b>' + escapar(p.nombre) + '</b><span>' + escapar(p.puesto) + ' · ' + escapar(ROTULO_JORNADA[p.jornada]) + '</span></div></div>' +
+    '<div class="desglose">' +
+      '<div class="dl"><span>' + (p.con_saldo_inicial ? 'Saldo al ' + soloFecha(estado.vac.corte) : 'Ingresó el ' + soloFecha(p.inicio)) + '</span><span>' + diasTxt(p.base) + '</span></div>' +
+      '<div class="dl"><span>Ganados desde el ' + soloFecha(p.inicio) + ' (' + diasTxt(p.tasa_mes) + ' por mes)</span><span>+' + diasTxt(p.ganados) + '</span></div>' +
+      '<div class="dl"><span>Disfrutados</span><span>−' + diasTxt(p.disfrutados) + '</span></div>' +
+      '<div class="dl neto"><span>Saldo</span><span>' + diasTxt(p.saldo) + ' días</span></div></div>' +
+    '<h3 style="margin:18px 0 8px;font-size:.95rem">Vacaciones registradas</h3>' +
+    (p.tomadas.length ? '<table class="tabla"><tbody>' + p.tomadas.map(function (t) {
+      return '<tr><td>' + soloFecha(t.desde) + (t.hasta !== t.desde ? ' al ' + soloFecha(t.hasta) : '') + (t.nota ? '<div class="chico">' + escapar(t.nota) + '</div>' : '') + '</td><td class="num">' + diasTxt(t.dias) + ' día(s)</td></tr>';
+    }).join('') + '</tbody></table>' : '<p class="chico">Ninguna desde el ' + soloFecha(p.inicio) + '.</p>') +
+    '<p class="chico" style="margin-top:12px">Para anular unas vacaciones mal registradas: Quincenas → Registros.</p>',
+    (estado.permisos.gestionarPlanilla ? '<button class="btn" id="dvReg">' + icono('mas') + 'Registrar vacaciones</button>' : '') + '<button class="btn sec" onclick="cerrarPanel()">Cerrar</button>', true);
+  var b = document.getElementById('dvReg'); if (b) b.onclick = function () { abrirRegistroVacaciones(id); };
+}
+
+async function abrirRegistroVacaciones(idPersona) {
+  if (!estado.personal) { var r = await api('empleados', {}); if (r.ok) estado.personal = r; }
+  abrirNuevoRegistro('ausencia', { atributo: 'vacaciones', persona: idPersona, alGuardar: function (x) {
+    aviso('avisoVac', (x.avisos || []).length ? 'alerta' : 'ok', 'Vacaciones registradas (' + diasTxt(x.dias) + ' día(s)).' + ((x.avisos || []).length ? ' ' + x.avisos.join(' ') : ''));
+    cargarVacaciones();
+  } });
+}
+
+function abrirSaldosIniciales() {
+  var r = estado.vac, lista = r.personas.filter(function (p) { return p.con_saldo_inicial; });
+  abrirPanel('Saldos de vacaciones al ' + soloFecha(r.corte),
+    '<p class="tenue">Los días que cada persona tenía a esa fecha, según el control que llevaban antes. Desde ahí la app suma lo ganado y resta lo que se registre. Puede ser negativo si se le adelantaron.</p>' +
+    (lista.length ? '<div class="lote">' + lista.map(function (p) {
+      return '<div class="lote-fila">' + personaHtml(p.nombre, p.area) + '<input type="text" inputmode="decimal" data-id="' + escapar(p.id_empleado) + '" data-nombre="' + escapar(p.nombre) +
+        '" value="' + (p.base ? diasTxt(p.base) : '') + '" placeholder="0" aria-label="Saldo de ' + escapar(p.nombre) + '"></div>';
+    }).join('') + '</div>' : '<p>Nadie ingresó antes del ' + soloFecha(r.corte) + '.</p>') + '<div id="siAviso"></div>',
+    '<button class="btn" id="siOk">Guardar saldos</button><button class="btn sec" onclick="cerrarPanel()">Cancelar</button>', true);
+  document.getElementById('siOk').onclick = async function () {
+    var filas = Array.prototype.map.call(document.querySelectorAll('.lote input[data-id]'), function (i) { return { id_empleado: i.dataset.id, nombre: i.dataset.nombre, saldo: i.value }; });
+    var x = await api('saldosIniciales', { filas: filas });
+    if (!x.ok) { document.getElementById('siAviso').innerHTML = errorHtml(x); return; }
+    cerrarPanel(); aviso('avisoVac', 'ok', 'Saldos guardados (' + x.cambios + ' cambio(s)).'); cargarVacaciones();
+  };
+}
+
+/* ---------------- Calendario ---------------- */
+async function cargarCalendarioVac() {
+  if (!estado.calMes) estado.calMes = hoyISO().slice(0, 7);
+  var p = estado.calMes.split('-').map(Number);
+  var caja = document.getElementById('cuerpoVac');
+  caja.classList.add('cargando');
+  var r = await api('calendarioVacaciones', { anio: p[0], mes: p[1], id_empresa: estado.empresaFiltro });
+  caja.classList.remove('cargando');
+  if (!r.ok) { caja.innerHTML = errorHtml(r); return; }
+  var dias = []; for (var d = r.desde; d <= r.hasta; d = sumarDias(d, 1)) dias.push(d);
+  var fer = {}; r.feriados.forEach(function (f) { fer[f.fecha] = f.descripcion; });
+  var tras = {}; r.traslapes.forEach(function (t) { tras[t.id_area + '|' + t.fecha] = t.personas; });
+  var areas = []; r.filas.forEach(function (f) { if (areas.indexOf(f.area + '|' + f.id_area) === -1) areas.push(f.area + '|' + f.id_area); });
+  var nd = ' style="--n:' + dias.length + '"';
+  var cab = '<div class="cal-fila cal-enc"' + nd + '><div class="cal-nom"></div>' + dias.map(function (d) {
+    var w = diaDe(d);
+    return '<div class="cal-d' + (w === 0 ? ' dom' : '') + (fer[d] ? ' fer' : '') + '" title="' + escapar(fer[d] || '') + '"><span>' + DIAS_CORTOS[w].charAt(0) + '</span>' + Number(d.slice(8)) + '</div>';
+  }).join('') + '</div>';
+  var cuerpo = areas.map(function (ak) {
+    var idArea = ak.split('|')[1], nombreArea = ak.split('|')[0];
+    var gente = r.filas.filter(function (f) { return f.id_area === idArea; });
+    return '<div class="cal-area">' + escapar(nombreArea) + (r.traslapes.some(function (t) { return t.id_area === idArea; }) ? ' <span class="marbete no">Traslape</span>' : '') + '</div>' +
+      gente.map(function (f) {
+        return '<div class="cal-fila"' + nd + '><div class="cal-nom">' + escapar(f.nombre) + '</div>' + dias.map(function (d) {
+          var w = diaDe(d), en = f.periodos.some(function (x) { return d >= x.desde && d <= x.hasta; });
+          var libre = w === 0 || (f.jornada === 'L-V' && w === 6) || fer[d];
+          var cls = 'cal-d' + (w === 0 ? ' dom' : '') + (fer[d] ? ' fer' : '') + (en ? (libre ? ' vac-libre' : ' vac') : '') + (en && tras[idArea + '|' + d] ? ' choque' : '');
+          return '<div class="' + cls + '"></div>';
+        }).join('') + '</div>';
+      }).join('');
+  }).join('');
+  caja.innerHTML = '<div class="tarjeta"><div class="hx-nav" style="margin-bottom:14px"><button class="btn sec" onclick="moverMesCal(-1)" aria-label="Mes anterior">‹</button>' +
+    '<h2 style="min-width:190px;text-align:center">' + MESES_LARGOS[p[1] - 1].replace(/^./, function (c) { return c.toUpperCase(); }) + ' ' + p[0] + '</h2>' +
+    '<button class="btn sec" onclick="moverMesCal(1)" aria-label="Mes siguiente">›</button>' +
+    (estado.permisos.gestionarPlanilla ? '<button class="btn" style="margin-left:auto;font-size:.9rem;padding:9px 16px" onclick="abrirRegistroVacaciones()">' + icono('mas') + 'Registrar vacaciones</button>' : '') + '</div>' +
+    (r.traslapes.length ? '<div class="aviso alerta">' + icono('alerta') + '<div>Hay días en que dos o más personas de la misma área están de vacaciones (en rojo).</div></div>' : '') +
+    (r.filas.length ? '<div class="cal">' + cab + cuerpo + '</div>' +
+      '<div class="cal-ley"><span><i class="vac"></i>Vacaciones</span><span><i class="choque"></i>Traslape en el área</span><span><i class="fer"></i>Feriado</span><span><i class="dom"></i>Domingo</span></div>'
+      : '<div class="vacio">Nadie tiene vacaciones este mes' + (estado.usuario.rol === 'Jefe de area' ? ' en sus áreas.' : '.') + '</div>') + '</div>';
+}
+function moverMesCal(n) {
+  var p = estado.calMes.split('-').map(Number), m = p[1] + n, a = p[0];
+  if (m < 1) { m = 12; a--; } if (m > 12) { m = 1; a++; }
+  estado.calMes = a + '-' + ('0' + m).slice(-2); cargarCalendarioVac();
+}
+
+/* ==========================================================================
+   AGUINALDO (fase 4)
+   Del 1 de diciembre al 30 de noviembre: brutos de quincenas cerradas +
+   horas extra pagadas + montos agregados a mano, ÷ 12. Sin cargas ni renta.
+   ========================================================================== */
+estado.agAnio = 0;
+estado.ag = null;
+estado.pestanaAg = 'calculo';
+
+function pintarPestanasAg() {
+  var caja = document.getElementById('pestanasAg');
+  caja.innerHTML = [['calculo', 'Cálculo', 'quincena'], ['pagados', 'Boletas', 'bitacora']].map(function (x) {
+    return '<button data-p="' + x[0] + '" class="' + (x[0] === estado.pestanaAg ? 'activo' : '') + '">' + icono(x[2]) + x[1] + '</button>';
+  }).join('');
+  Array.prototype.forEach.call(caja.querySelectorAll('button'), function (b) {
+    b.onclick = function () { estado.pestanaAg = b.dataset.p; document.getElementById('avisoAg').innerHTML = ''; cargarAguinaldo(); };
+  });
+}
+
+async function cargarAguinaldo() {
+  if (!estado.agAnio) { var h = hoyISO(); estado.agAnio = Number(h.slice(0, 4)) + (h.slice(5, 7) === '12' ? 1 : 0); }
+  pintarPestanasAg();
+  var caja = document.getElementById('cuerpoAg');
+  caja.classList.add('cargando');
+  var r = await api(estado.pestanaAg === 'pagados' ? 'pagosAguinaldo' : 'aguinaldo', { anio: estado.agAnio, id_empresa: estado.empresaFiltro });
+  caja.classList.remove('cargando');
+  if (!r.ok) { caja.innerHTML = errorHtml(r); return; }
+  var nav = '<div class="hx-nav"><button class="btn sec" onclick="estado.agAnio--;cargarAguinaldo()" aria-label="Año anterior">‹</button>' +
+    '<div><h2>Aguinaldo ' + estado.agAnio + '</h2><div class="tenue">Del 1/12/' + (estado.agAnio - 1) + ' al 30/11/' + estado.agAnio + ' · se paga en diciembre ' + estado.agAnio + '</div></div>' +
+    '<button class="btn sec" onclick="estado.agAnio++;cargarAguinaldo()" aria-label="Año siguiente">›</button></div>';
+  if (estado.pestanaAg === 'pagados') return pintarBoletasAg(r, nav);
+  estado.ag = r;
+  var t = r.totales, gestiona = !!estado.permisos.gestionarPlanilla, encurso = r.hoy < r.hasta;
+  var chip = { pagado: function (f) { return '<span class="marbete si">Pagado</span><div class="chico">' + escapar(f.boleta) + '</div>'; },
+               por_pagar: function () { return '<span class="marbete falta">Por pagar</span>'; },
+               liquidacion: function () { return '<span class="marbete">En la liquidación</span>'; } };
+  caja.innerHTML = '<div class="tarjeta hx-cab">' + nav +
+    '<div class="hx-totales"><div><span>Personas</span><b>' + t.personas + '</b></div><div><span>Pagado</span><b>' + colones(t.pagado) + '</b></div>' +
+    '<div class="neto"><span>' + (encurso ? 'Acumulado a hoy' : 'Por pagar') + '</span><b>' + colonesExacto(t.por_pagar) + '</b></div></div></div>' +
+    (encurso ? '<div class="aviso info">' + icono('info') + '<div>El periodo sigue corriendo: los montos son lo acumulado hasta hoy y van creciendo con cada quincena y semana de extras.</div></div>' : '') +
+    (estado.agAnio <= 2026 ? '<div class="aviso info">' + icono('info') + '<div>La app empezó a registrar el 1/12/2026. Lo pagado antes de esa fecha no está aquí: agréguelo a mano a cada persona si hace falta.</div></div>' : '') +
+    '<div class="tarjeta">' + (r.filas.length ? '<table class="tabla adaptable"><thead><tr><th>Colaborador</th><th class="num">Salarios</th><th class="num">Extras</th><th class="num">Agregado</th><th class="num">Total del periodo</th><th class="num">Aguinaldo</th><th>Estado</th></tr></thead><tbody>' +
+      r.filas.map(function (f) {
+        return '<tr class="clic" data-id="' + escapar(f.id_empleado) + '"><td class="principal" data-r="">' + personaHtml(f.nombre, f.puesto) + '</td>' +
+          '<td data-r="Salarios" class="num">' + colones(f.quincenas) + '</td><td data-r="Extras" class="num">' + colones(f.extras) + '</td>' +
+          '<td data-r="Agregado" class="num">' + (f.ajustes ? colones(f.ajustes) : '<span class="chico">—</span>') + '</td>' +
+          '<td data-r="Total" class="num">' + colones(f.base) + '</td><td data-r="Aguinaldo" class="num"><b>' + colonesExacto(f.monto) + '</b></td>' +
+          '<td data-r="Estado">' + chip[f.estado](f) + '</td></tr>';
+      }).join('') + '</tbody></table><p class="chico" style="margin:12px 0 0">Aguinaldo = total del periodo ÷ 12. Toque a una persona para ver mes por mes o agregar un monto. No paga cargas ni renta.</p>'
+      : '<div class="vacio">No hay personas con pagos en este periodo.</div>') + '</div>' +
+    (gestiona && t.por_pagar ? '<div class="tarjeta hx-pagar"><div><b>Pagar aguinaldo ' + estado.agAnio + '</b><div class="tenue">' +
+      (estado.empresaFiltro ? 'Fija los montos y numera las boletas de ' + escapar((MARCA_EMPRESA[estado.empresaFiltro] || {}).corto || '') + '.' : 'Escoja arriba la empresa que va a pagar.') +
+      (r.puede_pagar ? '' : ' Se habilita el 1 de diciembre de ' + estado.agAnio + '.') + '</div></div>' +
+      '<button class="btn" id="agPagar"' + (estado.empresaFiltro && r.puede_pagar ? '' : ' disabled') + '>' + icono('quincena') + 'Pagar · ' + colonesExacto(t.por_pagar) + '</button></div>' : '');
+  Array.prototype.forEach.call(caja.querySelectorAll('tr.clic'), function (tr) { tr.onclick = function () { detalleAguinaldo(tr.dataset.id); }; });
+  var b = document.getElementById('agPagar'); if (b) b.onclick = pagarAguinaldo;
+}
+
+function detalleAguinaldo(id) {
+  var r = estado.ag, f = r.filas.filter(function (x) { return x.id_empleado === id; })[0];
+  var puede = estado.permisos.gestionarPlanilla && f.estado === 'por_pagar';
+  var mes = function (m) { var p = m.split('-'); return MESES_CORTOS[Number(p[1]) - 1] + ' ' + p[0]; };
+  abrirPanel('Aguinaldo ' + r.anio + ' · ' + f.nombre,
+    '<table class="tabla"><thead><tr><th>Mes</th><th class="num">Salarios</th><th class="num">Extras</th></tr></thead><tbody>' +
+      f.meses.map(function (m) { return '<tr><td>' + mes(m.mes) + '</td><td class="num">' + (m.quincenas ? colonesExacto(m.quincenas) : '—') + '</td><td class="num">' + (m.extras ? colonesExacto(m.extras) : '—') + '</td></tr>'; }).join('') +
+    '</tbody></table>' +
+    '<div class="desglose">' + f.lista_ajustes.map(function (a) {
+      return '<div class="dl"><span>Agregado · ' + escapar(a.nota) + '</span><span>' + colonesExacto(a.monto) +
+        (puede ? ' <button class="btn peligro" style="padding:3px 8px;font-size:.75rem;margin-left:6px" data-quitar-ag="' + a.id_ajuste + '">Quitar</button>' : '') + '</span></div>';
+    }).join('') +
+      '<div class="dl"><span>Total del periodo</span><span>' + colonesExacto(f.base) + '</span></div>' +
+      '<div class="dl neto"><span>Aguinaldo (÷ 12)</span><span>' + colonesExacto(f.monto) + '</span></div></div>' +
+    (f.estado === 'liquidacion' ? '<div class="aviso info">' + icono('info') + '<div>Salió el ' + soloFecha(f.fecha_salida) + ': su aguinaldo proporcional se paga en la liquidación.</div></div>' : '') +
+    (puede ? '<div class="seccion-ficha caja-cambio"><h3>' + icono('mas') + 'Agregar un monto</h3><p class="chico" style="margin-top:-4px">Salarios del periodo que no pasaron por la app (por ejemplo, antes de empezar a usarla). Negativo para rebajar. Lleva nota.</p>' +
+      '<div class="rejilla">' + campoTexto('agMonto', 'Monto (₡)', '', 'Ej. 225.000', '') + campoTexto('agNota', 'De dónde sale', '', 'Ej. 1.ª quincena de diciembre 2026', '') + '</div>' +
+      '<div class="fila-botones" style="padding-bottom:14px"><button class="btn" id="agAjOk">Agregar</button></div></div>' : '') + '<div id="agAviso"></div>',
+    '<button class="btn sec" onclick="cerrarPanel()">Cerrar</button>', true);
+  var ok = document.getElementById('agAjOk');
+  if (ok) ok.onclick = async function () {
+    var x = await api('ajusteAguinaldo', { anio: r.anio, id_empleado: id, monto: val('agMonto'), nota: val('agNota') });
+    if (!x.ok) { document.getElementById('agAviso').innerHTML = errorHtml(x); return; }
+    await cargarAguinaldo(); detalleAguinaldo(id);
+  };
+  Array.prototype.forEach.call(document.querySelectorAll('[data-quitar-ag]'), function (b) {
+    b.onclick = async function () {
+      if (!await confirmar({ titulo: '¿Quitar este monto?', peligro: true, aceptar: 'Quitar' })) return;
+      var x = await api('quitarAjusteAguinaldo', { id_ajuste: b.dataset.quitarAg });
+      if (!x.ok) { document.getElementById('agAviso').innerHTML = errorHtml(x); return; }
+      await cargarAguinaldo(); detalleAguinaldo(id);
+    };
+  });
+}
+
+async function pagarAguinaldo() {
+  var r = estado.ag, n = r.filas.filter(function (f) { return f.estado === 'por_pagar' && f.monto > 0; }).length;
+  if (!await confirmar({ titulo: '¿Pagar el aguinaldo ' + r.anio + '?', icono: 'quincena', aceptar: 'Pagar',
+        texto: ((MARCA_EMPRESA[estado.empresaFiltro] || {}).corto || '') + ' · periodo del ' + soloFecha(r.desde) + ' al ' + soloFecha(r.hasta) + '.',
+        datos: [['Personas', n], ['Total', colonesExacto(r.totales.por_pagar)]],
+        nota: 'Se fijan los montos y se numeran las boletas. Después no cambia aunque se cierre otra quincena.' })) return;
+  var x = await api('pagarAguinaldo', { anio: r.anio, id_empresa: estado.empresaFiltro, total_visto: r.totales.por_pagar });
+  if (!x.ok) { document.getElementById('avisoAg').innerHTML = errorHtml(x); await cargarAguinaldo(); return; }
+  aviso('avisoAg', 'ok', 'Aguinaldo pagado: ' + x.boletas + ' boleta(s).');
+  estado.pestanaAg = 'pagados'; await cargarAguinaldo();
+}
+
+function pintarBoletasAg(r, nav) {
+  var caja = document.getElementById('cuerpoAg');
+  caja.innerHTML = '<div class="tarjeta hx-cab">' + nav + '</div><div class="tarjeta">' +
+    (!estado.empresaFiltro ? '<div class="vacio">Escoja arriba una empresa para ver e imprimir sus boletas.</div>' :
+     !r.pagos.length ? '<div class="vacio">El aguinaldo ' + estado.agAnio + ' de esta empresa todavía no se ha pagado.</div>' :
+     '<div class="tarjeta-cab"><div><h2>' + r.pagos.length + ' boleta(s)</h2><div class="tenue">Pagado el ' + soloFecha(r.pagos[0].pagado_en) + '</div></div>' +
+     '<div class="acciones"><button class="btn" id="agImp">' + icono('bitacora') + 'Imprimir boletas</button><button class="btn sec" id="agRes">Resumen</button></div></div>' +
+     '<table class="tabla adaptable"><thead><tr><th>Boleta</th><th>Colaborador</th><th class="num">Total del periodo</th><th class="num">Aguinaldo</th></tr></thead><tbody>' +
+     r.pagos.map(function (p) { return '<tr><td data-r="Boleta">' + escapar(p.boleta) + '</td><td data-r="">' + escapar(p.nombre) + '</td><td data-r="Total" class="num">' + colones(p.base) + '</td><td data-r="Aguinaldo" class="num"><b>' + colonesExacto(p.monto) + '</b></td></tr>'; }).join('') +
+     '</tbody></table>') + '</div>';
+  var b = document.getElementById('agImp');
+  if (b) b.onclick = function () {
+    abrirPanel('Boletas de aguinaldo', '<label class="opcion"><input type="radio" name="fmtAg" value="completa" checked><span><b>Hoja completa</b> — una por hoja</span></label>' +
+      '<label class="opcion"><input type="radio" name="fmtAg" value="media"><span><b>Media hoja</b> — dos por hoja, para firmar</span></label>',
+      '<button class="btn" id="agImp2">' + icono('bitacora') + 'Imprimir o guardar PDF</button><button class="btn sec" onclick="cerrarPanel()">Cancelar</button>');
+    document.getElementById('agImp2').onclick = function () { var f = document.querySelector('input[name=fmtAg]:checked').value; cerrarPanel(); imprimir(htmlBoletasAg(r, f)); };
+  };
+  var rs = document.getElementById('agRes'); if (rs) rs.onclick = function () { imprimir(htmlResumenAg(r)); };
+}
+
+function htmlBoletasAg(r, formato) {
+  var mes = function (m) { var p = m.split('-'); return MESES_CORTOS[Number(p[1]) - 1] + ' ' + p[0]; };
+  return '<div class="impresion ' + formato + '">' + r.pagos.map(function (p) {
+    var meses = (p.detalle.meses || []), aj = (p.detalle.ajustes || []);
+    return '<section class="boleta"><header>' + cabeceraEmpresa(r.empresa) + '<div class="b-num"><span>Comprobante de aguinaldo</span><b>N.º ' + escapar(p.boleta) + '</b>' +
+      '<span>Periodo del ' + soloFecha(p.desde) + ' al ' + soloFecha(p.hasta) + '</span><span>Pago: ' + soloFecha(p.pagado_en) + '</span></div></header>' +
+      '<div class="b-colab"><div><span>Colaborador</span><b>' + escapar(p.nombre) + '</b></div><div><span>Cédula</span><b>' + escapar(p.cedula) + '</b></div>' +
+      '<div><span>Puesto</span><b>' + escapar(p.puesto || '—') + '</b></div><div><span>Total del periodo</span><b>' + colonesExacto(p.base) + '</b></div></div>' +
+      '<div class="b-cols" style="grid-template-columns:1fr"><table style="table-layout:fixed"><colgroup><col><col style="width:28%"><col style="width:28%"></colgroup>' +
+        '<thead><tr><th>Mes</th><th class="m">Salarios</th><th class="m">Horas extra</th></tr></thead><tbody>' +
+        meses.filter(function (m) { return m.quincenas || m.extras; }).map(function (m) {
+          return '<tr><td>' + mes(m.mes) + '</td><td class="m">' + colonesExacto(m.quincenas) + '</td><td class="m">' + (m.extras ? colonesExacto(m.extras) : '') + '</td></tr>';
+        }).join('') +
+        aj.map(function (a) { return '<tr><td colspan="2">' + escapar(a.nota) + '</td><td class="m">' + colonesExacto(a.monto) + '</td></tr>'; }).join('') +
+        '</tbody><tfoot><tr><td>Total del periodo</td><td></td><td class="m">' + colonesExacto(p.base) + '</td></tr></tfoot></table></div>' +
+      '<div class="b-neto"><span>Aguinaldo (total ÷ 12)</span><b>' + colonesExacto(p.monto) + '</b></div>' +
+      '<p class="r-nota">El aguinaldo no paga cargas sociales ni impuesto sobre la renta.</p>' +
+      '<div class="b-firma"><div><span></span>Recibí conforme</div><div><span></span>Fecha de recibido</div></div></section>';
+  }).join('') + '</div>';
+}
+
+function htmlResumenAg(r) {
+  var tot = r.pagos.reduce(function (s, p) { return { base: s.base + Number(p.base), monto: s.monto + Number(p.monto) }; }, { base: 0, monto: 0 });
+  return '<div class="impresion resumen"><header>' + cabeceraEmpresa(r.empresa) + '<div class="b-num"><span>Resumen de aguinaldo</span><b>' + estado.agAnio + '</b>' +
+    '<span>Del ' + soloFecha(r.pagos[0].desde) + ' al ' + soloFecha(r.pagos[0].hasta) + ' · pago ' + soloFecha(r.pagos[0].pagado_en) + '</span></div></header>' +
+    '<table class="r-tabla"><thead><tr><th>#</th><th>Boleta</th><th>Colaborador</th><th>Cédula</th><th>Salarios</th><th>Extras</th><th>Agregado</th><th>Total del periodo</th><th>Aguinaldo</th></tr></thead><tbody>' +
+    r.pagos.map(function (p, i) {
+      return '<tr><td>' + (i + 1) + '</td><td>' + escapar(p.boleta) + '</td><td>' + escapar(p.nombre) + '</td><td>' + escapar(p.cedula) + '</td><td class="m">' + colonesExacto(p.bruto_quincenas) +
+        '</td><td class="m">' + colonesExacto(p.extras) + '</td><td class="m">' + colonesExacto(p.ajustes) + '</td><td class="m">' + colonesExacto(p.base) + '</td><td class="m"><b>' + colonesExacto(p.monto) + '</b></td></tr>';
+    }).join('') + '</tbody><tfoot><tr><td></td><td></td><td>Totales · ' + r.pagos.length + ' personas</td><td></td><td></td><td></td><td></td><td class="m">' + colonesExacto(tot.base) + '</td><td class="m"><b>' + colonesExacto(tot.monto) + '</b></td></tr></tfoot></table>' +
+    '<div class="b-firma"><div><span></span>Encargada de planilla</div><div><span></span>Gerencia</div></div></div>';
 }
 
 /* ==========================================================================
