@@ -634,7 +634,7 @@ a.btn{text-decoration:none}
           <table class="tabla adaptable"><thead><tr><th>Rol</th><th>Puede</th><th>No ve</th></tr></thead><tbody>
             <tr><td class="principal" data-r=""><span class="marbete rol-Administrador">Administrador</span></td><td data-r="Puede">Todo: usuarios, roles, áreas, configuración y bitácora</td><td data-r="No ve">—</td></tr>
             <tr><td class="principal" data-r=""><span class="marbete rol-Encargada">Encargada de planilla</span></td><td data-r="Puede">Empleados, quincenas, extras, vacaciones, aguinaldo, liquidaciones y parámetros</td><td data-r="No ve">Gestión de usuarios</td></tr>
-            <tr><td class="principal" data-r=""><span class="marbete rol-Jefe">Jefe de área</span></td><td data-r="Puede">Registrar horas extra de la gente de su área</td><td data-r="No ve">Salarios, montos y otras áreas</td></tr>
+            <tr><td class="principal" data-r=""><span class="marbete rol-Jefe">Jefe de área</span></td><td data-r="Puede">Registrar horas extra y crear amonestaciones de la gente de su área</td><td data-r="No ve">Salarios, montos, expedientes y otras áreas</td></tr>
             <tr><td class="principal" data-r=""><span class="marbete rol-Consulta">Consulta</span></td><td data-r="Puede">Reportes y boletas, solo lectura</td><td data-r="No ve">Nada editable</td></tr>
           </tbody></table>
         </div>
@@ -700,7 +700,7 @@ var CONFIG = {
 };
 
 /* Tiene que coincidir con BUILD del Codigo.gs publicado. */
-var BUILD_ESPERADO = 'f4e-build-3';
+var BUILD_ESPERADO = 'f4e-build-4';
 
 var ROTULO_ROL = { 'Administrador':'Administrador', 'Encargada de planilla':'Encargada de planilla',
                    'Jefe de area':'Jefe de área', 'Consulta':'Consulta' };
@@ -1189,7 +1189,9 @@ function abrirColaborador(id) {
 
   var cab = nuevo ? '' : '<div class="ficha-cab">' + avatarHtml(e.nombre, true) + '<div><b>' + escapar(e.nombre) + '</b><span>' +
     escapar(e.id_empleado) + ' · ' + (e.activo ? antiguedad(e.fecha_ingreso) + ' en la empresa' : 'salió el ' + soloFecha(e.fecha_salida)) + '</span></div>' +
-    (e.activo ? '<span class="marbete si" style="margin-left:auto">Activo</span>' : '<span class="marbete no" style="margin-left:auto">Inactivo</span>') + '</div>';
+    '<span id="fichaRolApp" style="margin-left:auto"></span>' +
+    (e.activo ? '<span class="marbete si">Activo</span>' : '<span class="marbete no">Inactivo</span>') + '</div>' +
+    '<div id="fichaRolDetalle"></div>';
 
   var cuerpo = cab +
     '<div class="seccion-ficha"><h3>' + icono('personas') + 'Datos personales</h3><div class="rejilla">' +
@@ -1317,6 +1319,12 @@ async function cargarHistorialLaboral(id) {
   var r = await api('empleado', { id_empleado: id });
   var caja = document.getElementById('histLaboral'); if (!caja) return;
   if (!r.ok) { caja.innerHTML = errorHtml(r); return; }
+  var ua = r.usuario_app, chip = document.getElementById('fichaRolApp'), det = document.getElementById('fichaRolDetalle');
+  if (ua && chip) {
+    chip.innerHTML = '<span class="marbete ' + (CLASE_ROL[ua.rol] || '') + '" title="Usuario de la app: ' + escapar(ua.correo) + '">' + escapar(ROTULO_ROL[ua.rol] || ua.rol) + '</span>';
+    det.innerHTML = '<div class="chico" style="margin:-10px 0 12px">Entra a la app como <b>' + escapar(ROTULO_ROL[ua.rol] || ua.rol) + '</b>' +
+      (ua.areas.length ? ' de <b>' + escapar(ua.areas.join(', ')) + '</b>' : '') + ' · ' + escapar(ua.correo) + (ua.activo ? '' : ' · <b>usuario desactivado</b>') + '</div>';
+  }
   var empresaN = function (x) { var e = estado.empresas.filter(function (y) { return y.id_empresa === x; })[0]; return e ? e.nombre : x; };
   var valorH = function (campo, v) {
     if (v === '' || v === null || v === undefined) return '—';
@@ -2755,6 +2763,7 @@ async function cargarUsuarios() {
   if (!r.ok) { caja.innerHTML = errorHtml(r); return; }
   estado.usuarios = r.usuarios || [];
   estado.areas = r.areas || [];
+  estado.empleadosUsuarios = r.empleados || [];
   estado.roles = r.roles || estado.roles;
   estado.resumen.usuarios = estado.usuarios.filter(function (u) { return u.activo; }).length;
 
@@ -2799,6 +2808,11 @@ function abrirUsuario(correo) {
     '<div class="campo"><label class="rot" for="uCorreo">Correo de Google</label><input type="email" id="uCorreo" value="' +
       escapar(u.correo) + '"' + (nuevo ? '' : ' disabled') + ' placeholder="nombre@gmail.com"></div>' +
     '<div class="campo"><label class="rot" for="uNombre">Nombre</label><input type="text" id="uNombre" value="' + escapar(u.nombre) + '"></div>' +
+    '<div class="campo"><label class="rot" for="uEmpleado">Colaborador en planilla (opcional)</label><select id="uEmpleado"><option value="">— No está en planilla —</option>' +
+      (estado.empleadosUsuarios || []).filter(function (x) { return x.activo || x.id_empleado === u.id_empleado; })
+        .sort(function (a, b) { return String(a.nombre).localeCompare(String(b.nombre), 'es'); }).map(function (x) {
+          return '<option value="' + escapar(x.id_empleado) + '"' + (x.id_empleado === u.id_empleado ? ' selected' : '') + '>' + escapar(x.nombre) + '</option>';
+        }).join('') + '</select><div class="chico" style="margin-top:4px">Si también se le paga, escójalo: en su ficha de Personal saldrá su rol.</div></div>' +
     '<div class="campo"><label class="rot" for="uRol">Rol</label><select id="uRol"' + (soyYo ? ' disabled' : '') + '>' +
       '<option value="">Escoja…</option>' + estado.roles.map(function (r) {
         return '<option value="' + escapar(r) + '"' + (r === u.rol ? ' selected' : '') + '>' + escapar(ROTULO_ROL[r] || r) + '</option>';
@@ -2812,6 +2826,13 @@ function abrirUsuario(correo) {
     (!nuevo && !soyYo ? '<button class="btn peligro" id="uEliminar" style="margin-left:auto">Eliminar</button>' : ''));
 
   document.getElementById('uRol').onchange = refrescarAreasUsuario;
+  // Si el correo coincide con el de un colaborador, se propone el enlace.
+  document.getElementById('uCorreo').addEventListener('change', function () {
+    var c = this.value.trim().toLowerCase(), sel = document.getElementById('uEmpleado');
+    if (sel.value) return;
+    var hit = (estado.empleadosUsuarios || []).filter(function (x) { return x.correo && x.correo === c; })[0];
+    if (hit) sel.value = hit.id_empleado;
+  });
   document.getElementById('uGuardar').onclick = function () { guardarUsuario(nuevo); };
   var bE = document.getElementById('uEliminar');
   if (bE) bE.onclick = function () { eliminarUsuario(u.correo); };
@@ -2831,6 +2852,7 @@ async function guardarUsuario(nuevo) {
     nombre: document.getElementById('uNombre').value.trim(),
     rol: document.getElementById('uRol').value,
     activo: document.getElementById('uActivo').checked,
+    id_empleado: document.getElementById('uEmpleado').value,
     areas: Array.prototype.map.call(document.querySelectorAll('input[name=uArea]:checked'), function (c) { return c.value; })
   };
   boton.disabled = true; boton.textContent = 'Guardando…';
