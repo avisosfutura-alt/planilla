@@ -700,7 +700,7 @@ var CONFIG = {
 };
 
 /* Tiene que coincidir con BUILD del Codigo.gs publicado. */
-var BUILD_ESPERADO = 'f4e-build-1';
+var BUILD_ESPERADO = 'f4e-build-2';
 
 var ROTULO_ROL = { 'Administrador':'Administrador', 'Encargada de planilla':'Encargada de planilla',
                    'Jefe de area':'Jefe de área', 'Consulta':'Consulta' };
@@ -3017,10 +3017,64 @@ function pintarAreas() {
   }).join('');
   return soloLectura() + '<div class="tarjeta">' +
     cabeceraConfig('Áreas de trabajo', 'El jefe de cada área se asigna en Usuarios, con el rol Jefe de área.', 'area', 'Nueva área') +
+    (puedeEditar('areas') && c.empresas.filter(function (x) { return x.activa; }).length > 1
+      ? '<div class="fila-botones" style="margin:-4px 0 14px"><button class="btn sec" onclick="abrirCopiarAreas()">' + icono('mas') + 'Copiar áreas a otra empresa</button>' +
+        '<span class="chico">Los puestos ya sirven para las tres empresas: no hace falta copiarlos.</span></div>' : '') +
     (filas ? '<table class="tabla adaptable"><thead><tr><th>Área</th><th>Empresa</th><th>Jefe</th><th class="num">Personas</th><th>Estado</th></tr></thead><tbody>' + filas + '</tbody></table>'
            : '<div class="vacio">' + (estado.empresaFiltro ? 'Esta empresa todavía no tiene áreas.' : 'Todavía no hay áreas.') + '</div>') +
     '</div>';
 }
+
+
+/* ---------------- Copiar áreas entre empresas ---------------- */
+function abrirCopiarAreas() {
+  var c = estado.config, activas = c.empresas.filter(function (x) { return x.activa; });
+  var origen = estado.empresaFiltro || (activas[0] || {}).id_empresa;
+  abrirPanel('Copiar áreas a otra empresa',
+    '<p class="tenue">Copia las áreas activas de una empresa a las que marque. Las que ya existen con el mismo nombre se saltan.</p>' +
+    '<div class="campo"><label class="rot" for="caOrigen">Copiar desde</label><select id="caOrigen">' +
+      activas.map(function (x) { return '<option value="' + escapar(x.id_empresa) + '"' + (x.id_empresa === origen ? ' selected' : '') + '>' + escapar(x.nombre) + '</option>'; }).join('') + '</select></div>' +
+    '<div class="campo"><span class="rot">Hacia</span><div id="caDestinos"></div></div><div id="caVista"></div><div id="caAviso"></div>',
+    '<button class="btn" id="caOk">Copiar</button><button class="btn sec" onclick="cerrarPanel()">Cancelar</button>');
+  var pintar = function () {
+    var o = val('caOrigen');
+    var marcados = Array.prototype.map.call(document.querySelectorAll('[data-dest]:checked'), function (x) { return x.dataset.dest; });
+    document.getElementById('caDestinos').innerHTML = activas.filter(function (x) { return x.id_empresa !== o; }).map(function (x) {
+      return casilla('caD_' + x.id_empresa, escapar(x.nombre), marcados.indexOf(x.id_empresa) !== -1, ' data-dest="' + escapar(x.id_empresa) + '"');
+    }).join('');
+    Array.prototype.forEach.call(document.querySelectorAll('[data-dest]'), function (x) { x.onchange = vista; });
+    vista();
+  };
+  var vista = function () {
+    var o = val('caOrigen'), fuente = c.areas.filter(function (a) { return a.id_empresa === o && a.activa; });
+    var dest = Array.prototype.map.call(document.querySelectorAll('[data-dest]:checked'), function (x) { return x.dataset.dest; });
+    var norm = function (t) { return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim(); };
+    var total = 0;
+    var filas = fuente.map(function (a) {
+      return '<tr><td data-r="Área"><b>' + escapar(a.nombre) + '</b></td>' + dest.map(function (d) {
+        var ya = c.areas.some(function (x) { return x.id_empresa === d && norm(x.nombre) === norm(a.nombre); });
+        if (!ya) total++;
+        return '<td data-r="' + escapar(nombreEmpresaCorto(d)) + '">' + (ya ? '<span class="marbete">Ya existe</span>' : '<span class="marbete si">Se crea</span>') + '</td>';
+      }).join('') + '</tr>';
+    }).join('');
+    document.getElementById('caVista').innerHTML = !fuente.length ? '<div class="aviso info">' + icono('info') + '<div>Esa empresa no tiene áreas activas.</div></div>' :
+      !dest.length ? '<p class="chico">' + fuente.length + ' área(s) activas. Marque a qué empresa(s) copiarlas.</p>' :
+      '<table class="tabla adaptable"><thead><tr><th>Área</th>' + dest.map(function (d) { return '<th>' + escapar(nombreEmpresaCorto(d)) + '</th>'; }).join('') + '</tr></thead><tbody>' + filas + '</tbody></table>';
+    var b = document.getElementById('caOk');
+    b.disabled = !total; b.textContent = total ? 'Copiar ' + total + ' área(s)' : 'Copiar';
+  };
+  document.getElementById('caOrigen').onchange = pintar;
+  pintar();
+  document.getElementById('caOk').onclick = async function () {
+    var dest = Array.prototype.map.call(document.querySelectorAll('[data-dest]:checked'), function (x) { return x.dataset.dest; });
+    var r = await api('copiarAreas', { origen: val('caOrigen'), destinos: dest });
+    if (!r.ok) { document.getElementById('caAviso').innerHTML = errorHtml(r); return; }
+    cerrarPanel();
+    aviso('avisoConfig', 'ok', 'Listo: ' + r.creadas + ' área(s) creadas' + (r.saltadas.length ? '; ' + r.saltadas.length + ' ya existían.' : '.'));
+    await cargarConfig(true);
+  };
+}
+function nombreEmpresaCorto(id) { var e = estado.config.empresas.filter(function (x) { return x.id_empresa === id; })[0]; return e ? e.nombre : id; }
 
 /* ---------------- Puestos ---------------- */
 function pintarPuestos() {
@@ -3156,10 +3210,14 @@ function abrirRegistroConfig(tipo, id) {
     var a = c.areas.filter(function (x) { return x.id_area === id; })[0] || { activa:true, id_empresa: estado.empresaFiltro || '' };
     titulo = id ? a.nombre : 'Nueva área';
     cuerpo = campoTexto('cNombre', 'Nombre del área', a.nombre, 'Ej. Bodega', dis) +
+      (!id ? '<div class="campo"><span class="rot">Empresas (se crea una por cada empresa marcada)</span>' +
+        c.empresas.filter(function (x) { return x.activa; }).map(function (x) {
+          return casilla('cEmp_' + x.id_empresa, escapar(x.nombre), x.id_empresa === estado.empresaFiltro, ' data-emp="' + escapar(x.id_empresa) + '"');
+        }).join('') + '</div>' :
       '<div class="campo"><label class="rot" for="cEmpresa">Empresa</label><select id="cEmpresa"' + dis + '><option value="">Escoja…</option>' +
         c.empresas.filter(function (x) { return x.activa || x.id_empresa === a.id_empresa; }).map(function (x) {
           return '<option value="' + escapar(x.id_empresa) + '"' + (x.id_empresa === a.id_empresa ? ' selected' : '') + '>' + escapar(x.nombre) + '</option>';
-        }).join('') + '</select></div>' +
+        }).join('') + '</select></div>') +
       casilla('cActiva', 'Activa', a.activa, dis) +
       (id ? '<div class="aviso info" style="margin-top:12px">' + icono('info') + '<div>' +
         (a.jefes.length ? 'Jefe: <b>' + escapar(a.jefes.join(', ')) + '</b>.' : 'Esta área todavía no tiene jefe.') +
@@ -3252,6 +3310,10 @@ async function guardarRegistroConfig(tipo, id) {
   } else if (tipo === 'area') {
     accion = 'guardarArea'; rotulo = val('cNombre');
     datos = { id_area: id, nombre: val('cNombre'), id_empresa: val('cEmpresa'), activa: marcado('cActiva') };
+    if (!id) {
+      datos.empresas = Array.prototype.map.call(document.querySelectorAll('[data-emp]:checked'), function (x) { return x.dataset.emp; });
+      if (!datos.empresas.length) { document.getElementById('cAviso').innerHTML = errorHtml({ errores: ['Marque al menos una empresa.'] }); return; }
+    }
   } else if (tipo === 'puesto') {
     accion = 'guardarPuesto'; rotulo = val('cNombre');
     datos = { id_puesto: id, nombre: val('cNombre'), salario_minimo: val('cMinimo'), activo: marcado('cActiva') };
@@ -3274,7 +3336,8 @@ async function guardarRegistroConfig(tipo, id) {
   b.disabled = false; b.textContent = texto;
   if (!r.ok) { document.getElementById('cAviso').innerHTML = errorHtml(r); return; }
   cerrarPanel();
-  aviso('avisoConfig', 'ok', r.sin_cambios ? 'No había nada que cambiar.' : 'Guardado: ' + rotulo);
+  aviso('avisoConfig', (r.avisos || []).length ? 'alerta' : 'ok', r.sin_cambios ? 'No había nada que cambiar.' :
+    'Guardado: ' + rotulo + (r.creadas ? ' en ' + r.creadas.length + ' empresa(s)' : '') + ((r.avisos || []).length ? '. No se creó en: ' + r.avisos.join('; ') : ''));
   if (tipo === 'feriado' && datos.fecha) estado.anioFeriados = Number(datos.fecha.slice(0, 4));
   await cargarConfig(true);
 }
