@@ -407,6 +407,11 @@ textarea:disabled{background:var(--superficie-2);color:var(--tinta-3)}
 .doc-vista{display:block;max-width:100%;margin:0 auto;border-radius:8px;border:1px solid var(--borde)}
 .doc-vista.pdf{width:100%;height:70vh}
 .aviso.clic{cursor:pointer}
+.rep-filtros{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+.rep-filtros .campo{margin:0;min-width:170px;flex:1 1 170px}
+.rep-botones{display:flex;gap:8px;flex-wrap:wrap}
+.rep-tabla{overflow-x:auto}
+.rep-tabla .tabla td,.rep-tabla .tabla th{white-space:nowrap}
 .liq-tabla input.lq-monto{max-width:150px;text-align:right}
 .liq-tabla tr.cambiado td{background:var(--oro-50)}
 .liq-tabla .lq-nota{width:100%}
@@ -646,6 +651,12 @@ a.btn{text-decoration:none}
         <div id="cuerpoAg"></div>
       </section>
 
+      <!-- REPORTES -->
+      <section class="pantalla" id="pantallaReportes">
+        <div id="avisoRep"></div>
+        <div id="cuerpoRep"></div>
+      </section>
+
       <!-- LIQUIDACIONES -->
       <section class="pantalla" id="pantallaLiquidaciones">
         <div id="avisoLiq"></div>
@@ -739,7 +750,7 @@ var CONFIG = {
 };
 
 /* Tiene que coincidir con BUILD del Codigo.gs publicado. */
-var BUILD_ESPERADO = 'f5-build-1';
+var BUILD_ESPERADO = 'f5-build-2';
 
 var ROTULO_ROL = { 'Administrador':'Administrador', 'Encargada de planilla':'Encargada de planilla',
                    'Jefe de area':'Jefe de área', 'Consulta':'Consulta' };
@@ -823,7 +834,7 @@ function terminarEspera(escribe, b) {
 
 async function api(accion, datos) {
   var escribe = ['ping', 'login', 'usuarios', 'bitacora', 'parametros', 'configuracion', 'empleados',
-                 'empleado', 'registros', 'quincenas', 'verQuincena', 'extrasSemana', 'pagosExtras', 'amonestaciones', 'verAmonestacion', 'expediente', 'verDocumento', 'vacaciones', 'calendarioVacaciones', 'aguinaldo', 'pagosAguinaldo', 'liquidaciones', 'verLiquidacion', 'calcularLiquidacion'].indexOf(accion) === -1;
+                 'empleado', 'registros', 'quincenas', 'verQuincena', 'extrasSemana', 'pagosExtras', 'amonestaciones', 'verAmonestacion', 'expediente', 'verDocumento', 'vacaciones', 'calendarioVacaciones', 'aguinaldo', 'pagosAguinaldo', 'liquidaciones', 'verLiquidacion', 'calcularLiquidacion', 'reporte'].indexOf(accion) === -1;
   var b = accion === 'login' ? null : empezarEspera(escribe, accion);
   try { return await apiSinEspera(accion, datos); }
   finally { if (accion !== 'login') terminarEspera(escribe, b); }
@@ -832,7 +843,7 @@ async function api(accion, datos) {
 async function apiSinEspera(accion, datos) {
   /* Solo se reintenta lo que no escribe. Repetir un guardado que sí entró lo
      duplicaría. La lista es de permitidos, nunca de prohibidos. */
-  var LECTURAS = ['ping', 'login', 'usuarios', 'bitacora', 'parametros', 'configuracion', 'empleados', 'empleado', 'registros', 'quincenas', 'verQuincena', 'extrasSemana', 'pagosExtras', 'amonestaciones', 'verAmonestacion', 'expediente', 'verDocumento', 'vacaciones', 'calendarioVacaciones', 'aguinaldo', 'pagosAguinaldo', 'liquidaciones', 'verLiquidacion', 'calcularLiquidacion'];
+  var LECTURAS = ['ping', 'login', 'usuarios', 'bitacora', 'parametros', 'configuracion', 'empleados', 'empleado', 'registros', 'quincenas', 'verQuincena', 'extrasSemana', 'pagosExtras', 'amonestaciones', 'verAmonestacion', 'expediente', 'verDocumento', 'vacaciones', 'calendarioVacaciones', 'aguinaldo', 'pagosAguinaldo', 'liquidaciones', 'verLiquidacion', 'calcularLiquidacion', 'reporte'];
   var reintentos = LECTURAS.indexOf(accion) !== -1 ? 2 : 0;
   for (var intento = 0; ; intento++) {
     var r = await unaPeticion(accion, datos, intento + 1);
@@ -971,7 +982,7 @@ var MENU = [
   { id:'Vacaciones',  rotulo:'Vacaciones', icono:'sol', ver:function(p){ return p.verEmpleados || p.verCalendarioVacaciones; } },
   { id:'Aguinaldo',   rotulo:'Aguinaldo',  icono:'quincena', ver:function(p){ return p.verMontos; } },
   { id:'Liquidaciones', rotulo:'Liquidaciones', icono:'salida', ver:function(p){ return p.verMontos; } },
-  { id:'Reportes',    rotulo:'Reportes',      icono:'reporte',   fase:'Fase 5',  ver:function(p){ return p.verMontos; } },
+  { id:'Reportes',    rotulo:'Reportes',   icono:'reporte', ver:function(p){ return p.verMontos; } },
   { grupo:'Administración' },
   { id:'Configuracion', rotulo:'Configuración', icono:'ajustes', ver:function(p){ return p.verConfiguracion; } },
   { id:'Usuarios',    rotulo:'Usuarios',      icono:'llave',     ver:function(p){ return p.gestionarUsuarios; } },
@@ -1001,7 +1012,7 @@ function abrirMenu(si) {
   document.getElementById('veloMenu').classList.toggle('visible', si);
 }
 
-var TITULOS = { Inicio:['Nómina','Inicio'], Personal:['Gestión','Personal'], Quincenas:['Gestión','Quincenas'], Extras:['Gestión','Horas extra'], Amonestaciones:['Gestión','Amonestaciones'], Vacaciones:['Gestión','Vacaciones'], Aguinaldo:['Gestión','Aguinaldo'], Liquidaciones:['Gestión','Liquidaciones'], Usuarios:['Administración','Usuarios'],
+var TITULOS = { Inicio:['Nómina','Inicio'], Personal:['Gestión','Personal'], Quincenas:['Gestión','Quincenas'], Extras:['Gestión','Horas extra'], Amonestaciones:['Gestión','Amonestaciones'], Vacaciones:['Gestión','Vacaciones'], Aguinaldo:['Gestión','Aguinaldo'], Liquidaciones:['Gestión','Liquidaciones'], Reportes:['Gestión','Reportes'], Usuarios:['Administración','Usuarios'],
                 Configuracion:['Administración','Configuración'], Bitacora:['Administración','Bitácora'] };
 
 function irA(id) {
@@ -1026,6 +1037,7 @@ function irA(id) {
   if (id === 'Vacaciones') cargarVacaciones();
   if (id === 'Aguinaldo') cargarAguinaldo();
   if (id === 'Liquidaciones') cargarLiquidaciones();
+  if (id === 'Reportes') cargarReportes();
   if (id === 'Bitacora') cargarBitacora();
 }
 
@@ -1056,6 +1068,7 @@ function pintarFiltroEmpresas() {
       if (estado.pantalla === 'Vacaciones') cargarVacaciones();
       if (estado.pantalla === 'Aguinaldo') cargarAguinaldo();
       if (estado.pantalla === 'Liquidaciones') cargarLiquidaciones();
+      if (estado.pantalla === 'Reportes') { estado.rep.id_area = ''; estado.rep.id_empleado = ''; estado.repDatos = null; cargarReportes(); }
     };
   });
 }
@@ -3329,6 +3342,125 @@ function htmlLiquidacion(l, emp) {
     '<div class="b-neto"><span>Total a pagar</span><b>' + colonesExacto(l.total) + '</b></div>' +
     '<p class="r-nota">El salario de los días trabajados hasta la salida se paga en la quincena correspondiente.</p>' +
     '<div class="b-firma"><div><span></span>Por la empresa</div><div><span></span>Recibí conforme · ' + escapar(l.nombre) + '</div></div></section></div>';
+}
+
+/* ==========================================================================
+   REPORTES (fase 5b): un motor para todos. Filtros: empresa (arriba),
+   área y fechas; histórico pide persona; aguinaldo pide año.
+   ========================================================================== */
+estado.rep = { tipo: 'planilla', desde: '', hasta: '', id_area: '', id_empleado: '', anio: 0 };
+estado.repDatos = null;
+
+async function cargarReportes() {
+  var f = estado.rep, hoy = hoyISO();
+  if (!f.desde) { f.desde = hoy.slice(0, 4) + '-01-01'; f.hasta = hoy; }
+  if (!f.anio) f.anio = Number(hoy.slice(0, 4)) + (hoy.slice(5, 7) === '12' ? 1 : 0);
+  var caja = document.getElementById('cuerpoRep');
+  if (f.tipo === 'historico' && !f.id_empleado) {
+    if (!estado.repDatos) { var x = await api('reporte', { tipo: 'vacaciones', id_empresa: estado.empresaFiltro }); if (x.ok) estado.repDatos = x; }
+    pintarReporte(null); return;
+  }
+  caja.classList.add('cargando');
+  var r = await api('reporte', { tipo: f.tipo, desde: f.desde, hasta: f.hasta, id_empresa: estado.empresaFiltro, id_area: f.id_area, id_empleado: f.id_empleado, anio: f.anio });
+  caja.classList.remove('cargando');
+  if (!r.ok) { caja.innerHTML = errorHtml(r); return; }
+  estado.repDatos = r;
+  pintarReporte(r);
+}
+
+function valorCelda(c, v) {
+  if (c.tipo === 'monto') return colonesExacto(v || 0);
+  if (c.tipo === 'numero') return diasTxt(v || 0);
+  if (c.tipo === 'fecha') return soloFecha(v);
+  return escapar(v === undefined || v === null ? '' : v);
+}
+
+function pintarReporte(r) {
+  var f = estado.rep, base = r || estado.repDatos || { reportes: {}, areas: [], personas: [] };
+  var tipos = base.reportes && Object.keys(base.reportes).length ? base.reportes : { planilla: 'Planilla por quincena' };
+  var usaFechas = ['vacaciones', 'aguinaldo'].indexOf(f.tipo) === -1;
+  var filtros = '<div class="tarjeta"><div class="rep-filtros">' +
+    '<div class="campo"><label class="rot" for="repTipo">Reporte</label><select id="repTipo">' + Object.keys(tipos).map(function (k) {
+      return '<option value="' + k + '"' + (k === f.tipo ? ' selected' : '') + '>' + escapar(tipos[k]) + '</option>'; }).join('') + '</select></div>' +
+    (f.tipo === 'historico' ? '<div class="campo"><label class="rot" for="repPersona">Colaborador</label><select id="repPersona"><option value="">Escoja…</option>' +
+      (base.personas || []).map(function (p) { return '<option value="' + p.id_empleado + '"' + (p.id_empleado === f.id_empleado ? ' selected' : '') + '>' + escapar(p.nombre) + '</option>'; }).join('') + '</select></div>'
+     : '<div class="campo"><label class="rot" for="repArea">Área</label><select id="repArea"><option value="">Todas</option>' +
+      (base.areas || []).map(function (a) { return '<option value="' + a.id_area + '"' + (a.id_area === f.id_area ? ' selected' : '') + '>' + escapar(a.nombre) + '</option>'; }).join('') + '</select></div>') +
+    (f.tipo === 'aguinaldo' ? campoTexto('repAnio', 'Año de pago', String(f.anio), '', '') : '') +
+    (usaFechas ? campoFecha('repDesde', 'Desde', f.desde, '') + campoFecha('repHasta', 'Hasta', f.hasta, '') : '') +
+    '<div class="rep-botones"><button class="btn" id="repVer">' + icono('filtro') + 'Ver</button>' +
+    (r && r.filas.length ? '<button class="btn sec" id="repExcel">Excel</button><button class="btn sec" id="repImp">' + icono('bitacora') + 'Imprimir</button>' : '') + '</div></div></div>';
+  var cuerpo = '';
+  if (!r) cuerpo = '<div class="tarjeta vacio">Escoja a la persona y toque «Ver».</div>';
+  else {
+    cuerpo = '<div class="tarjeta"><div class="tarjeta-cab"><div><h2>' + escapar(r.titulo) + '</h2><div class="tenue">' +
+      (estado.empresaFiltro ? escapar((MARCA_EMPRESA[estado.empresaFiltro] || {}).corto || '') : 'Las tres empresas') +
+      (usaFechas || f.tipo === 'aguinaldo' ? ' · del ' + soloFecha(r.desde) + ' al ' + soloFecha(r.hasta) : '') + ' · ' + r.filas.length + ' fila(s)</div></div></div>' +
+      (r.filas.length ? '<div class="rep-tabla"><table class="tabla"><thead><tr>' + r.columnas.map(function (c) {
+        return '<th' + (c.tipo === 'monto' || c.tipo === 'numero' ? ' class="num"' : '') + '>' + escapar(c.rotulo) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+        r.filas.map(function (x) { return '<tr>' + r.columnas.map(function (c) {
+          return '<td' + (c.tipo === 'monto' || c.tipo === 'numero' ? ' class="num"' : '') + '>' + valorCelda(c, x[c.clave]) + '</td>'; }).join('') + '</tr>'; }).join('') +
+        '</tbody><tfoot><tr>' + r.columnas.map(function (c, i) {
+          return '<td' + (r.totales[c.clave] !== undefined ? ' class="num"' : '') + '><b>' + (i === 0 ? 'Totales' : r.totales[c.clave] !== undefined ? valorCelda(c, r.totales[c.clave]) : '') + '</b></td>'; }).join('') +
+        '</tr></tfoot></table></div>' : '<div class="vacio">No hay datos con esos filtros.</div>') +
+      (r.nota ? '<p class="chico" style="margin:12px 0 0">' + escapar(r.nota) + '</p>' : '') + '</div>';
+  }
+  document.getElementById('cuerpoRep').innerHTML = filtros + cuerpo;
+  var leer = function () {
+    f.tipo = val('repTipo');
+    if (document.getElementById('repArea')) f.id_area = val('repArea');
+    if (document.getElementById('repPersona')) f.id_empleado = val('repPersona');
+    if (document.getElementById('repDesde')) { f.desde = val('repDesde') || f.desde; f.hasta = val('repHasta') || f.hasta; }
+    if (document.getElementById('repAnio')) f.anio = Number(val('repAnio')) || f.anio;
+  };
+  document.getElementById('repTipo').onchange = function () { leer(); if (f.tipo !== 'historico') f.id_empleado = ''; cargarReportes(); };
+  document.getElementById('repVer').onclick = function () { leer(); cargarReportes(); };
+  var ex = document.getElementById('repExcel'); if (ex) ex.onclick = function () { exportarExcel(r); };
+  var im = document.getElementById('repImp'); if (im) im.onclick = function () { imprimir(htmlReporte(r)); };
+}
+
+function cargarScript(url) {
+  return new Promise(function (ok, mal) {
+    if (document.querySelector('script[src="' + url + '"]')) return ok();
+    var s = document.createElement('script'); s.src = url; s.onload = ok; s.onerror = function () { mal(new Error('No se pudo cargar el exportador.')); };
+    document.head.appendChild(s);
+  });
+}
+
+async function exportarExcel(r) {
+  try {
+    await cargarScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
+    var filas = [r.columnas.map(function (c) { return c.rotulo; })];
+    r.filas.forEach(function (x) { filas.push(r.columnas.map(function (c) {
+      var v = x[c.clave];
+      if (c.tipo === 'monto' || c.tipo === 'numero') return Number(v) || 0;
+      if (c.tipo === 'fecha') return soloFecha(v);
+      return v === undefined || v === null ? '' : String(v);
+    })); });
+    filas.push(r.columnas.map(function (c, i) { return i === 0 ? 'Totales' : r.totales[c.clave] !== undefined ? r.totales[c.clave] : ''; }));
+    var hoja = XLSX.utils.aoa_to_sheet([[r.titulo + ' · ' + (estado.empresaFiltro ? (MARCA_EMPRESA[estado.empresaFiltro] || {}).corto : 'Las tres empresas') +
+      ' · del ' + soloFecha(r.desde) + ' al ' + soloFecha(r.hasta)], []].concat(filas));
+    hoja['!cols'] = r.columnas.map(function (c) { return { wch: c.tipo === 'texto' ? 26 : 15 }; });
+    r.columnas.forEach(function (c, ci) {
+      if (c.tipo !== 'monto') return;
+      for (var ri = 3; ri < filas.length + 2; ri++) { var cel = hoja[XLSX.utils.encode_cell({ r: ri, c: ci })]; if (cel) cel.z = '#,##0.00'; }
+    });
+    var libro = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(libro, hoja, 'Reporte');
+    XLSX.writeFile(libro, ('Nomina - ' + r.titulo + ' - ' + r.desde + ' a ' + r.hasta).replace(/[\\\/:*?"<>|·#]/g, '-').replace(/\s+/g, ' ') + '.xlsx');
+  } catch (err) { aviso('avisoRep', 'error', err.message || String(err)); }
+}
+
+function htmlReporte(r) {
+  var emp = estado.empresaFiltro ? estado.empresas.filter(function (e) { return e.id_empresa === estado.empresaFiltro; })[0] : null;
+  return '<div class="impresion resumen"><header>' + (emp ? cabeceraEmpresa(emp) : '<div><b style="font-size:13pt">Nómina · las tres empresas</b></div>') +
+    '<div class="b-num"><span>Reporte</span><b>' + escapar(r.titulo) + '</b><span>Del ' + soloFecha(r.desde) + ' al ' + soloFecha(r.hasta) + '</span></div></header>' +
+    '<table class="r-tabla"><thead><tr>' + r.columnas.map(function (c) { return '<th>' + escapar(c.rotulo) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+    r.filas.map(function (x) { return '<tr>' + r.columnas.map(function (c) {
+      return '<td' + (c.tipo === 'monto' || c.tipo === 'numero' ? ' class="m"' : '') + '>' + valorCelda(c, x[c.clave]) + '</td>'; }).join('') + '</tr>'; }).join('') +
+    '</tbody><tfoot><tr>' + r.columnas.map(function (c, i) {
+      return '<td' + (r.totales[c.clave] !== undefined ? ' class="m"' : '') + '>' + (i === 0 ? 'Totales' : r.totales[c.clave] !== undefined ? valorCelda(c, r.totales[c.clave]) : '') + '</td>'; }).join('') +
+    '</tr></tfoot></table>' + (r.nota ? '<p class="r-nota">' + escapar(r.nota) + '</p>' : '') + '</div>';
 }
 
 /* ==========================================================================
