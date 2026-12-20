@@ -407,6 +407,9 @@ textarea:disabled{background:var(--superficie-2);color:var(--tinta-3)}
 .doc-vista{display:block;max-width:100%;margin:0 auto;border-radius:8px;border:1px solid var(--borde)}
 .doc-vista.pdf{width:100%;height:70vh}
 .aviso.clic{cursor:pointer}
+.liq-tabla input.lq-monto{max-width:150px;text-align:right}
+.liq-tabla tr.cambiado td{background:var(--oro-50)}
+.liq-tabla .lq-nota{width:100%}
 a.btn{text-decoration:none}
 
 .cal{overflow-x:auto;font-size:.78rem}
@@ -643,6 +646,12 @@ a.btn{text-decoration:none}
         <div id="cuerpoAg"></div>
       </section>
 
+      <!-- LIQUIDACIONES -->
+      <section class="pantalla" id="pantallaLiquidaciones">
+        <div id="avisoLiq"></div>
+        <div id="cuerpoLiq"></div>
+      </section>
+
       <!-- AMONESTACIONES -->
       <section class="pantalla" id="pantallaAmonestaciones">
         <div id="avisoAm"></div>
@@ -730,7 +739,7 @@ var CONFIG = {
 };
 
 /* Tiene que coincidir con BUILD del Codigo.gs publicado. */
-var BUILD_ESPERADO = 'f4-build-1';
+var BUILD_ESPERADO = 'f5-build-1';
 
 var ROTULO_ROL = { 'Administrador':'Administrador', 'Encargada de planilla':'Encargada de planilla',
                    'Jefe de area':'Jefe de área', 'Consulta':'Consulta' };
@@ -763,6 +772,8 @@ var MENSAJE_ESPERA = {
   pagarExtras: 'Pagando la semana y numerando las boletas…',
   subirDocumento: 'Subiendo el archivo al expediente…',
   pagarAguinaldo: 'Pagando el aguinaldo y numerando las boletas…',
+  aprobarLiquidacion: 'Aprobando la liquidación y cerrando la ficha…',
+  guardarLiquidacion: 'Guardando el borrador…',
   saldosIniciales: 'Guardando los saldos…',
   guardarAmonestacion: 'Guardando la amonestación…',
   aprobarAmonestacion: 'Aprobando y guardando el PDF en el expediente…',
@@ -812,7 +823,7 @@ function terminarEspera(escribe, b) {
 
 async function api(accion, datos) {
   var escribe = ['ping', 'login', 'usuarios', 'bitacora', 'parametros', 'configuracion', 'empleados',
-                 'empleado', 'registros', 'quincenas', 'verQuincena', 'extrasSemana', 'pagosExtras', 'amonestaciones', 'verAmonestacion', 'expediente', 'verDocumento', 'vacaciones', 'calendarioVacaciones', 'aguinaldo', 'pagosAguinaldo'].indexOf(accion) === -1;
+                 'empleado', 'registros', 'quincenas', 'verQuincena', 'extrasSemana', 'pagosExtras', 'amonestaciones', 'verAmonestacion', 'expediente', 'verDocumento', 'vacaciones', 'calendarioVacaciones', 'aguinaldo', 'pagosAguinaldo', 'liquidaciones', 'verLiquidacion', 'calcularLiquidacion'].indexOf(accion) === -1;
   var b = accion === 'login' ? null : empezarEspera(escribe, accion);
   try { return await apiSinEspera(accion, datos); }
   finally { if (accion !== 'login') terminarEspera(escribe, b); }
@@ -821,7 +832,7 @@ async function api(accion, datos) {
 async function apiSinEspera(accion, datos) {
   /* Solo se reintenta lo que no escribe. Repetir un guardado que sí entró lo
      duplicaría. La lista es de permitidos, nunca de prohibidos. */
-  var LECTURAS = ['ping', 'login', 'usuarios', 'bitacora', 'parametros', 'configuracion', 'empleados', 'empleado', 'registros', 'quincenas', 'verQuincena', 'extrasSemana', 'pagosExtras', 'amonestaciones', 'verAmonestacion', 'expediente', 'verDocumento', 'vacaciones', 'calendarioVacaciones', 'aguinaldo', 'pagosAguinaldo'];
+  var LECTURAS = ['ping', 'login', 'usuarios', 'bitacora', 'parametros', 'configuracion', 'empleados', 'empleado', 'registros', 'quincenas', 'verQuincena', 'extrasSemana', 'pagosExtras', 'amonestaciones', 'verAmonestacion', 'expediente', 'verDocumento', 'vacaciones', 'calendarioVacaciones', 'aguinaldo', 'pagosAguinaldo', 'liquidaciones', 'verLiquidacion', 'calcularLiquidacion'];
   var reintentos = LECTURAS.indexOf(accion) !== -1 ? 2 : 0;
   for (var intento = 0; ; intento++) {
     var r = await unaPeticion(accion, datos, intento + 1);
@@ -959,7 +970,7 @@ var MENU = [
   { id:'Amonestaciones', rotulo:'Amonestaciones', icono:'alerta', ver:function(p){ return p.crearAmonestacion; } },
   { id:'Vacaciones',  rotulo:'Vacaciones', icono:'sol', ver:function(p){ return p.verEmpleados || p.verCalendarioVacaciones; } },
   { id:'Aguinaldo',   rotulo:'Aguinaldo',  icono:'quincena', ver:function(p){ return p.verMontos; } },
-  { id:'Liquidaciones', rotulo:'Liquidaciones', icono:'salida', fase:'Fase 5', ver:function(p){ return p.verMontos; } },
+  { id:'Liquidaciones', rotulo:'Liquidaciones', icono:'salida', ver:function(p){ return p.verMontos; } },
   { id:'Reportes',    rotulo:'Reportes',      icono:'reporte',   fase:'Fase 5',  ver:function(p){ return p.verMontos; } },
   { grupo:'Administración' },
   { id:'Configuracion', rotulo:'Configuración', icono:'ajustes', ver:function(p){ return p.verConfiguracion; } },
@@ -990,7 +1001,7 @@ function abrirMenu(si) {
   document.getElementById('veloMenu').classList.toggle('visible', si);
 }
 
-var TITULOS = { Inicio:['Nómina','Inicio'], Personal:['Gestión','Personal'], Quincenas:['Gestión','Quincenas'], Extras:['Gestión','Horas extra'], Amonestaciones:['Gestión','Amonestaciones'], Vacaciones:['Gestión','Vacaciones'], Aguinaldo:['Gestión','Aguinaldo'], Usuarios:['Administración','Usuarios'],
+var TITULOS = { Inicio:['Nómina','Inicio'], Personal:['Gestión','Personal'], Quincenas:['Gestión','Quincenas'], Extras:['Gestión','Horas extra'], Amonestaciones:['Gestión','Amonestaciones'], Vacaciones:['Gestión','Vacaciones'], Aguinaldo:['Gestión','Aguinaldo'], Liquidaciones:['Gestión','Liquidaciones'], Usuarios:['Administración','Usuarios'],
                 Configuracion:['Administración','Configuración'], Bitacora:['Administración','Bitácora'] };
 
 function irA(id) {
@@ -1014,6 +1025,7 @@ function irA(id) {
   if (id === 'Amonestaciones') cargarAmonestaciones();
   if (id === 'Vacaciones') cargarVacaciones();
   if (id === 'Aguinaldo') cargarAguinaldo();
+  if (id === 'Liquidaciones') cargarLiquidaciones();
   if (id === 'Bitacora') cargarBitacora();
 }
 
@@ -1043,6 +1055,7 @@ function pintarFiltroEmpresas() {
       if (estado.pantalla === 'Amonestaciones') cargarAmonestaciones();
       if (estado.pantalla === 'Vacaciones') cargarVacaciones();
       if (estado.pantalla === 'Aguinaldo') cargarAguinaldo();
+      if (estado.pantalla === 'Liquidaciones') cargarLiquidaciones();
     };
   });
 }
@@ -1766,6 +1779,11 @@ async function abrirNuevoRegistro(tipo, opc) {
     cuerpo += '<div class="campo"><label class="rot" for="rTipo">Tipo</label><select id="rTipo">' + opcionesCatalogo('tipo_ausencia').map(function (c) {
       return '<option value="' + escapar(c.valor) + '" data-atr="' + escapar(c.atributo || '') + '"' + (opc.atributo && c.atributo === opc.atributo ? ' selected' : '') + '>' + escapar(c.valor) + ' — ' + escapar((ROTULO_ATRIBUTO[c.atributo] || '').split(': ')[1] || '') + '</option>'; }).join('') + '</select></div>' +
       '<div class="rejilla">' + campoFecha('rDesde', 'Desde', hoyISO(), '') + campoFecha('rHasta', 'Hasta', hoyISO(), '') + '</div>' +
+      '<div id="rIncap" style="display:none"><div class="campo"><label class="rot" for="rTipoInc">Tipo de incapacidad</label><select id="rTipoInc">' +
+        opcionesCatalogo('tipo_incapacidad').map(function (c) {
+          return '<option value="' + escapar(c.valor) + '">' + escapar(c.valor) + (c.dias_patrono !== undefined && c.dias_patrono !== '' ? ' — empresa: ' + reglaIncTexto(c) : '') + '</option>';
+        }).join('') + '</select></div>' +
+        casilla('rContinua', 'Es continuación de otra incapacidad (la empresa no vuelve a pagar los primeros días)', false, '') + '</div>' +
       campoTexto('rDias', 'Días a rebajar', '1', '', '', '<span id="rDiasAyuda">Se llenan con los días del rango. Si fue medio día o una fracción, corríjalos a mano (ej. 3,5). Es lo que se rebaja.</span>') +
       '<div id="rSaldoVac"></div>' +
       campoTexto('rNota', 'Nota', '', tipo === 'ausencia' ? 'Ej. número de boleta de incapacidad' : '', '');
@@ -1782,7 +1800,9 @@ async function abrirNuevoRegistro(tipo, opc) {
   if (tipo === 'ausencia') {
     if (opc.persona) document.getElementById('rPersona').value = opc.persona;
     var esVac = function () { var o = document.getElementById('rTipo').selectedOptions[0]; return o && o.dataset.atr === 'vacaciones'; };
+    var esInc = function () { var o = document.getElementById('rTipo').selectedOptions[0]; return o && o.dataset.atr === 'incapacidad'; };
     var recalc = function () {
+      document.getElementById('rIncap').style.display = esInc() ? '' : 'none';
       var a = val('rDesde'), b = val('rHasta'), vac = esVac();
       var e = (estado.personal ? estado.personal.empleados : []).filter(function (x) { return x.id_empleado === val('rPersona'); })[0];
       var jornada = (e && e.jornada) || 'L-S';
@@ -1803,7 +1823,8 @@ async function abrirNuevoRegistro(tipo, opc) {
   document.getElementById('rGuardar').onclick = async function () {
     var b = this; b.disabled = true;
     var r = tipo === 'ausencia'
-      ? await api('guardarAusencia', { id_empleado: val('rPersona'), tipo: val('rTipo'), desde: val('rDesde'), hasta: val('rHasta'), dias: val('rDias'), nota: val('rNota') })
+      ? await api('guardarAusencia', { id_empleado: val('rPersona'), tipo: val('rTipo'), desde: val('rDesde'), hasta: val('rHasta'), dias: val('rDias'), nota: val('rNota'),
+                                       tipo_incapacidad: val('rTipoInc'), continuacion: marcado('rContinua') })
       : await api('guardarMovimiento', { id_empleado: val('rPersona'), tipo: tipo, subtipo: val('rSub'), monto: val('rMonto'), fecha: val('rFecha'), descripcion: val('rDesc') });
     b.disabled = false;
     if (!r.ok) { document.getElementById('rAviso').innerHTML = errorHtml(r); return; }
@@ -3137,6 +3158,180 @@ function htmlResumenAg(r) {
 }
 
 /* ==========================================================================
+   LIQUIDACIONES (fase 5)
+   El sistema calcula el borrador; la encargada lo muestra al dueño, cambia
+   montos con nota si él lo decide, y lo aprueba (queda numerado y cerrado).
+   ========================================================================== */
+estado.liq = null;
+var ESTADO_LIQ = { borrador: ['Borrador', 'falta'], aprobada: ['Aprobada', 'si'], anulada: ['Anulada', 'rol-Consulta'] };
+
+async function cargarLiquidaciones() {
+  var caja = document.getElementById('cuerpoLiq');
+  caja.classList.add('cargando');
+  var r = await api('liquidaciones', { id_empresa: estado.empresaFiltro });
+  caja.classList.remove('cargando');
+  if (!r.ok) { caja.innerHTML = errorHtml(r); return; }
+  estado.liq = r;
+  var gestiona = !!estado.permisos.gestionarPlanilla;
+  caja.innerHTML = '<div class="tarjeta"><div class="tarjeta-cab"><div><h2>Liquidaciones</h2><div class="tenue">Vacaciones pendientes, aguinaldo proporcional y, en despido con responsabilidad, preaviso y cesantía. ' +
+    'El salario de los últimos días trabajados se paga en su quincena.</div></div>' +
+    (gestiona ? '<div class="acciones"><button class="btn" onclick="abrirFormLiq()">' + icono('mas') + 'Nueva liquidación</button></div>' : '') + '</div>' +
+    (r.lista.length ? '<table class="tabla adaptable"><thead><tr><th>Colaborador</th><th>Salida</th><th>Motivo</th><th class="num">Total</th><th>Estado</th></tr></thead><tbody>' +
+      r.lista.map(function (l) {
+        var est = ESTADO_LIQ[l.estado] || [l.estado, ''];
+        return '<tr class="clic" data-id="' + l.id_liquidacion + '"><td class="principal" data-r="">' + personaHtml(l.nombre, l.puesto) + '</td>' +
+          '<td data-r="Salida">' + soloFecha(l.fecha_salida) + '</td><td data-r="Motivo">' + escapar(l.motivo) + '</td>' +
+          '<td data-r="Total" class="num"><b>' + colonesExacto(l.total) + '</b></td>' +
+          '<td data-r="Estado"><span class="marbete ' + est[1] + '">' + est[0] + '</span>' + (l.numero ? '<div class="chico">' + escapar(l.numero) + '</div>' : '') + '</td></tr>';
+      }).join('') + '</tbody></table>' : '<div class="vacio">Todavía no hay liquidaciones' + (estado.empresaFiltro ? ' en esta empresa.' : '.') + '</div>') + '</div>';
+  Array.prototype.forEach.call(caja.querySelectorAll('tr.clic'), function (tr) { tr.onclick = function () { abrirLiquidacion(tr.dataset.id); }; });
+}
+
+/** previo: liquidacion en borrador para corregir. */
+function abrirFormLiq(previo) {
+  var r = estado.liq, p = previo || {};
+  var gente = r.personas.filter(function (x) { return x.activo || x.id_empleado === p.id_empleado || x.fecha_salida; });
+  abrirPanel(previo ? 'Corregir liquidación' : 'Nueva liquidación',
+    '<div class="rejilla">' +
+      '<div class="campo"><label class="rot" for="lqPersona">Colaborador</label><select id="lqPersona"' + (previo ? ' disabled' : '') + '><option value="">Escoja…</option>' +
+        gente.map(function (x) { return '<option value="' + x.id_empleado + '"' + (x.id_empleado === p.id_empleado ? ' selected' : '') + '>' + escapar(x.nombre) + (x.activo ? '' : ' (inactivo)') + '</option>'; }).join('') + '</select></div>' +
+      campoFecha('lqSalida', 'Último día trabajado', p.fecha_salida || '', '') +
+      '<div class="campo"><label class="rot" for="lqMotivo">Motivo de salida</label><select id="lqMotivo"><option value="">Escoja…</option>' +
+        r.motivos.map(function (m) { return '<option data-atr="' + m.atributo + '"' + (m.valor === p.motivo ? ' selected' : '') + '>' + escapar(m.valor) + '</option>'; }).join('') + '</select></div>' +
+      '<div id="lqPreCaja">' + campoTexto('lqPreaviso', 'Días de preaviso que trabajó', p.preaviso_trabajado || '0', '0', '', 'Si se le avisó con tiempo y los trabajó, se descuentan del preaviso.') + '</div>' +
+    '</div><div id="lqAviso"></div><div id="lqCalculo"></div>',
+    '<button class="btn" id="lqCalc">' + icono('quincena') + 'Calcular</button><button class="btn sec" onclick="cerrarPanel()">Cancelar</button>', true);
+  var verPre = function () { var o = document.getElementById('lqMotivo').selectedOptions[0]; document.getElementById('lqPreCaja').style.display = o && o.dataset.atr === 'con_responsabilidad' ? '' : 'none'; };
+  document.getElementById('lqMotivo').addEventListener('change', verPre); verPre();
+  document.getElementById('lqPersona').onchange = function () {
+    var x = r.personas.filter(function (y) { return y.id_empleado === val('lqPersona'); })[0];
+    if (x && x.fecha_salida && !val('lqSalida')) document.getElementById('lqSalida').value = x.fecha_salida;
+    if (x && x.motivo_salida) { document.getElementById('lqMotivo').value = x.motivo_salida; verPre(); }
+  };
+  document.getElementById('lqCalc').onclick = function () { calcularLiq(previo); };
+  if (previo) calcularLiq(previo);
+}
+
+function datosFormLiq() {
+  return { id_empleado: val('lqPersona'), fecha_salida: val('lqSalida'), motivo: val('lqMotivo'), preaviso_trabajado: val('lqPreaviso') };
+}
+
+async function calcularLiq(previo) {
+  var d = datosFormLiq();
+  var r = await api('calcularLiquidacion', d);
+  if (!r.ok) { document.getElementById('lqAviso').innerHTML = errorHtml(r); return; }
+  document.getElementById('lqAviso').innerHTML = '';
+  var c = r.calculo, finalPrevio = {};
+  ((previo && previo.final) || []).forEach(function (f) { finalPrevio[f.clave] = f; });
+  var mes = function (m) { var p = m.split('-'); return MESES_CORTOS[Number(p[1]) - 1] + ' ' + p[0]; };
+  var a = c.antiguedad;
+  document.getElementById('lqCalculo').innerHTML =
+    '<div class="caja-suave" style="margin:6px 0 14px"><div class="rejilla" style="margin:0">' +
+      '<div><span class="rot" style="display:block">Antigüedad</span><b>' + a.anios + ' año(s), ' + a.meses + ' mes(es), ' + a.dias + ' día(s)</b></div>' +
+      '<div><span class="rot" style="display:block">Promedio mensual (6 meses)</span><b>' + colonesExacto(c.promedio_mensual) + '</b></div>' +
+      '<div><span class="rot" style="display:block">Salario diario (÷ 30)</span><b>' + colonesExacto(c.salario_diario) + '</b></div></div>' +
+      '<details style="margin-top:8px"><summary class="chico">Ver los 6 meses del promedio</summary><table class="tabla" style="margin-top:6px"><tbody>' +
+        c.meses.map(function (m) { return '<tr><td>' + mes(m.mes) + '</td><td class="num">' + colonesExacto(m.monto) + '</td><td class="chico">' + (m.fuente === 'app' ? 'de la app' : m.fuente === 'ficha' ? 'salario de la ficha (no hay pagos en la app)' : 'no trabajó') + '</td></tr>'; }).join('') +
+      '</tbody></table></details></div>' +
+    '<table class="tabla liq-tabla"><thead><tr><th>Concepto</th><th class="num">Calculado</th><th class="num">Monto final</th></tr></thead><tbody>' +
+      c.lineas.map(function (l) {
+        var f = finalPrevio[l.clave], monto = f ? f.monto : l.monto;
+        return '<tr data-clave="' + l.clave + '" data-calc="' + l.monto + '" data-texto="' + escapar(l.texto) + '"><td><b>' + escapar(l.texto) + '</b><div class="chico">' + escapar(l.detalle) + '</div>' +
+          '<input type="text" class="lq-nota" placeholder="¿Por qué cambia el monto?" value="' + escapar(f ? f.nota : '') + '" style="display:none;margin-top:6px"></td>' +
+          '<td class="num">' + colonesExacto(l.monto) + '</td><td class="num"><input type="text" inputmode="decimal" class="lq-monto" value="' + formatoNumero(monto, 2) + '" aria-label="Monto final de ' + escapar(l.texto) + '"></td></tr>';
+      }).join('') + '</tbody><tfoot><tr><td><b>Total a pagar</b></td><td class="num">' + colonesExacto(c.total) + '</td><td class="num"><b id="lqTotal"></b></td></tr></tfoot></table>' +
+    (c.vales_pendientes ? '<div class="aviso info">' + icono('info') + '<div>Tiene <b>' + colonesExacto(c.vales_pendientes) + '</b> en vales o reducciones sin rebajar. La liquidación no los rebaja sola: si corresponde, cámbielo con nota.</div></div>' : '') +
+    '<p class="chico">Vacaciones, preaviso y cesantía con el promedio de los últimos 6 meses (art. 30). El aguinaldo usa las quincenas ya cerradas: si falta la última, ciérrela antes. ' +
+      'Los valores de ley se pueden cambiar con nota si el dueño decide otra cosa.</p>';
+  var refrescar = function () {
+    var tot = 0;
+    Array.prototype.forEach.call(document.querySelectorAll('.liq-tabla tbody tr'), function (tr) {
+      var i = tr.querySelector('.lq-monto'), n = numeroCR(i.value) || 0, cambia = Math.abs(n - Number(tr.dataset.calc)) > 0.009;
+      tot += n; tr.querySelector('.lq-nota').style.display = cambia ? '' : 'none'; tr.classList.toggle('cambiado', cambia);
+    });
+    document.getElementById('lqTotal').textContent = colonesExacto(Math.round(tot * 100) / 100);
+  };
+  Array.prototype.forEach.call(document.querySelectorAll('.lq-monto'), function (i) { i.addEventListener('input', refrescar); });
+  refrescar();
+  var pie = document.getElementById('panelPie');
+  pie.innerHTML = (estado.permisos.gestionarPlanilla ? '<button class="btn" id="lqGuardar">' + icono('ok') + 'Guardar borrador</button>' : '') +
+    '<button class="btn sec" id="lqRecalc">Volver a calcular</button><button class="btn sec" onclick="cerrarPanel()">Cancelar</button>';
+  document.getElementById('lqRecalc').onclick = function () { calcularLiq(previo); };
+  var g = document.getElementById('lqGuardar');
+  if (g) g.onclick = async function () {
+    var final = Array.prototype.map.call(document.querySelectorAll('.liq-tabla tbody tr'), function (tr) {
+      return { clave: tr.dataset.clave, texto: tr.dataset.texto, monto: tr.querySelector('.lq-monto').value, nota: tr.querySelector('.lq-nota').value };
+    });
+    var x = await api('guardarLiquidacion', Object.assign(datosFormLiq(), { id_liquidacion: previo ? previo.id_liquidacion : '', final: final }));
+    if (!x.ok) { document.getElementById('lqAviso').innerHTML = errorHtml(x); document.getElementById('lqAviso').scrollIntoView({ block: 'nearest' }); return; }
+    await cargarLiquidaciones(); abrirLiquidacion(x.id_liquidacion);
+  };
+}
+
+async function abrirLiquidacion(id) {
+  var r = await api('verLiquidacion', { id_liquidacion: id });
+  if (!r.ok) { document.getElementById('avisoLiq').innerHTML = errorHtml(r); return; }
+  var l = r.liquidacion, est = ESTADO_LIQ[l.estado] || [l.estado, ''], gestiona = !!estado.permisos.gestionarPlanilla;
+  var a = (l.calculo || {}).antiguedad || {};
+  abrirPanel('Liquidación · ' + l.nombre,
+    '<div class="am-info"><span class="marbete ' + est[1] + '">' + est[0] + '</span>' + (l.numero ? ' <b>' + escapar(l.numero) + '</b>' : '') + '</div>' +
+    (l.estado === 'anulada' ? '<div class="aviso info">' + icono('info') + '<div><b>Anulada:</b> ' + escapar(l.motivo_anulacion) + '</div></div>' : '') +
+    '<div class="desglose" style="margin-top:0">' +
+      '<div class="dl"><span>Ingreso · salida</span><span>' + soloFecha(l.fecha_ingreso) + ' · ' + soloFecha(l.fecha_salida) + '</span></div>' +
+      '<div class="dl"><span>Antigüedad</span><span>' + (a.anios || 0) + ' a, ' + (a.meses || 0) + ' m, ' + (a.dias || 0) + ' d</span></div>' +
+      '<div class="dl"><span>Motivo</span><span>' + escapar(l.motivo) + '</span></div>' +
+      '<div class="dl"><span>Salario diario (promedio 6 meses)</span><span>' + colonesExacto((l.calculo || {}).salario_diario) + '</span></div></div>' +
+    '<table class="tabla" style="margin-top:12px"><tbody>' + l.final.map(function (f) {
+      return '<tr><td><b>' + escapar(f.texto) + '</b><div class="chico">' + escapar(f.detalle || '') + '</div>' +
+        (f.cambiado ? '<div class="chico" style="color:var(--oro-texto)">Cambiado (calculado ' + colonesExacto(f.calculado) + '): ' + escapar(f.nota) + '</div>' : '') + '</td><td class="num">' + colonesExacto(f.monto) + '</td></tr>';
+    }).join('') + '</tbody><tfoot><tr><td><b>Total a pagar</b></td><td class="num"><b>' + colonesExacto(l.total) + '</b></td></tr></tfoot></table><div id="lvAviso"></div>',
+    (l.estado === 'borrador' && gestiona ? '<button class="btn" id="lvAprobar">' + icono('ok') + 'Aprobar</button><button class="btn sec" id="lvEditar">Corregir</button>' : '') +
+    (l.estado !== 'anulada' ? '<button class="btn sec" id="lvImprimir">' + icono('bitacora') + (l.estado === 'borrador' ? 'Imprimir borrador' : 'Imprimir') + '</button>' : '') +
+    (l.estado !== 'anulada' && gestiona ? '<button class="btn peligro" id="lvAnular" style="margin-left:auto">Anular</button>' : '') +
+    '<button class="btn sec" onclick="cerrarPanel()">Cerrar</button>', true);
+  var b = function (i, fn) { var el = document.getElementById(i); if (el) el.onclick = fn; };
+  b('lvImprimir', function () { imprimir(htmlLiquidacion(l, r.empresa)); });
+  b('lvEditar', function () { abrirFormLiq(l); });
+  b('lvAprobar', async function () {
+    if (!await confirmar({ titulo: '¿Aprobar la liquidación?', icono: 'ok', aceptar: 'Aprobar',
+          datos: [['Colaborador', l.nombre], ['Salida', soloFecha(l.fecha_salida)], ['Total', colonesExacto(l.total)]],
+          nota: 'Queda numerada y cerrada, y la ficha pasa a inactiva con esa fecha y motivo de salida.' })) return;
+    var x = await api('aprobarLiquidacion', { id_liquidacion: id, total_visto: l.total });
+    if (!x.ok) { document.getElementById('lvAviso').innerHTML = errorHtml(x); return; }
+    cerrarPanel(); aviso('avisoLiq', x.aviso ? 'alerta' : 'ok', x.aviso || 'Liquidación aprobada: ' + x.numero + '.');
+    estado.personal = null; await cargarLiquidaciones(); abrirLiquidacion(id);
+  });
+  b('lvAnular', function () {
+    abrirPanel('Anular liquidación', '<p class="tenue">' + escapar(l.numero || 'Borrador') + ' · ' + escapar(l.nombre) + '</p>' +
+      campoTexto('lqaMotivo', '¿Por qué se anula?', '', 'Ej. Fecha de salida equivocada', '') +
+      (l.estado === 'aprobada' ? '<p class="chico">La ficha sigue inactiva: si la persona no salió, reactívela en Personal.</p>' : '') + '<div id="lqaAviso"></div>',
+      '<button class="btn peligro" id="lqaOk">Anular</button><button class="btn sec" onclick="abrirLiquidacion(\'' + id + '\')">Cancelar</button>');
+    document.getElementById('lqaOk').onclick = async function () {
+      var x = await api('anularLiquidacion', { id_liquidacion: id, motivo: val('lqaMotivo') });
+      if (!x.ok) { document.getElementById('lqaAviso').innerHTML = errorHtml(x); return; }
+      cerrarPanel(); aviso('avisoLiq', 'ok', 'Liquidación anulada.'); cargarLiquidaciones();
+    };
+  });
+}
+
+function htmlLiquidacion(l, emp) {
+  var a = (l.calculo || {}).antiguedad || {}, borrador = l.estado === 'borrador';
+  return '<div class="impresion completa"><section class="boleta">' + (borrador ? '<div class="marca-agua">BORRADOR — PARA REVISIÓN</div>' : '') +
+    '<header>' + cabeceraEmpresa(emp) + '<div class="b-num"><span>Liquidación de derechos laborales</span><b>' + (borrador ? 'Borrador' : 'N.º ' + escapar(l.numero)) + '</b>' +
+    '<span>Salida: ' + soloFecha(l.fecha_salida) + '</span></div></header>' +
+    '<div class="b-colab"><div><span>Colaborador</span><b>' + escapar(l.nombre) + '</b></div><div><span>Cédula</span><b>' + escapar(l.cedula) + '</b></div>' +
+    '<div><span>Puesto</span><b>' + escapar(l.puesto || '—') + '</b></div><div><span>Motivo</span><b>' + escapar(l.motivo) + '</b></div></div>' +
+    '<div class="b-colab"><div><span>Ingreso</span><b>' + soloFecha(l.fecha_ingreso) + '</b></div><div><span>Antigüedad</span><b>' + (a.anios || 0) + ' a, ' + (a.meses || 0) + ' m, ' + (a.dias || 0) + ' d</b></div>' +
+    '<div><span>Promedio mensual</span><b>' + colonesExacto((l.calculo || {}).promedio_mensual) + '</b></div><div><span>Salario diario</span><b>' + colonesExacto((l.calculo || {}).salario_diario) + '</b></div></div>' +
+    '<div class="b-cols" style="grid-template-columns:1fr"><table style="table-layout:fixed"><colgroup><col><col style="width:24%"></colgroup><thead><tr><th>Concepto</th><th class="m">Monto</th></tr></thead><tbody>' +
+      l.final.map(function (f) { return '<tr><td>' + escapar(f.texto) + '<div style="font-size:.85em;color:#555">' + escapar(f.detalle || '') + (f.cambiado ? ' · ' + escapar(f.nota) : '') + '</div></td><td class="m">' + colonesExacto(f.monto) + '</td></tr>'; }).join('') +
+    '</tbody></table></div>' +
+    '<div class="b-neto"><span>Total a pagar</span><b>' + colonesExacto(l.total) + '</b></div>' +
+    '<p class="r-nota">El salario de los días trabajados hasta la salida se paga en la quincena correspondiente.</p>' +
+    '<div class="b-firma"><div><span></span>Por la empresa</div><div><span></span>Recibí conforme · ' + escapar(l.nombre) + '</div></div></section></div>';
+}
+
+/* ==========================================================================
    USUARIOS
    ========================================================================== */
 async function cargarUsuarios() {
@@ -3283,7 +3478,7 @@ var CATALOGOS = {
   tipo_pago:        { titulo:'Pagos adicionales', ayuda:'Lo que se suma a la quincena además del salario.' },
   tipo_reduccion:   { titulo:'Reducciones', ayuda:'Rebajos del neto que no son vales (por ejemplo, un faltante).' },
   tipo_ausencia:    { titulo:'Ausencias', ayuda:'Cómo afecta cada tipo de ausencia al pago y al saldo de vacaciones.' },
-  tipo_incapacidad: { titulo:'Incapacidades', ayuda:'Quién cubre y cuánto se define en la Fase 5.' },
+  tipo_incapacidad: { titulo:'Incapacidades', ayuda:'Cuánto paga la empresa de cada tipo; el resto lo paga la CCSS o el INS.' },
   motivo_salida:    { titulo:'Motivos de salida', ayuda:'Deciden qué incluye la liquidación.' }
 };
 var ROTULO_ATRIBUTO = {
@@ -3585,9 +3780,17 @@ function pintarCatalogos() {
       '<div class="lista-valores">' + vals.map(function (v) {
         return '<div class="valor' + (v.activo ? '' : ' apagado') + '" data-abrir="catalogo" data-id="' + k + '|' + escapar(v.valor) + '">' +
           '<b>' + escapar(v.valor) + '</b>' + (v.atributo ? '<span class="marbete rol-Encargada">' + escapar(CORTO_ATRIBUTO[v.atributo] || v.atributo) + '</span>' : '') +
+          (k === 'tipo_incapacidad' ? '<span class="marbete">' + escapar(reglaIncTexto(v)) + '</span>' : '') +
           (v.activo ? '' : '<span class="marbete no">Inactivo</span>') + '</div>';
       }).join('') + '</div></div>';
   }).join('') + '</div>';
+}
+
+function reglaIncTexto(c) {
+  var d = Number(c.dias_patrono) || 0, i = Number(c.pct_inicio) || 0, k = Number(c.pct_despues) || 0;
+  if (!d && !k) return 'no paga';
+  if (!d) return k + ' % todos los días';
+  return d + ' día(s) al ' + i + ' %' + (k ? ', después ' + k + ' %' : ', después nada');
 }
 
 /* ---------------- Paneles de edición ---------------- */
@@ -3679,6 +3882,11 @@ function abrirRegistroConfig(tipo, id) {
       (atributos.length > 1 || atributos[0] ? '<div class="campo"><label class="rot">Cómo se comporta en el cálculo</label>' + atributos.map(function (at) {
         return '<label class="opcion"><input type="radio" name="cAtributo" value="' + at + '"' + (at === v.atributo ? ' checked' : '') + dis + '><span>' + escapar(ROTULO_ATRIBUTO[at] || at) + '</span></label>';
       }).join('') + '</div>' : '') +
+      (cat === 'tipo_incapacidad' ? '<div class="caja-suave" style="margin-bottom:12px"><div class="rot" style="margin-bottom:6px">Lo que paga la empresa (lo demás lo paga la CCSS o el INS)</div><div class="rejilla">' +
+        campoTexto('cDiasPat', 'Primeros días', v.dias_patrono !== undefined ? String(v.dias_patrono) : '0', '3', dis) +
+        campoTexto('cPctIni', '% esos días', v.pct_inicio !== undefined ? String(v.pct_inicio) : '0', '50', dis) +
+        campoTexto('cPctDes', '% los días siguientes', v.pct_despues !== undefined ? String(v.pct_despues) : '0', '0', dis) + '</div>' +
+        '<div class="chico">Ley: enfermedad (CCSS) 3 días al 50 %, después nada · maternidad 50 % todos los días · INS: nada. Si la empresa paga más, póngalo aquí.</div></div>' : '') +
       casilla('cActiva', 'Activo (se ofrece al registrar)', v.activo, dis);
     tipo = 'catalogo'; id = cat + '|' + val;
   }
@@ -3735,6 +3943,7 @@ async function guardarRegistroConfig(tipo, id) {
     accion = 'guardarCatalogo'; rotulo = partes[1] || val('cNombre');
     datos = { nuevo: !partes[1], catalogo: partes[0], valor: partes[1] || val('cNombre'),
               atributo: elegido ? elegido.value : '', activo: marcado('cActiva') };
+    if (partes[0] === 'tipo_incapacidad') { datos.dias_patrono = val('cDiasPat'); datos.pct_inicio = val('cPctIni'); datos.pct_despues = val('cPctDes'); }
   }
   var b = document.getElementById('cGuardar');
   var texto = b.textContent;
