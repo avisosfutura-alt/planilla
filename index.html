@@ -700,7 +700,7 @@ var CONFIG = {
 };
 
 /* Tiene que coincidir con BUILD del Codigo.gs publicado. */
-var BUILD_ESPERADO = 'f4e-build-2';
+var BUILD_ESPERADO = 'f4e-build-3';
 
 var ROTULO_ROL = { 'Administrador':'Administrador', 'Encargada de planilla':'Encargada de planilla',
                    'Jefe de area':'Jefe de área', 'Consulta':'Consulta' };
@@ -1709,7 +1709,7 @@ async function abrirNuevoRegistro(tipo) {
     cuerpo += '<div class="campo"><label class="rot" for="rTipo">Tipo</label><select id="rTipo">' + opcionesCatalogo('tipo_ausencia').map(function (c) {
       return '<option value="' + escapar(c.valor) + '">' + escapar(c.valor) + ' — ' + escapar((ROTULO_ATRIBUTO[c.atributo] || '').split(': ')[1] || '') + '</option>'; }).join('') + '</select></div>' +
       '<div class="rejilla">' + campoFecha('rDesde', 'Desde', hoyISO(), '') + campoFecha('rHasta', 'Hasta', hoyISO(), '') + '</div>' +
-      campoTexto('rDias', 'Días', '1', '', '', 'Se calculan solos; cámbielos si fue medio día (0,5).') +
+      campoTexto('rDias', 'Días a rebajar', '1', '', '', 'Se llenan con los días del rango. Si fue medio día o una fracción, corríjalos a mano (ej. 3,5). Es lo que se rebaja.') +
       campoTexto('rNota', 'Nota', '', tipo === 'ausencia' ? 'Ej. número de boleta de incapacidad' : '', '');
   } else {
     if (tipo !== 'vale') cuerpo += '<div class="campo"><label class="rot" for="rSub">Tipo</label><select id="rSub">' +
@@ -2375,7 +2375,7 @@ function pintarAusenciasAm(f) {
   var marcadas = (f && f.ausencias) || [];
   caja.innerHTML = '<div class="caja-suave" style="margin-bottom:12px"><div class="rot" style="margin-bottom:6px">Ausencias sin goce registradas (últimos 60 días)</div>' +
     aus.map(function (a) {
-      return casilla('amAus_' + a.id_ausencia, soloFecha(a.desde) + (a.hasta !== a.desde ? ' al ' + soloFecha(a.hasta) : '') + ' · ' + a.dias + ' día(s)',
+      return casilla('amAus_' + a.id_ausencia, soloFecha(a.desde) + (a.hasta !== a.desde ? ' al ' + soloFecha(a.hasta) : '') + ' · ' + formatoNumero(a.dias, 2).replace(/,00$/, '') + ' día(s)',
         marcadas.indexOf(a.id_ausencia) !== -1, ' data-aus="' + a.id_ausencia + '"');
     }).join('') + '<div class="chico">Las que marque llenan las fechas del documento.</div></div>';
   Array.prototype.forEach.call(caja.querySelectorAll('[data-aus]'), function (c) {
