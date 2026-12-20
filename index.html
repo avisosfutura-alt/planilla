@@ -377,6 +377,38 @@ body.escribiendo #avisoCargando{opacity:0!important}
 .enlace{background:none;border:0;color:var(--indigo);font-weight:700;cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:3px;font-size:.9rem}
 .hx-pagar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:space-between}
 
+.seg-filtros{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+.seg-filtros button{background:var(--superficie-2);border:1px solid var(--borde);border-radius:20px;padding:6px 13px;font-weight:600;font-size:.84rem;cursor:pointer;color:var(--tinta-2)}
+.seg-filtros button span{background:var(--indigo-100);color:var(--indigo);border-radius:10px;padding:0 7px;margin-left:4px;font-size:.75rem}
+.seg-filtros button.activo{background:var(--indigo);color:#fff;border-color:var(--indigo)}
+.seg-filtros button.activo span{background:rgba(255,255,255,.2);color:#fff}
+textarea{width:100%;background:var(--superficie);border:1px solid var(--borde-2);border-radius:10px;padding:9px 12px;resize:vertical;line-height:1.45}
+textarea:focus{outline:0;border-color:var(--indigo);box-shadow:0 0 0 3px var(--indigo-100)}
+textarea:disabled{background:var(--superficie-2);color:var(--tinta-3)}
+.am-barra{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.am-barra .btn{padding:5px 11px;font-size:.85rem}
+.am-hoja{background:var(--superficie-2);border-radius:12px;padding:14px}
+.am-doc{background:#fff;border:1px solid var(--borde);box-shadow:0 2px 10px rgba(20,20,60,.06);padding:28px 32px;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.55;color:#111;min-height:300px}
+.am-doc:focus{outline:2px solid var(--indigo-100)}
+.am-doc p{margin:0 0 11px;text-align:justify}
+.am-firmas{width:100%;border-collapse:collapse;margin:26px 0 10px}
+.am-firmas td{width:50%;vertical-align:top;padding:0 10px 0 0;font-size:.92em}
+.am-nota{font-size:.85em;color:#444;margin-top:18px!important}
+.am-info{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.am-info .chico{margin-left:4px}
+.exp-rejilla{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.exp-cat{border:1px solid var(--borde);border-radius:10px;padding:10px 12px}
+.exp-cat-t{font-weight:700;font-size:.85rem;color:var(--tinta);margin-bottom:6px}
+.exp-cat-t span{color:var(--tinta-3);font-weight:600;margin-left:4px}
+.exp-doc{display:flex;flex-direction:column;padding:5px 0;border-top:1px dashed var(--borde)}
+.exp-doc:first-of-type{border-top:0}
+.exp-doc .enlace{text-align:left;font-size:.88rem}
+.exp-amon{border:1px solid var(--oro-50);background:var(--oro-50);border-radius:10px;padding:8px 12px;margin-bottom:10px}
+.doc-vista{display:block;max-width:100%;margin:0 auto;border-radius:8px;border:1px solid var(--borde)}
+.doc-vista.pdf{width:100%;height:70vh}
+.aviso.clic{cursor:pointer}
+a.btn{text-decoration:none}
+
 /* ---------------- Celular ---------------- */
 @media (max-width:1180px){ .kpis{grid-template-columns:repeat(3,1fr)} }
 @media (max-width:900px){
@@ -417,6 +449,8 @@ body.escribiendo #avisoCargando{opacity:0!important}
   .hx-enc{display:none}
   .hx-movil{display:block;font-size:.7rem;color:var(--tinta-3);font-weight:600}
   .hx-dia input.hx-h{max-width:none}
+  .am-doc{padding:16px 14px;font-size:13px}
+  .am-firmas td{display:block;width:auto;margin-bottom:18px}
 }
 
 /* ==========================================================================
@@ -444,6 +478,7 @@ body.escribiendo #avisoCargando{opacity:0!important}
 .b-cols td{padding:3px 0;border-bottom:1px dotted #999}
 .b-cols tfoot td{border-top:1px solid #000;border-bottom:0;font-weight:700}
 .m{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.b-cols th.m{text-align:right}
 .vacio-b{color:#555;font-style:italic}
 .b-neto{display:flex;justify-content:space-between;align-items:center;border:2px solid #000;padding:6px 10px;margin:12px 0;font-size:12pt}
 .b-neto b{font-size:14pt}
@@ -455,6 +490,8 @@ body.escribiendo #avisoCargando{opacity:0!important}
 .impresion.media .boleta{border-style:dashed}
 .impresion.media .b-firma{margin-top:10px}.impresion.media .b-neto{margin:6px 0}
 .impresion.resumen{position:relative;page:horizontal}
+.impresion.amon .am-doc{border:0;box-shadow:none;padding:0;font-size:11pt;min-height:0}
+.impresion.amon header{margin-bottom:18px}
 @page horizontal{size:letter landscape;margin:10mm}
 .r-tabla th{border-bottom:1px solid #000;text-align:right;font-size:8pt;padding:3px 2px}
 .r-tabla th:nth-child(-n+2){text-align:left}
@@ -576,6 +613,12 @@ body.escribiendo #avisoCargando{opacity:0!important}
         <div id="cuerpoHx"></div>
       </section>
 
+      <!-- AMONESTACIONES -->
+      <section class="pantalla" id="pantallaAmonestaciones">
+        <div id="avisoAm"></div>
+        <div id="cuerpoAm"></div>
+      </section>
+
       <!-- USUARIOS -->
       <section class="pantalla" id="pantallaUsuarios">
         <div class="tarjeta">
@@ -657,7 +700,7 @@ var CONFIG = {
 };
 
 /* Tiene que coincidir con BUILD del Codigo.gs publicado. */
-var BUILD_ESPERADO = 'f3-build-1';
+var BUILD_ESPERADO = 'f4e-build-1';
 
 var ROTULO_ROL = { 'Administrador':'Administrador', 'Encargada de planilla':'Encargada de planilla',
                    'Jefe de area':'Jefe de área', 'Consulta':'Consulta' };
@@ -688,6 +731,9 @@ var estado = { token:null, usuario:null, permisos:{}, roles:[], resumen:{}, empr
 var MENSAJE_ESPERA = {
   cerrarQuincena: 'Cerrando la quincena y numerando las boletas…',
   pagarExtras: 'Pagando la semana y numerando las boletas…',
+  subirDocumento: 'Subiendo el archivo al expediente…',
+  guardarAmonestacion: 'Guardando la amonestación…',
+  aprobarAmonestacion: 'Aprobando y guardando el PDF en el expediente…',
   guardarExtras: 'Guardando las horas…',
   buscarFeriados: 'Leyendo la carta del MTSS…',
   iniciarQuincena: 'Iniciando la quincena…',
@@ -734,7 +780,7 @@ function terminarEspera(escribe, b) {
 
 async function api(accion, datos) {
   var escribe = ['ping', 'login', 'usuarios', 'bitacora', 'parametros', 'configuracion', 'empleados',
-                 'empleado', 'registros', 'quincenas', 'verQuincena', 'extrasSemana', 'pagosExtras'].indexOf(accion) === -1;
+                 'empleado', 'registros', 'quincenas', 'verQuincena', 'extrasSemana', 'pagosExtras', 'amonestaciones', 'verAmonestacion', 'expediente', 'verDocumento'].indexOf(accion) === -1;
   var b = accion === 'login' ? null : empezarEspera(escribe, accion);
   try { return await apiSinEspera(accion, datos); }
   finally { if (accion !== 'login') terminarEspera(escribe, b); }
@@ -743,7 +789,7 @@ async function api(accion, datos) {
 async function apiSinEspera(accion, datos) {
   /* Solo se reintenta lo que no escribe. Repetir un guardado que sí entró lo
      duplicaría. La lista es de permitidos, nunca de prohibidos. */
-  var LECTURAS = ['ping', 'login', 'usuarios', 'bitacora', 'parametros', 'configuracion', 'empleados', 'empleado', 'registros', 'quincenas', 'verQuincena', 'extrasSemana', 'pagosExtras'];
+  var LECTURAS = ['ping', 'login', 'usuarios', 'bitacora', 'parametros', 'configuracion', 'empleados', 'empleado', 'registros', 'quincenas', 'verQuincena', 'extrasSemana', 'pagosExtras', 'amonestaciones', 'verAmonestacion', 'expediente', 'verDocumento'];
   var reintentos = LECTURAS.indexOf(accion) !== -1 ? 2 : 0;
   for (var intento = 0; ; intento++) {
     var r = await unaPeticion(accion, datos, intento + 1);
@@ -824,6 +870,7 @@ async function alRecibirCredencial(respuesta) {
   estado.permisos = r.permisos || {};
   estado.roles = r.roles || [];
   estado.resumen = r.resumen || {};
+  estado.porAprobarAm = r.por_aprobar_am || 0;
   estado.empresas = r.empresas || [];
   estado.build = r.build || '';
   estado.columnasFaltantes = r.columnas_faltantes || [];
@@ -877,6 +924,7 @@ var MENU = [
   { id:'Personal',    rotulo:'Personal',      icono:'personas',  ver:function(p){ return p.verEmpleados; } },
   { id:'Quincenas',   rotulo:'Quincenas',     icono:'quincena',  ver:function(p){ return p.verMontos; } },
   { id:'Extras',      rotulo:'Horas extra',   icono:'reloj',     ver:function(p){ return p.registrarExtras || p.verMontos; } },
+  { id:'Amonestaciones', rotulo:'Amonestaciones', icono:'alerta', ver:function(p){ return p.crearAmonestacion; } },
   { id:'Vacaciones',  rotulo:'Vacaciones', icono:'sol', fase:'Fase 4', ver:function(p){ return p.verMontos; } },
   { id:'Liquidaciones', rotulo:'Liquidaciones', icono:'salida', fase:'Fase 5', ver:function(p){ return p.verMontos; } },
   { id:'Reportes',    rotulo:'Reportes',      icono:'reporte',   fase:'Fase 5',  ver:function(p){ return p.verMontos; } },
@@ -909,7 +957,7 @@ function abrirMenu(si) {
   document.getElementById('veloMenu').classList.toggle('visible', si);
 }
 
-var TITULOS = { Inicio:['Nómina','Inicio'], Personal:['Gestión','Personal'], Quincenas:['Gestión','Quincenas'], Extras:['Gestión','Horas extra'], Usuarios:['Administración','Usuarios'],
+var TITULOS = { Inicio:['Nómina','Inicio'], Personal:['Gestión','Personal'], Quincenas:['Gestión','Quincenas'], Extras:['Gestión','Horas extra'], Amonestaciones:['Gestión','Amonestaciones'], Usuarios:['Administración','Usuarios'],
                 Configuracion:['Administración','Configuración'], Bitacora:['Administración','Bitácora'] };
 
 function irA(id) {
@@ -930,6 +978,7 @@ function irA(id) {
   if (id === 'Personal') cargarPersonal();
   if (id === 'Quincenas') { estado.qAbierta = null; cargarQuincenas(); }
   if (id === 'Extras') cargarExtras();
+  if (id === 'Amonestaciones') cargarAmonestaciones();
   if (id === 'Bitacora') cargarBitacora();
 }
 
@@ -956,6 +1005,7 @@ function pintarFiltroEmpresas() {
       if (estado.pantalla === 'Personal' && estado.personal) { pintarFiltroAreas(); pintarPersonal(); }
       if (estado.pantalla === 'Quincenas' && !estado.qAbierta) pintarQ();
       if (estado.pantalla === 'Extras') cargarExtras();
+      if (estado.pantalla === 'Amonestaciones') cargarAmonestaciones();
     };
   });
 }
@@ -1003,14 +1053,16 @@ function pintarInicio() {
 
   var mensajeRol = '';
   if (estado.usuario.rol === 'Jefe de area') {
-    mensajeRol = '<div class="aviso info">' + icono('info') + '<div>Registre las <b>horas extra</b> de su gente en el menú «Horas extra». Puede corregirlas hasta el sábado de pago.</div></div>';
+    mensajeRol = '<div class="aviso info">' + icono('info') + '<div>Registre las <b>horas extra</b> de su gente en el menú «Horas extra». Puede corregirlas hasta el sábado de pago. Las <b>amonestaciones</b> se crean en su menú y las aprueba la encargada.</div></div>';
   } else if (estado.usuario.rol !== 'Administrador') {
     mensajeRol = '<div class="aviso info">' + icono('info') + '<div>Las pantallas de personal, quincenas y reportes se van habilitando en el menú conforme avanza la construcción.</div></div>';
   }
 
   document.getElementById('inicioContenido').innerHTML =
     '<div class="saludo"><div><h2>' + saludo + ', ' + escapar(nombre) + '</h2><p>' + escapar(capital(fecha)) + '</p></div></div>' +
-    mensajeRol + (estado.usuario.rol === 'Jefe de area' ? '' : '<div class="kpis">' + kpis + '</div>') +
+    mensajeRol + (estado.porAprobarAm ? '<div class="aviso alerta clic" onclick="estado.amFiltro=\'por_aprobar\';irA(\'Amonestaciones\')">' + icono('alerta') +
+      '<div>Hay <b>' + estado.porAprobarAm + '</b> amonestación(es) por aprobar. Recuerde que hay un mes de plazo desde que se conoció la falta. <u>Revisarlas</u></div></div>' : '') +
+    (estado.usuario.rol === 'Jefe de area' ? '' : '<div class="kpis">' + kpis + '</div>') +
     '<div class="' + (estado.usuario.rol === 'Administrador' ? 'cols' : '') + '">' +
       '<div class="tarjeta"><div class="tarjeta-cab"><div><h2>Empresas</h2><div class="tenue">Cada una firma sus propias boletas de pago.</div></div></div>' + empresas + '</div>' +
       (estado.usuario.rol !== 'Administrador' ? '' : '<div class="tarjeta"><div class="tarjeta-cab"><div><h2>Puesta en marcha</h2><div class="tenue">' + hechos + ' de ' + pasos.length + ' listos</div></div></div>' +
@@ -1179,6 +1231,7 @@ function abrirColaborador(id) {
       '<div class="rejilla">' + campoFecha('pRige', 'Rige desde', estado.personal.hoy, '') + campoTexto('pNota', 'Motivo (opcional)', '', 'Ej. Aumento anual', '') + '</div></div>') +
 
     (nuevo ? '' : '<div class="seccion-ficha"><h3>' + icono('bitacora') + 'Historial laboral</h3><div id="histLaboral" class="chico">Cargando…</div></div>') +
+    (nuevo || !estado.permisos.verExpediente ? '' : '<div class="seccion-ficha" id="seccionExpediente"><h3>' + icono('bitacora') + 'Expediente</h3><div id="expediente" class="chico">Cargando…</div></div>') +
     '<div id="pAviso" style="margin-top:12px"></div>';
 
   abrirPanel(nuevo ? 'Nuevo colaborador' : 'Ficha del colaborador', cuerpo,
@@ -1198,6 +1251,7 @@ function abrirColaborador(id) {
   aplicarExterno(true); mostrarSalida(); mostrarQuincena();
   var g = document.getElementById('pGuardar'); if (g) g.onclick = function () { guardarColaborador(nuevo ? '' : e.id_empleado); };
   if (!nuevo) cargarHistorialLaboral(e.id_empleado);
+  if (!nuevo && estado.permisos.verExpediente) cargarExpediente(e.id_empleado);
   var pE = document.getElementById('pEliminar');
   if (pE) pE.onclick = async function () {
     if (!await confirmar({ titulo: '¿Eliminar a ' + e.nombre + '?', icono: 'alerta', peligro: true, aceptar: 'Eliminar',
@@ -2101,6 +2155,595 @@ function htmlBoletasHx(r, formato) {
 }
 
 /* ==========================================================================
+   AMONESTACIONES
+   El jefe crea las de su gente y quedan por aprobar. La encargada revisa,
+   corrige, aprueba (se numeran y se guardan en el expediente) e imprime.
+   ========================================================================== */
+estado.am = null;
+estado.amFiltro = 'por_aprobar';
+var ESTADO_AM = {
+  por_aprobar: ['Por aprobar', 'falta'], devuelta: ['Devuelta', 'no'], aprobada: ['Aprobada', 'si'], anulada: ['Anulada', 'rol-Consulta']
+};
+var MESES_LARGOS = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','setiembre','octubre','noviembre','diciembre'];
+var CONSECUENCIA_AM = {
+  'Llamada de atención': 'Por este medio se le hace un llamado de atención para que corrija esta conducta. La empresa confía en que no se repetirá; de lo contrario, podrá aplicar las medidas disciplinarias que correspondan.',
+  'Amonestación escrita': 'La presente constituye una amonestación escrita. Se le advierte que la reincidencia en esta falta, o en otras de igual o mayor gravedad, podrá dar lugar a sanciones más severas, de conformidad con el Código de Trabajo.',
+  'Apercibimiento final': 'La presente constituye un apercibimiento formal. Se le advierte expresamente que, si incurre nuevamente en esta falta, la empresa podrá dar por terminado su contrato de trabajo sin responsabilidad patronal, de conformidad con el artículo 81 del Código de Trabajo.'
+};
+
+function fechaLarga(iso) {
+  var p = String(iso).split('-').map(Number);
+  return p[2] + ' de ' + MESES_LARGOS[p[1] - 1] + ' de ' + p[0];
+}
+
+/* "el 8 de diciembre de 2026" · "entre el 3 y el 9 de diciembre de 2026" · "los días 3, 8 y 9 de diciembre de 2026" */
+function fechasTexto(desde, hasta, dias) {
+  var y = function (lista) { return lista.length < 2 ? lista[0] : lista.slice(0, -1).join(', ') + ' y ' + lista[lista.length - 1]; };
+  if (dias && dias.length > 1) {
+    var porMes = [], anio = dias[0].slice(0, 4), mismoAnio = dias.every(function (d) { return d.slice(0, 4) === anio; });
+    dias.forEach(function (d) {
+      var g = porMes[porMes.length - 1], mes = d.slice(0, 7);
+      if (!g || g.mes !== mes) porMes.push(g = { mes: mes, dias: [] });
+      g.dias.push(Number(d.slice(8)));
+    });
+    return 'los días ' + y(porMes.map(function (g) {
+      var p = g.mes.split('-').map(Number);
+      return y(g.dias.map(String)) + ' de ' + MESES_LARGOS[p[1] - 1] + (mismoAnio ? '' : ' de ' + p[0]);
+    })) + (mismoAnio ? ' de ' + anio : '');
+  }
+  if (dias && dias.length === 1) return 'el ' + fechaLarga(dias[0]);
+  if (!hasta || hasta === desde) return 'el ' + fechaLarga(desde);
+  if (desde.slice(0, 7) === hasta.slice(0, 7)) return 'entre el ' + Number(desde.slice(8)) + ' y el ' + fechaLarga(hasta);
+  return 'entre el ' + fechaLarga(desde) + ' y el ' + fechaLarga(hasta);
+}
+
+/* Solo formato básico: el texto pasa por el navegador de otras personas. */
+var ETIQUETAS_DOC = ['P','BR','B','STRONG','I','EM','U','UL','OL','LI','TABLE','TBODY','TR','TD','DIV','SPAN','H3'];
+function limpiarDoc(html) {
+  var doc = new DOMParser().parseFromString('<div>' + (html || '') + '</div>', 'text/html');
+  (function limpiar(n) {
+    Array.prototype.slice.call(n.childNodes).forEach(function (h) {
+      if (h.nodeType === 3) return;
+      if (h.nodeType !== 1 || ETIQUETAS_DOC.indexOf(h.tagName) === -1) {
+        if (h.nodeType === 1 && ['SCRIPT','STYLE','IFRAME','OBJECT','EMBED'].indexOf(h.tagName) === -1) {
+          limpiar(h); while (h.firstChild) n.insertBefore(h.firstChild, h);
+        }
+        n.removeChild(h); return;
+      }
+      Array.prototype.slice.call(h.attributes).forEach(function (a) { if (a.name !== 'class') h.removeAttribute(a.name); });
+      limpiar(h);
+    });
+  })(doc.body.firstChild);
+  return doc.body.firstChild.innerHTML;
+}
+
+function parrafos(texto) {
+  return String(texto || '').split(/\n\s*\n/).map(function (p) { return p.trim(); }).filter(String)
+    .map(function (p) { return '<p>' + escapar(p).replace(/\n/g, '<br>') + '</p>'; }).join('');
+}
+
+/** Arma el documento a partir del machote y los datos del formulario. */
+function generarDocumentoAm(f) {
+  var p = f.persona, m = f.machote, emp = estado.empresas.filter(function (x) { return x.id_empresa === p.id_empresa; })[0] || {};
+  var ant = (estado.am.antecedentes || []).filter(function (x) { return x.id_empleado === p.id_empleado && x.numero !== f.numero; });
+  var antecedentes = ant.length ? 'Se deja constancia de que esta falta se suma a: ' + ant.map(function (x) {
+    return x.tipo.toLowerCase() + ' ' + x.numero + ' del ' + soloFecha(x.fecha) + ' (' + x.motivo.toLowerCase() + ')';
+  }).join('; ') + '.' : '';
+  var marcas = { nombre: p.nombre, fechas: fechasTexto(f.hechos_desde, f.hechos_hasta, f.dias), hechos: f.hechos,
+                 antecedentes: antecedentes, consecuencia: CONSECUENCIA_AM[f.tipo] || '', empresa: emp.razon_social || '' };
+  var cuerpo = String(m.cuerpo || '').split(/\n\s*\n/).map(function (par) {
+    var t = par.replace(/\{\{(\w+)\}\}/g, function (x, k) { return marcas[k] !== undefined ? marcas[k] : x; }).trim();
+    return t;
+  }).filter(String).join('\n\n');
+  return '<p>San José, ' + fechaLarga(f.fecha_documento) + '</p>' +
+    '<p>Señor(a)<br><b>' + escapar(p.nombre) + '</b><br>Cédula: ' + escapar(p.cedula) + '<br>Puesto: ' + escapar(p.puesto || '—') +
+    ' · Área: ' + escapar(p.area || '—') + '<br>Presente</p>' +
+    '<p><b>Asunto: ' + escapar(f.tipo) + ' por ' + escapar(m.asunto) + '</b></p>' +
+    '<p>Estimado(a) colaborador(a):</p>' + parrafos(cuerpo) +
+    '<p>Si lo desea, puede presentar por escrito su descargo, con las pruebas que considere pertinentes, dentro de los tres días hábiles siguientes al recibo de esta comunicación. Una copia de este documento se archiva en su expediente personal.</p>' +
+    '<p>Atentamente,</p>' +
+    '<table class="am-firmas"><tbody><tr><td>______________________________<br><b>' + escapar(f.firma_nombre) + '</b><br>' + escapar(f.firma_puesto) +
+    '<br>' + escapar(emp.razon_social || '') + '</td><td>______________________________<br>Recibido: <b>' + escapar(p.nombre) + '</b><br>Cédula ' + escapar(p.cedula) +
+    '<br>Fecha: ____________</td></tr></tbody></table>' +
+    '<p class="am-nota">La firma de recibido solo indica que la persona colaboradora recibió este documento. Si se niega a firmarlo, dos testigos dan fe de la entrega:</p>' +
+    '<table class="am-firmas"><tbody><tr><td>______________________________<br>Testigo: nombre y cédula</td><td>______________________________<br>Testigo: nombre y cédula</td></tr></tbody></table>';
+}
+
+/* ---------------- Lista ---------------- */
+async function cargarAmonestaciones() {
+  var caja = document.getElementById('cuerpoAm');
+  caja.classList.add('cargando');
+  var r = await api('amonestaciones', { id_empresa: estado.empresaFiltro });
+  caja.classList.remove('cargando');
+  if (!r.ok) { caja.innerHTML = errorHtml(r); return; }
+  estado.am = r;
+  estado.porAprobarAm = r.por_aprobar;
+  if (!estado.permisos.aprobarAmonestacion && estado.amFiltro === 'por_aprobar' && !r.lista.some(function (a) { return a.estado === 'por_aprobar'; })) estado.amFiltro = 'todas';
+  pintarAmonestaciones();
+}
+
+function pintarAmonestaciones() {
+  var r = estado.am, aprueba = !!estado.permisos.aprobarAmonestacion;
+  var cuenta = function (e) { return r.lista.filter(function (a) { return e === 'todas' || a.estado === e; }).length; };
+  var filtros = [['por_aprobar', 'Por aprobar'], ['devuelta', 'Devueltas'], ['aprobada', 'Aprobadas'], ['anulada', 'Anuladas'], ['todas', 'Todas']];
+  var lista = r.lista.filter(function (a) { return estado.amFiltro === 'todas' || a.estado === estado.amFiltro; });
+  var cab = '<div class="tarjeta"><div class="tarjeta-cab"><div><h2>Amonestaciones</h2><div class="tenue">' +
+    (aprueba ? 'Las que crean los jefes llegan aquí por aprobar. Al aprobarlas se numeran y se guardan en el expediente.'
+             : 'Las que usted crea pasan a la encargada para aprobarlas antes de imprimirlas.') + '</div></div>' +
+    '<div class="acciones"><button class="btn" onclick="abrirFormAm()"' + (r.personas.length ? '' : ' disabled') + '>' + icono('mas') + 'Crear amonestación</button></div></div>' +
+    '<div class="seg-filtros">' + filtros.map(function (f) {
+      var n = cuenta(f[0]);
+      return '<button data-f="' + f[0] + '" class="' + (estado.amFiltro === f[0] ? 'activo' : '') + '">' + f[1] + (n ? ' <span>' + n + '</span>' : '') + '</button>';
+    }).join('') + '</div></div>';
+  var tabla = lista.length ? '<div class="tarjeta"><table class="tabla adaptable"><thead><tr><th>Colaborador</th><th>Motivo</th><th>Hechos</th><th>Estado</th><th>Creada por</th></tr></thead><tbody>' +
+    lista.map(function (a) {
+      var est = ESTADO_AM[a.estado] || [a.estado, ''];
+      var plazo = a.estado === 'por_aprobar' && a.dias_plazo > r.aviso_plazo
+        ? '<div class="chico" style="color:var(--rojo)">⚠ ' + (a.dias_plazo > r.plazo ? 'venció el plazo' : 'quedan ' + (r.plazo - a.dias_plazo) + ' día(s) de plazo') + '</div>' : '';
+      return '<tr class="clic" data-id="' + a.id_amonestacion + '"><td class="principal" data-r="">' + personaHtml(a.nombre, a.area) + '</td>' +
+        '<td data-r="Motivo"><b>' + escapar(a.motivo) + '</b><div class="chico">' + escapar(a.tipo) + '</div></td>' +
+        '<td data-r="Hechos">' + soloFecha(a.hechos_desde) + (a.hechos_hasta !== a.hechos_desde ? ' al ' + soloFecha(a.hechos_hasta) : '') + plazo + '</td>' +
+        '<td data-r="Estado"><span class="marbete ' + est[1] + '">' + est[0] + '</span>' + (a.numero ? '<div class="chico">' + escapar(a.numero) + '</div>' : '') + '</td>' +
+        '<td data-r="Creada por">' + escapar(a.creada_por_nombre) + '<div class="chico">' + soloFecha(a.creada_en) + '</div></td></tr>';
+    }).join('') + '</tbody></table></div>'
+    : '<div class="tarjeta vacio">' + (r.lista.length ? 'No hay amonestaciones en este grupo.' : 'Todavía no hay amonestaciones' + (estado.empresaFiltro ? ' en esta empresa.' : '.')) + '</div>';
+  document.getElementById('cuerpoAm').innerHTML = cab + tabla;
+  Array.prototype.forEach.call(document.querySelectorAll('#cuerpoAm .seg-filtros button'), function (b) {
+    b.onclick = function () { estado.amFiltro = b.dataset.f; pintarAmonestaciones(); };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('#cuerpoAm tr.clic'), function (tr) { tr.onclick = function () { abrirAmonestacion(tr.dataset.id); }; });
+}
+
+async function asegurarDatosAm() {
+  if (estado.am) return true;
+  var r = await api('amonestaciones', {});
+  if (!r.ok) { alert('No se pudieron cargar los datos: ' + ((r.errores || [])[0] || r.error)); return false; }
+  estado.am = r; return true;
+}
+
+/* ---------------- Formulario ---------------- */
+/** previo: amonestación existente (para corregir) · idPersona: viene de la ficha. */
+async function abrirFormAm(previo, idPersona) {
+  if (!await asegurarDatosAm()) return;
+  var r = estado.am, f = previo || {};
+  var ult = {}; try { ult = JSON.parse(localStorage.getItem('nomina_firma_am') || '{}'); } catch (e) {}
+  var personas = r.personas, sel = f.id_empleado || idPersona || '';
+  var cuerpo =
+    (f.estado === 'devuelta' ? '<div class="aviso error">' + icono('alerta') + '<div><b>Devuelta para corregir:</b> ' + escapar(f.motivo_devolucion) + '</div></div>' : '') +
+    '<div class="seccion-ficha"><h3>' + icono('personas') + 'Persona y motivo</h3><div class="rejilla">' +
+      '<div class="campo"><label class="rot" for="amPersona">Colaborador</label><select id="amPersona"' + (previo && previo.id_amonestacion ? ' disabled' : '') + '><option value="">Escoja…</option>' +
+        personas.map(function (p) { return '<option value="' + p.id_empleado + '"' + (p.id_empleado === sel ? ' selected' : '') + '>' + escapar(p.nombre) + ' · ' + escapar(p.area) + '</option>'; }).join('') +
+        (previo && !personas.some(function (p) { return p.id_empleado === sel; }) ? '<option value="' + sel + '" selected>' + escapar(f.nombre) + '</option>' : '') + '</select></div>' +
+      '<div class="campo"><label class="rot" for="amMotivo">Motivo</label><select id="amMotivo"><option value="">Escoja…</option>' +
+        r.machotes.map(function (m) { return '<option value="' + m.id_machote + '"' + (m.motivo === f.motivo ? ' selected' : '') + '>' + escapar(m.motivo) + '</option>'; }).join('') + '</select></div>' +
+      '<div class="campo"><label class="rot" for="amTipo">Tipo</label><select id="amTipo">' +
+        r.tipos.map(function (t) { return '<option' + (t === (f.tipo || 'Amonestación escrita') ? ' selected' : '') + '>' + t + '</option>'; }).join('') + '</select></div>' +
+    '</div><div id="amAntecedentes"></div></div>' +
+    '<div class="seccion-ficha"><h3>' + icono('calendario') + 'Hechos</h3><div id="amAusencias"></div><div class="rejilla">' +
+      campoFecha('amDesde', 'Fecha de los hechos (desde)', f.hechos_desde || '', '') +
+      campoFecha('amHasta', 'Hasta (si fue más de un día)', f.hechos_hasta || '', '') +
+      campoFecha('amConoce', 'La empresa se enteró el', f.fecha_conocimiento || '', '') +
+    '</div><div id="amPlazo"></div>' +
+      '<div class="campo"><label class="rot" for="amHechos">Qué pasó (con detalle: hora, lugar, testigos)</label><textarea id="amHechos" rows="4" placeholder="Ej. No se presentó a laborar ni avisó. Se le llamó al teléfono a las 9:00 a. m. sin respuesta.">' + escapar(f.hechos || '') + '</textarea></div></div>' +
+    '<div class="seccion-ficha"><h3>' + icono('bitacora') + 'Firma y fecha</h3><div class="rejilla">' +
+      campoTexto('amFirma', 'Firma por la empresa', f.firma_nombre || ult.nombre || estado.usuario.nombre || '', 'Nombre de quien firma', '') +
+      campoTexto('amFirmaPuesto', 'Puesto de quien firma', f.firma_puesto || ult.puesto || '', 'Ej. Jefe de bodega', '') +
+      campoFecha('amFecha', 'Fecha del documento', f.fecha_documento || r.hoy, '') +
+    '</div></div><div id="amAviso"></div>';
+  var existe = !!(previo && previo.id_amonestacion);
+  abrirPanel(existe ? 'Corregir amonestación' : 'Crear amonestación', cuerpo,
+    '<button class="btn" id="amCrear">' + icono('bitacora') + (previo && previo.contenido ? 'Volver a armar el borrador' : 'Crear borrador') + '</button>' +
+    (previo && f.contenido ? '<button class="btn sec" id="amSeguir">Seguir con el texto guardado</button>' : '') +
+    '<button class="btn sec" onclick="cerrarPanel()">Cancelar</button>', true);
+
+  var tipoTocado = !!f.tipo;
+  document.getElementById('amTipo').onchange = function () { tipoTocado = true; };
+  var refrescar = function () {
+    pintarAusenciasAm(f); pintarAntecedentesAm(); revisarPlazoAm();
+    if (!tipoTocado) {   // sugiere: si ya tiene una por el mismo motivo en 12 meses, apercibimiento final
+      var m = machoteAm(val('amMotivo')), id = val('amPersona');
+      var mismo = m && (estado.am.antecedentes || []).some(function (x) { return x.id_empleado === id && x.motivo === m.motivo; });
+      document.getElementById('amTipo').value = mismo ? 'Apercibimiento final' : 'Amonestación escrita';
+    }
+  };
+  document.getElementById('amPersona').onchange = refrescar;
+  document.getElementById('amMotivo').onchange = refrescar;
+  ['amDesde', 'amHasta', 'amConoce'].forEach(function (i) { document.getElementById(i).addEventListener('change', revisarPlazoAm); });
+  document.getElementById('amDesde').addEventListener('change', function () { if (!val('amHasta') || val('amHasta') < val('amDesde')) document.getElementById('amHasta').value = val('amDesde'); revisarPlazoAm(); });
+  refrescar();
+  document.getElementById('amCrear').onclick = function () {
+    var datos = leerFormAm(); if (!datos) return;
+    if (previo) { datos.id_amonestacion = previo.id_amonestacion || ''; datos.numero = previo.numero || ''; }
+    datos.contenido = generarDocumentoAm(datos);
+    abrirEditorAm(datos);
+  };
+  var seguir = document.getElementById('amSeguir');
+  if (seguir) seguir.onclick = function () {
+    var datos = leerFormAm(); if (!datos) return;
+    datos.id_amonestacion = previo.id_amonestacion || ''; datos.contenido = f.contenido;
+    abrirEditorAm(datos);
+  };
+}
+
+function personaAm(id) { return estado.am.personas.filter(function (p) { return p.id_empleado === id; })[0]; }
+function machoteAm(id) { return estado.am.machotes.filter(function (m) { return m.id_machote === id; })[0]; }
+
+function pintarAusenciasAm(f) {
+  var caja = document.getElementById('amAusencias'), m = machoteAm(val('amMotivo')), id = val('amPersona');
+  var aus = (estado.am.ausencias || []).filter(function (a) { return a.id_empleado === id; });
+  if (!m || m.atributo !== 'ausencias' || !aus.length) { caja.innerHTML = ''; return; }
+  var marcadas = (f && f.ausencias) || [];
+  caja.innerHTML = '<div class="caja-suave" style="margin-bottom:12px"><div class="rot" style="margin-bottom:6px">Ausencias sin goce registradas (últimos 60 días)</div>' +
+    aus.map(function (a) {
+      return casilla('amAus_' + a.id_ausencia, soloFecha(a.desde) + (a.hasta !== a.desde ? ' al ' + soloFecha(a.hasta) : '') + ' · ' + a.dias + ' día(s)',
+        marcadas.indexOf(a.id_ausencia) !== -1, ' data-aus="' + a.id_ausencia + '"');
+    }).join('') + '<div class="chico">Las que marque llenan las fechas del documento.</div></div>';
+  Array.prototype.forEach.call(caja.querySelectorAll('[data-aus]'), function (c) {
+    c.onchange = function () {
+      var dias = diasAusenciasAm();
+      if (dias.length) { document.getElementById('amDesde').value = dias[0]; document.getElementById('amHasta').value = dias[dias.length - 1]; }
+      revisarPlazoAm();
+    };
+  });
+}
+
+function diasAusenciasAm() {
+  var dias = [];
+  Array.prototype.forEach.call(document.querySelectorAll('#amAusencias [data-aus]:checked'), function (c) {
+    var a = estado.am.ausencias.filter(function (x) { return x.id_ausencia === c.dataset.aus; })[0];
+    for (var d = a.desde; d <= a.hasta; d = sumarDias(d, 1)) if (dias.indexOf(d) === -1) dias.push(d);
+  });
+  return dias.sort();
+}
+
+function pintarAntecedentesAm() {
+  var id = val('amPersona'), caja = document.getElementById('amAntecedentes');
+  var ant = (estado.am.antecedentes || []).filter(function (x) { return x.id_empleado === id; });
+  if (!id) { caja.innerHTML = ''; return; }
+  var m = machoteAm(val('amMotivo')), mismo = m ? ant.filter(function (x) { return x.motivo === m.motivo; }).length : 0;
+  caja.innerHTML = ant.length
+    ? '<div class="aviso info">' + icono('info') + '<div>En los últimos 12 meses tiene <b>' + ant.length + '</b> amonestación(es) aprobada(s)' +
+      (mismo ? ', <b>' + mismo + '</b> por este mismo motivo' : '') + ': ' + ant.map(function (x) { return escapar(x.numero) + ' (' + escapar(x.motivo) + ', ' + soloFecha(x.fecha) + ')'; }).join(', ') +
+      '.' + (mismo ? ' Considere un <b>apercibimiento final</b>.' : '') + '</div></div>'
+    : '<div class="chico" style="margin-top:-6px">Sin amonestaciones en los últimos 12 meses.</div>';
+}
+
+function revisarPlazoAm() {
+  var caja = document.getElementById('amPlazo'); if (!caja) return;
+  var con = val('amConoce') || val('amHasta') || val('amDesde');
+  if (!con) { caja.innerHTML = ''; return; }
+  var dias = Math.round((new Date(estado.am.hoy + 'T00:00') - new Date(con + 'T00:00')) / 86400000);
+  var r = estado.am;
+  caja.innerHTML = dias > r.plazo
+    ? '<div class="aviso error">' + icono('alerta') + '<div>Pasó más de un mes desde que la empresa conoció la falta. Por el artículo 414 del Código de Trabajo ya no se puede amonestar por esto.</div></div>'
+    : dias > r.aviso_plazo
+      ? '<div class="aviso alerta">' + icono('alerta') + '<div>Quedan <b>' + (r.plazo - dias) + '</b> día(s) para aplicarla: la ley da un mes desde que la empresa conoció la falta, y la encargada todavía tiene que aprobarla.</div></div>'
+      : '<div class="chico" style="margin:-4px 0 10px">Hay un mes desde que la empresa se enteró para aplicarla (art. 414). Si no la escribe, se toma la última fecha de los hechos.</div>';
+}
+
+function leerFormAm() {
+  var p = personaAm(val('amPersona')) || (estado.amEditando && estado.amEditando.persona), m = machoteAm(val('amMotivo'));
+  var errores = [];
+  if (!p) errores.push('Escoja a la persona.');
+  if (!m) errores.push('Escoja el motivo.');
+  if (!val('amDesde')) errores.push('Escriba la fecha de los hechos.');
+  if (!val('amFirma')) errores.push('Escriba quién firma por la empresa.');
+  if (errores.length) { document.getElementById('amAviso').innerHTML = errorHtml({ errores: errores }); document.getElementById('amAviso').scrollIntoView({ block: 'nearest' }); return null; }
+  try { localStorage.setItem('nomina_firma_am', JSON.stringify({ nombre: val('amFirma'), puesto: val('amFirmaPuesto') })); } catch (e) {}
+  var aus = Array.prototype.map.call(document.querySelectorAll('#amAusencias [data-aus]:checked'), function (c) { return c.dataset.aus; });
+  return { persona: p, id_empleado: p.id_empleado, machote: m, motivo: m.motivo, tipo: val('amTipo'),
+    hechos_desde: val('amDesde'), hechos_hasta: val('amHasta') || val('amDesde'), fecha_conocimiento: val('amConoce'),
+    hechos: document.getElementById('amHechos').value.trim(), firma_nombre: val('amFirma'), firma_puesto: val('amFirmaPuesto'),
+    fecha_documento: val('amFecha') || estado.am.hoy, ausencias: aus, dias: aus.length ? diasAusenciasAm() : null };
+}
+
+/* ---------------- Editor ---------------- */
+function abrirEditorAm(datos) {
+  estado.amEditando = datos;
+  var aprueba = !!estado.permisos.aprobarAmonestacion;
+  var barra = '<div class="am-barra">' + [['bold', '<b>N</b>', 'Negrita'], ['italic', '<i>K</i>', 'Cursiva'], ['underline', '<u>S</u>', 'Subrayado'],
+    ['insertUnorderedList', '• Lista', 'Lista']].map(function (b) {
+      return '<button type="button" class="btn sec" data-cmd="' + b[0] + '" title="' + b[2] + '">' + b[1] + '</button>';
+    }).join('') + '<span class="chico">Puede escribir, borrar o agregar lo que necesite directamente en el documento.</span></div>';
+  abrirPanel('Borrador · ' + datos.persona.nombre, barra + '<div class="am-hoja"><div id="amDoc" class="am-doc" contenteditable="true">' + limpiarDoc(datos.contenido) + '</div></div><div id="amAviso2"></div>',
+    (aprueba ? '<button class="btn" id="amAprobar">' + icono('ok') + 'Aprobar e imprimir</button><button class="btn sec" id="amGuardar">Guardar sin aprobar</button>'
+             : '<button class="btn" id="amGuardar">' + icono('ok') + 'Enviar a aprobación</button>') +
+    '<button class="btn sec" id="amVolver">Volver a los datos</button>', true);
+  Array.prototype.forEach.call(document.querySelectorAll('.am-barra [data-cmd]'), function (b) {
+    b.onmousedown = function (e) { e.preventDefault(); document.execCommand(b.dataset.cmd, false, null); };
+  });
+  document.getElementById('amVolver').onclick = async function () {
+    datos.contenido = document.getElementById('amDoc').innerHTML;
+    if (!await confirmar({ titulo: '¿Volver a los datos?', texto: 'Si vuelve a armar el borrador, se pierden los cambios que hizo en el texto.', aceptar: 'Volver' })) return;
+    abrirFormAm(Object.assign({}, datos, { contenido: datos.contenido, nombre: datos.persona.nombre }), datos.id_empleado);
+  };
+  var enviar = async function (aprobar) {
+    var cont = limpiarDoc(document.getElementById('amDoc').innerHTML);
+    var payload = { id_amonestacion: datos.id_amonestacion || '', id_empleado: datos.id_empleado, motivo: datos.motivo, tipo: datos.tipo,
+      hechos_desde: datos.hechos_desde, hechos_hasta: datos.hechos_hasta, fecha_conocimiento: datos.fecha_conocimiento,
+      fecha_documento: datos.fecha_documento, hechos: datos.hechos, firma_nombre: datos.firma_nombre, firma_puesto: datos.firma_puesto,
+      ausencias: datos.ausencias, contenido: cont, aprobar: !!aprobar };
+    if (aprobar && !await confirmar({ titulo: '¿Aprobar la amonestación?', icono: 'ok', aceptar: 'Aprobar',
+          datos: [['Colaborador', datos.persona.nombre], ['Motivo', datos.motivo], ['Tipo', datos.tipo]],
+          nota: 'Se numera, se guarda el PDF en su expediente y queda lista para imprimir. Después no se puede editar: solo anular.' })) return;
+    var r = await api('guardarAmonestacion', payload);
+    if (!r.ok) { document.getElementById('amAviso2').innerHTML = errorHtml(r); document.getElementById('amAviso2').scrollIntoView({ block: 'nearest' }); return; }
+    estado.amEditando = null; cerrarPanel();
+    var idAvisos = estado.pantalla === 'Amonestaciones' ? 'avisoAm' : 'avisoPersonal';
+    if (aprobar) {
+      aviso(idAvisos, r.aviso ? 'alerta' : 'ok', r.aviso || 'Aprobada con el número ' + r.numero + '. Se guardó en el expediente.');
+      await recargarDespuesAm();
+      verYImprimirAm(r.id_amonestacion || datos.id_amonestacion, r.numero);
+    } else {
+      aviso(idAvisos, 'ok', aprueba ? 'Guardada. Queda por aprobar.' : 'Enviada a la encargada para aprobación.');
+      await recargarDespuesAm();
+    }
+  };
+  document.getElementById('amGuardar').onclick = function () { enviar(false); };
+  var ap = document.getElementById('amAprobar'); if (ap) ap.onclick = function () { enviar(true); };
+}
+
+async function recargarDespuesAm() {
+  estado.am = null;
+  if (estado.pantalla === 'Amonestaciones') await cargarAmonestaciones();
+}
+
+/* ---------------- Ver una ---------------- */
+async function abrirAmonestacion(id) {
+  var r = await api('verAmonestacion', { id_amonestacion: id });
+  if (!r.ok) { document.getElementById('avisoAm').innerHTML = errorHtml(r); return; }
+  var a = r.amonestacion, aprueba = !!estado.permisos.aprobarAmonestacion, est = ESTADO_AM[a.estado] || [a.estado, ''];
+  var mia = a.creada_por === estado.usuario.correo;
+  var info = '<div class="am-info"><span class="marbete ' + est[1] + '">' + est[0] + '</span>' + (a.numero ? ' <b>' + escapar(a.numero) + '</b>' : '') +
+    '<span class="chico">Creada por ' + escapar(a.creada_por_nombre) + ' el ' + soloFecha(a.creada_en) +
+    (a.aprobada_por_nombre ? ' · aprobada por ' + escapar(a.aprobada_por_nombre) + ' el ' + soloFecha(a.aprobada_en) : '') + '</span></div>' +
+    (a.estado === 'devuelta' ? '<div class="aviso error">' + icono('alerta') + '<div><b>Devuelta para corregir:</b> ' + escapar(a.motivo_devolucion) + '</div></div>' : '') +
+    (a.estado === 'anulada' ? '<div class="aviso info">' + icono('info') + '<div><b>Anulada:</b> ' + escapar(a.motivo_anulacion) + '</div></div>' : '') +
+    (a.estado === 'por_aprobar' && a.dias_plazo > 21 ? '<div class="aviso alerta">' + icono('alerta') + '<div>' +
+      (a.dias_plazo > 30 ? 'Ya pasó el mes de plazo (art. 414): no se puede aprobar. Anúlela.' : 'Quedan ' + (30 - a.dias_plazo) + ' día(s) del plazo de un mes para aplicarla.') + '</div></div>' : '') +
+    (a.estado === 'aprobada' && !a.archivo_firmada && aprueba ? '<div class="aviso info">' + icono('info') + '<div>Cuando la persona la firme, suba la copia firmada para que quede en su expediente.</div></div>' : '');
+  var pie = '';
+  if (a.estado === 'por_aprobar' && aprueba) pie += '<button class="btn" id="amvAprobar">' + icono('ok') + 'Aprobar e imprimir</button><button class="btn sec" id="amvEditar">Corregir</button><button class="btn sec" id="amvDevolver">Devolver al jefe</button>';
+  if ((a.estado === 'devuelta' || a.estado === 'por_aprobar') && !aprueba && mia) pie += '<button class="btn" id="amvEditar">Corregir</button>';
+  if (a.estado === 'devuelta' && aprueba) pie += '<button class="btn sec" id="amvEditar">Corregir</button>';
+  if (a.estado === 'aprobada') pie += '<button class="btn" id="amvImprimir">' + icono('bitacora') + 'Imprimir</button>' +
+    (aprueba ? '<button class="btn sec" id="amvFirmada">' + (a.archivo_firmada ? 'Cambiar copia firmada' : 'Subir copia firmada') + '</button>' : '');
+  if (a.estado !== 'anulada' && (aprueba || (mia && a.estado !== 'aprobada'))) pie += '<button class="btn peligro" id="amvAnular" style="margin-left:auto">Anular</button>';
+  abrirPanel(a.motivo + ' · ' + a.nombre, info + '<div class="am-hoja"><div class="am-doc">' + limpiarDoc(a.contenido) + '</div></div><div id="amvAviso"></div>',
+    pie + '<button class="btn sec" onclick="cerrarPanel()">Cerrar</button>', true);
+  var b = function (idb, fn) { var el = document.getElementById(idb); if (el) el.onclick = fn; };
+  b('amvEditar', async function () {
+    if (!await asegurarDatosAm()) return;
+    var p = personaAm(a.id_empleado) || { id_empleado: a.id_empleado, nombre: a.nombre, cedula: a.cedula, puesto: a.puesto, area: a.area, id_empresa: a.id_empresa };
+    estado.amEditando = { persona: p };
+    abrirFormAm(a);
+  });
+  b('amvAprobar', async function () {
+    if (!await confirmar({ titulo: '¿Aprobar la amonestación?', icono: 'ok', aceptar: 'Aprobar', datos: [['Colaborador', a.nombre], ['Motivo', a.motivo], ['Tipo', a.tipo]],
+          nota: 'Se numera, se guarda el PDF en su expediente y queda lista para imprimir. Después no se puede editar: solo anular.' })) return;
+    var x = await api('aprobarAmonestacion', { id_amonestacion: a.id_amonestacion });
+    if (!x.ok) { document.getElementById('amvAviso').innerHTML = errorHtml(x); return; }
+    cerrarPanel(); aviso('avisoAm', x.aviso ? 'alerta' : 'ok', x.aviso || 'Aprobada con el número ' + x.numero + '. Se guardó en el expediente.');
+    await recargarDespuesAm(); verYImprimirAm(a.id_amonestacion);
+  });
+  b('amvDevolver', function () {
+    abrirPanel('Devolver al jefe', '<p class="tenue">' + escapar(a.motivo) + ' · ' + escapar(a.nombre) + '</p>' +
+      campoTexto('amdMotivo', '¿Qué debe corregir?', '', 'Ej. Falta la hora en que llegó', '') + '<div id="amdAviso"></div>',
+      '<button class="btn" id="amdOk">Devolver</button><button class="btn sec" onclick="abrirAmonestacion(\'' + a.id_amonestacion + '\')">Cancelar</button>');
+    document.getElementById('amdOk').onclick = async function () {
+      var x = await api('devolverAmonestacion', { id_amonestacion: a.id_amonestacion, motivo: val('amdMotivo') });
+      if (!x.ok) { document.getElementById('amdAviso').innerHTML = errorHtml(x); return; }
+      cerrarPanel(); aviso('avisoAm', 'ok', 'Devuelta a ' + a.creada_por_nombre + ' para corregir.'); recargarDespuesAm();
+    };
+  });
+  b('amvAnular', function () {
+    abrirPanel('Anular amonestación', '<p class="tenue">' + escapar(a.numero || a.motivo) + ' · ' + escapar(a.nombre) + '</p>' +
+      campoTexto('amaMotivo', '¿Por qué se anula?', '', 'Ej. Presentó justificación médica', '') +
+      (a.estado === 'aprobada' ? '<p class="chico">El PDF queda en el expediente marcado como ANULADA.</p>' : '') + '<div id="amaAviso"></div>',
+      '<button class="btn peligro" id="amaOk">Anular</button><button class="btn sec" onclick="abrirAmonestacion(\'' + a.id_amonestacion + '\')">Cancelar</button>');
+    document.getElementById('amaOk').onclick = async function () {
+      var x = await api('anularAmonestacion', { id_amonestacion: a.id_amonestacion, motivo: val('amaMotivo') });
+      if (!x.ok) { document.getElementById('amaAviso').innerHTML = errorHtml(x); return; }
+      cerrarPanel(); aviso('avisoAm', 'ok', 'Amonestación anulada.'); recargarDespuesAm();
+    };
+  });
+  b('amvImprimir', function () { imprimir(htmlAmonestacion(a, r.empresa)); });
+  b('amvFirmada', function () {
+    abrirSubirDocumento({ id_empleado: a.id_empleado, nombre: a.nombre }, { categoria: 'Amonestaciones', vinculo: a.id_amonestacion,
+      descripcion: 'Firmada ' + (a.numero || ''), volver: function () { abrirAmonestacion(a.id_amonestacion); } });
+  });
+}
+
+async function verYImprimirAm(id) {
+  var r = await api('verAmonestacion', { id_amonestacion: id });
+  if (!r.ok) return;
+  if (await confirmar({ titulo: 'Amonestación ' + r.amonestacion.numero, icono: 'ok', aceptar: 'Imprimir', texto: '¿La imprime ahora para que la firmen?' }))
+    imprimir(htmlAmonestacion(r.amonestacion, r.empresa));
+}
+
+function htmlAmonestacion(a, emp) {
+  return '<div class="impresion amon"><header>' + cabeceraEmpresa(emp) + '<div class="b-num"><span>' + escapar(a.tipo) + '</span><b>N.º ' + escapar(a.numero) + '</b></div></header>' +
+    '<div class="am-doc">' + limpiarDoc(a.contenido) + '</div></div>';
+}
+
+/* ==========================================================================
+   EXPEDIENTE (en la ficha de la persona)
+   ========================================================================== */
+async function cargarExpediente(id) {
+  var caja = document.getElementById('expediente'); if (!caja) return;
+  var r = await api('expediente', { id_empleado: id });
+  caja = document.getElementById('expediente'); if (!caja) return;
+  if (!r.ok) { caja.innerHTML = errorHtml(r); return; }
+  estado.exp = r; estado.exp.id_empleado = id;
+  var e = estado.personal.empleados.filter(function (x) { return x.id_empleado === id; })[0] || {};
+  var porCat = {};
+  r.documentos.forEach(function (d) { (porCat[d.categoria] = porCat[d.categoria] || []).push(d); });
+  var docs = r.categorias.map(function (c) {
+    var l = porCat[c] || [];
+    return '<div class="exp-cat"><div class="exp-cat-t">' + escapar(c) + ' <span>' + l.length + '</span></div>' +
+      (l.length ? l.map(function (d) {
+        return '<div class="exp-doc"><button class="enlace" data-doc="' + d.id_documento + '">' + escapar(d.descripcion || d.nombre_archivo) + '</button>' +
+          '<span class="chico">' + soloFecha(d.fecha) + ' · ' + escapar(String(d.tipo_archivo).indexOf('pdf') !== -1 ? 'PDF' : String(d.tipo_archivo).indexOf('image') !== -1 ? 'Foto' : 'Word') +
+          ' · ' + escapar(d.quien) + '</span></div>';
+      }).join('') : '<div class="chico">—</div>') + '</div>';
+  }).join('');
+  var amon = r.amonestaciones.filter(function (a) { return a.estado !== 'anulada'; });
+  caja.innerHTML = (r.aviso ? '<div class="aviso alerta">' + icono('alerta') + '<div>' + escapar(r.aviso) + '</div></div>' : '') +
+    '<div class="fila-botones" style="margin:0 0 12px"><button class="btn sec" id="expSubir">' + icono('mas') + 'Agregar documento</button>' +
+    (e.activo ? '<button class="btn sec" id="expAmon">' + icono('alerta') + 'Crear amonestación</button>' : '') +
+    (r.carpeta_url && estado.permisos.gestionarUsuarios ? '<a class="btn sec" href="' + escapar(r.carpeta_url) + '" target="_blank" rel="noopener">Abrir carpeta en Drive</a>' : '') + '</div>' +
+    (amon.length ? '<div class="exp-amon">' + amon.map(function (a) {
+      var est = ESTADO_AM[a.estado] || [a.estado, ''];
+      return '<div class="exp-doc"><button class="enlace" data-amon="' + a.id_amonestacion + '">' + escapar(a.numero || 'Borrador') + ' · ' + escapar(a.motivo) + '</button>' +
+        '<span class="chico">' + escapar(a.tipo) + ' · ' + soloFecha(a.fecha_documento) + ' <span class="marbete ' + est[1] + '">' + est[0] + '</span>' +
+        (a.estado === 'aprobada' ? (a.archivo_firmada ? ' · firmada ✓' : ' · falta la firmada') : '') + '</span></div>';
+    }).join('') + '</div>' : '') +
+    '<div class="exp-rejilla">' + docs + '</div>';
+  document.getElementById('expSubir').onclick = function () { abrirSubirDocumento(e, {}); };
+  var ba = document.getElementById('expAmon'); if (ba) ba.onclick = function () { estado.amEditando = null; abrirFormAm(null, id); };
+  Array.prototype.forEach.call(caja.querySelectorAll('[data-doc]'), function (b) { b.onclick = function () { verDocumento(b.dataset.doc, e); }; });
+  Array.prototype.forEach.call(caja.querySelectorAll('[data-amon]'), function (b) { b.onclick = function () { abrirAmonestacion(b.dataset.amon); }; });
+}
+
+function volverAFicha(id) { abrirColaborador(id); setTimeout(function () { var x = document.getElementById('expediente'); if (x) x.scrollIntoView({ block: 'start' }); }, 900); }
+
+/** opc: {categoria, vinculo, descripcion, volver} */
+function abrirSubirDocumento(e, opc) {
+  var r = estado.exp && estado.exp.id_empleado === e.id_empleado ? estado.exp : null;
+  var cats = (r && r.categorias) || ['Ausencias y justificantes', 'Comprobantes médicos', 'Amonestaciones', 'Contrato', 'Documentos personales', 'Otros'];
+  var hoy = (r && r.hoy) || hoyISO();
+  var volver = opc.volver || function () { volverAFicha(e.id_empleado); };
+  abrirPanel('Agregar documento · ' + e.nombre,
+    '<div class="rejilla"><div class="campo"><label class="rot" for="dcCat">Tipo de documento</label><select id="dcCat">' +
+      cats.map(function (c) { return '<option' + (c === opc.categoria ? ' selected' : '') + '>' + escapar(c) + '</option>'; }).join('') + '</select></div>' +
+      campoFecha('dcFecha', 'Fecha del documento', hoy, '') + '</div>' +
+    campoTexto('dcDesc', 'Descripción', opc.descripcion || '', 'Ej. Incapacidad CCSS 3 días', '') +
+    '<div id="dcVinculo"></div>' +
+    '<div class="campo"><label class="rot" for="dcArchivo">Archivo (foto, PDF o Word · hasta 15 MB)</label><input type="file" id="dcArchivo" accept="image/*,application/pdf,.doc,.docx"></div>' +
+    '<div id="dcVista"></div><div id="dcAviso"></div>',
+    '<button class="btn" id="dcOk">' + icono('ok') + 'Guardar en el expediente</button><button class="btn sec" id="dcCancelar">Cancelar</button>');
+  document.getElementById('dcCancelar').onclick = volver;
+  var pintarVinculo = function () {
+    var c = val('dcCat'), caja = document.getElementById('dcVinculo');
+    if (opc.vinculo) { caja.innerHTML = ''; return; }
+    var opciones = [];
+    if (r && (c === 'Ausencias y justificantes' || c === 'Comprobantes médicos')) opciones = r.ausencias.map(function (a) {
+      return [a.id_ausencia, a.tipo + ' · ' + soloFecha(a.desde) + (a.hasta !== a.desde ? ' al ' + soloFecha(a.hasta) : '')]; });
+    if (r && c === 'Amonestaciones') opciones = r.amonestaciones.filter(function (a) { return a.estado === 'aprobada'; }).map(function (a) {
+      return [a.id_amonestacion, 'Copia firmada de ' + a.numero + ' · ' + a.motivo]; });
+    caja.innerHTML = opciones.length ? '<div class="campo"><label class="rot" for="dcVin">Vincular con (opcional)</label><select id="dcVin"><option value="">— Ninguno —</option>' +
+      opciones.map(function (o) { return '<option value="' + o[0] + '">' + escapar(o[1]) + '</option>'; }).join('') + '</select></div>' : '';
+  };
+  document.getElementById('dcCat').onchange = pintarVinculo; pintarVinculo();
+  document.getElementById('dcArchivo').onchange = function () {
+    var f = this.files[0], vista = document.getElementById('dcVista');
+    vista.innerHTML = f ? '<div class="chico" style="margin:-6px 0 12px">' + escapar(f.name) + ' · ' + (f.size / 1048576).toFixed(1).replace('.', ',') + ' MB' +
+      (/^image\//.test(f.type) ? ' (se achica antes de subir)' : '') + '</div>' : '';
+  };
+  document.getElementById('dcOk').onclick = async function () {
+    var f = document.getElementById('dcArchivo').files[0];
+    if (!f) { document.getElementById('dcAviso').innerHTML = errorHtml({ errores: ['Escoja el archivo o tome la foto.'] }); return; }
+    var boton = this; boton.disabled = true;
+    try {
+      var listo = await prepararArchivo(f);
+      if (listo.bytes > 15 * 1048576) throw new Error('El archivo pesa más de 15 MB.');
+      var x = await api('subirDocumento', { id_empleado: e.id_empleado, categoria: val('dcCat'), fecha: val('dcFecha'), descripcion: val('dcDesc'),
+        nombre: f.name, tipo: listo.tipo, base64: listo.base64, vinculo: opc.vinculo || val('dcVin') });
+      if (!x.ok) { document.getElementById('dcAviso').innerHTML = errorHtml(x); boton.disabled = false; return; }
+      volver();
+    } catch (err) { document.getElementById('dcAviso').innerHTML = errorHtml({ errores: [err.message || String(err)] }); boton.disabled = false; }
+  };
+}
+
+/* Las fotos del celular pesan 3–6 MB: se achican a 1800 px en JPG antes de subir. */
+function prepararArchivo(f) {
+  return new Promise(function (ok, mal) {
+    var lector = new FileReader();
+    lector.onerror = function () { mal(new Error('No se pudo leer el archivo.')); };
+    if (/^image\/(jpeg|png|webp|heic|heif)$/i.test(f.type) || (/^image\//.test(f.type) && f.size > 400000)) {
+      lector.onload = function () {
+        var img = new Image();
+        img.onload = function () {
+          var max = 1800, k = Math.min(1, max / Math.max(img.width, img.height));
+          var c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+          var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+          var b64 = c.toDataURL('image/jpeg', 0.82).split(',')[1];
+          ok({ tipo: 'image/jpeg', base64: b64, bytes: Math.round(b64.length * 0.75) });
+        };
+        img.onerror = function () { mal(new Error('Esa foto no se pudo abrir. Pruebe con JPG o PNG.')); };
+        img.src = lector.result;
+      };
+      lector.readAsDataURL(f);
+    } else {
+      lector.onload = function () {
+        var tipo = f.type || (/\.docx$/i.test(f.name) ? 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' : /\.doc$/i.test(f.name) ? 'application/msword' : '');
+        ok({ tipo: tipo, base64: String(lector.result).split(',')[1], bytes: f.size });
+      };
+      lector.readAsDataURL(f);
+    }
+  });
+}
+
+async function verDocumento(id, e) {
+  var x = await api('verDocumento', { id_documento: id });
+  if (!x.ok) { var c = document.getElementById('expediente'); if (c) c.insertAdjacentHTML('afterbegin', errorHtml(x)); return; }
+  var bin = atob(x.base64), arr = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+  if (estado.urlDoc) URL.revokeObjectURL(estado.urlDoc);
+  var url = estado.urlDoc = URL.createObjectURL(new Blob([arr], { type: x.tipo }));
+  var vista = /^image\//.test(x.tipo) ? '<img src="' + url + '" alt="" class="doc-vista">'
+    : x.tipo === 'application/pdf' ? '<iframe src="' + url + '" class="doc-vista pdf" title="Documento"></iframe>'
+    : '<div class="aviso info">' + icono('info') + '<div>Este archivo no se puede mostrar aquí. Descárguelo para abrirlo.</div></div>';
+  abrirPanel(x.nombre, vista + '<div id="dvAviso2"></div>',
+    '<a class="btn" href="' + url + '" download="' + escapar(x.nombre) + '">Descargar</a>' +
+    (x.url ? '<a class="btn sec" href="' + escapar(x.url) + '" target="_blank" rel="noopener">Abrir en Drive</a>' : '') +
+    '<button class="btn sec" id="dvVolver">Volver a la ficha</button><button class="btn peligro" id="dvQuitar" style="margin-left:auto">Quitar</button>', true);
+  document.getElementById('dvVolver').onclick = function () { volverAFicha(e.id_empleado); };
+  document.getElementById('dvQuitar').onclick = async function () {
+    if (!await confirmar({ titulo: '¿Quitar este documento?', peligro: true, aceptar: 'Quitar', texto: x.nombre,
+          nota: 'Va a la papelera de Drive: se puede recuperar durante 30 días.' })) return;
+    var y = await api('anularDocumento', { id_documento: id, motivo: 'Quitado desde la ficha' });
+    if (!y.ok) { document.getElementById('dvAviso2').innerHTML = errorHtml(y); return; }
+    volverAFicha(e.id_empleado);
+  };
+}
+
+/* ==========================================================================
+   MACHOTES (Configuración)
+   ========================================================================== */
+function pintarMachotes() {
+  var c = estado.config, ed = puedeEditar('machotes');
+  var lista = c.machotes || [];
+  return soloLectura() + '<div class="tarjeta">' + cabeceraConfig('Machotes de amonestación',
+    'El texto base de cada motivo. Al crear una amonestación se llenan los datos y después se puede editar.', 'machote', 'Nuevo machote') +
+    (lista.length ? '<div class="lista-valores">' + lista.map(function (m) {
+      return '<div class="valor' + (m.activo ? '' : ' apagado') + '" data-abrir="machote" data-id="' + escapar(m.id_machote) + '"><b>' + escapar(m.motivo) + '</b>' +
+        (m.atributo === 'ausencias' ? '<span class="marbete rol-Encargada">Usa ausencias</span>' : '') + (m.activo ? '' : '<span class="marbete no">Inactivo</span>') + '</div>';
+    }).join('') + '</div>' : '<div class="vacio">No hay machotes. Corra configurarHojas en Apps Script para cargar los de partida.</div>') + '</div>';
+}
+
+function abrirMachote(id) {
+  var ed = puedeEditar('machotes'), dis = ed ? '' : ' disabled';
+  var m = (estado.config.machotes || []).filter(function (x) { return x.id_machote === id; })[0] || { activo: true, cuerpo: '', orden: (estado.config.machotes || []).length + 1 };
+  abrirPanel(id ? 'Machote · ' + m.motivo : 'Nuevo machote',
+    '<div class="rejilla">' + campoTexto('mcMotivo', 'Motivo (como sale en la lista)', m.motivo, 'Ej. Uso del celular', dis) +
+      campoTexto('mcAsunto', 'Asunto (después de «… por»)', m.asunto, 'Ej. uso del celular en horas laborales', dis) + '</div>' +
+    casilla('mcAus', 'Es por ausencias: deja escoger las ausencias registradas para llenar las fechas', m.atributo === 'ausencias', dis) +
+    '<div class="campo"><label class="rot" for="mcCuerpo">Texto</label><textarea id="mcCuerpo" rows="16"' + dis + '>' + escapar(m.cuerpo) + '</textarea>' +
+    '<div class="chico" style="margin-top:6px">Deje una línea en blanco entre párrafos. Marcadores que se llenan solos: <b>{{fechas}}</b> (ej. «el 8 de diciembre de 2026»), <b>{{hechos}}</b> (lo que escribe quien la crea), ' +
+      '<b>{{antecedentes}}</b> (amonestaciones anteriores), <b>{{consecuencia}}</b> (según el tipo), <b>{{nombre}}</b>, <b>{{empresa}}</b>. El encabezado, el descargo y las firmas los pone la app.</div></div>' +
+    '<div class="rejilla">' + campoTexto('mcOrden', 'Orden en la lista', m.orden, '', dis) + '</div>' + casilla('mcActivo', 'Activo', m.activo, dis) + '<div id="mcAviso"></div>',
+    ed ? '<button class="btn" id="mcOk">Guardar</button><button class="btn sec" onclick="cerrarPanel()">Cancelar</button>' : '<button class="btn sec" onclick="cerrarPanel()">Cerrar</button>', true);
+  var ok = document.getElementById('mcOk');
+  if (ok) ok.onclick = async function () {
+    var x = await api('guardarMachote', { id_machote: id || '', motivo: val('mcMotivo'), asunto: val('mcAsunto'), atributo: marcado('mcAus') ? 'ausencias' : '',
+      cuerpo: document.getElementById('mcCuerpo').value, orden: val('mcOrden'), activo: marcado('mcActivo') });
+    if (!x.ok) { document.getElementById('mcAviso').innerHTML = errorHtml(x); return; }
+    cerrarPanel(); estado.am = null; aviso('avisoConfig', 'ok', 'Machote guardado.'); cargarConfig(true);
+  };
+}
+
+/* ==========================================================================
    USUARIOS
    ========================================================================== */
 async function cargarUsuarios() {
@@ -2224,7 +2867,8 @@ var PESTANAS_CONFIG = [
   { id:'puestos',    rotulo:'Puestos',    icono:'bitacora' },
   { id:'parametros', rotulo:'Parámetros', icono:'ajustes' },
   { id:'feriados',   rotulo:'Feriados',   icono:'calendario' },
-  { id:'catalogos',  rotulo:'Catálogos',  icono:'filtro' }
+  { id:'catalogos',  rotulo:'Catálogos',  icono:'filtro' },
+  { id:'machotes',   rotulo:'Machotes',   icono:'alerta' }
 ];
 var ESTRUCTURA = ['empresas','areas','puestos'];
 
@@ -2302,10 +2946,10 @@ function pintarPestanasConfig() {
 function pintarConfig() {
   if (!estado.config) return;
   var f = { empresas:pintarEmpresas, areas:pintarAreas, puestos:pintarPuestos,
-            parametros:pintarParametrosConfig, feriados:pintarFeriados, catalogos:pintarCatalogos }[estado.pestanaConfig];
+            parametros:pintarParametrosConfig, feriados:pintarFeriados, catalogos:pintarCatalogos, machotes:pintarMachotes }[estado.pestanaConfig];
   document.getElementById('cuerpoConfig').innerHTML = f();
   Array.prototype.forEach.call(document.querySelectorAll('#cuerpoConfig [data-abrir]'), function (el) {
-    el.onclick = function () { abrirRegistroConfig(el.dataset.abrir, el.dataset.id); };
+    el.onclick = function () { if (el.dataset.abrir === 'machote') abrirMachote(el.dataset.id); else abrirRegistroConfig(el.dataset.abrir, el.dataset.id); };
   });
   var fp = document.getElementById('fechaParam');
   if (fp) fp.onchange = function () { estado.fechaParam = fp.value || estado.config.hoy; pintarConfig(); };
@@ -2743,7 +3387,7 @@ function confirmar(o) {
     caja.classList.add('visible');
     var fin = function (v) {
       caja.classList.remove('visible'); document.removeEventListener('keydown', tecla, true);
-      setTimeout(function () { caja.innerHTML = ''; }, 150); resolver(v);
+      setTimeout(function () { if (!caja.classList.contains('visible')) caja.innerHTML = ''; }, 150); resolver(v);
     };
     var tecla = function (e) { if (e.key === 'Escape') { e.stopPropagation(); fin(false); } };
     document.addEventListener('keydown', tecla, true);
